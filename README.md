@@ -39,7 +39,8 @@ Tā kā lietotne izmanto **Vite + TypeScript**, pirms publicēšanas jāpalaiž 
 | `src/lessons/lesson2.ts` | 2. tēma: *Ideāla gāze un iekšējā enerģija* + gāzes simulācija |
 | `src/modules/lessons.ts` | Tēmu reģistrs un nodarbību skats |
 | `src/modules/tutor.ts` | Bezsaistes fizikas skolotājs |
-| `src/modules/account.ts` | Neobligāta Supabase autentifikācija un mākoņa sinhronizācija |
+| `src/modules/paywall.ts` | FizikaLV Pro maksas siena (`#/abonements`), satura ierobežojumi un plānu skats |
+| `src/modules/account.ts` | Neobligāta Supabase autentifikācija, `profili.premium` pārbaude un sinhronizācija |
 | `src/modules/app.ts` | Maršrutētājs (`#/`), sākuma panelis, tēmas, sasniegumi un profils |
 
 ## Kā papildināt saturu

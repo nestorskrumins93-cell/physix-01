@@ -13,6 +13,7 @@ import { createAchievements } from '../data/questions';
 import { initAccountSyncBackground, renderAccountView, setRerouteHook } from './account';
 import { renderCalcView } from './calc';
 import { comingSoon, renderLessonView, topicProgress, topics } from './lessons';
+import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { renderTestsView, tasks } from './tests';
 import { renderTutorView } from './tutor';
@@ -50,14 +51,18 @@ function renderSidebarCard(): void {
   const s = store.get();
   const lvl = store.level();
   const p = s.xp % 100;
+  const pro = isPro();
   const mini = $('#xp-mini');
   if (mini) mini.textContent = `Lv ${lvl} · ${s.xp} XP`;
   const sc = $('#side-card');
   if (sc) {
     sc.innerHTML =
-      `<b>Līmenis ${lvl}</b> <span class="muted">· ${s.xp} XP</span>` +
+      `<div class="row between" style="flex-wrap:nowrap"><b>Līmenis ${lvl}</b><span class="tag ${pro ? 'good' : ''}">${pro ? '💎 Pro' : 'Bezmaksas'}</span></div>` +
+      `<div class="muted" style="font-size:.82rem;margin-top:2px">${s.xp} XP</div>` +
       `<div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>` +
-      `<span>🔥 Sērija: <b>${s.streak}</b> d.</span>`;
+      `<div class="row between" style="flex-wrap:nowrap"><span>🔥 Sērija: <b>${s.streak}</b> d.</span>${
+        pro ? '' : '<a href="#/abonements" style="font-size:.82rem">Atvērt Pro →</a>'
+      }</div>`;
   }
 }
 
@@ -167,9 +172,12 @@ function renderTopicsView(root: HTMLElement): void {
     `<div class="grid auto">${topics
       .map((t) => {
         const p = Math.round(topicProgress(t) * 100);
+        const accessTag = !t.freeSteps || isPro()
+          ? '<span class="tag good">Pilna piekļuve</span>'
+          : `<span class="tag pro">🔒 ${t.freeSteps.length} soļi bez maksas · Pro</span>`;
         return (
           `<a class="card link glow" href="#/tema/${t.id}"><div class="icon-lg">${t.icon}</div>` +
-          `<span class="tag">${esc(t.grade)}</span><h2>${t.no}. ${esc(t.title)}</h2>` +
+          `<div class="row"><span class="tag">${esc(t.grade)}</span>${accessTag}</div><h2>${t.no}. ${esc(t.title)}</h2>` +
           `<p class="muted">${esc(t.desc)}</p><div class="bar"><i style="width:${p}%"></i></div>` +
           `<small class="muted">${p}% apgūts${s.completed.includes(t.id) ? ' · ✔ pabeigta' : ''}</small></a>`
         );
@@ -274,6 +282,7 @@ const routes: Record<string, ViewFn> = {
   uzdevumi: renderTestsView,
   skolotajs: renderTutorView,
   sasniegumi: renderAchView,
+  abonements: renderPricingView,
   profils: renderProfileView,
   konts: renderAccountView,
 };

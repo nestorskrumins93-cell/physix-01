@@ -134,6 +134,7 @@ export interface SimDef<S = Record<string, any>> {
   title: string;
   desc: string;
   theory: string;
+  free?: boolean;
   bezLaika?: boolean;
   isStatic?: boolean;
   params: SimParam[];
@@ -160,6 +161,7 @@ export interface TopicDef {
   title: string;
   grade: string;
   desc: string;
+  freeSteps?: number[];
   steps: LessonStep[];
 }
 

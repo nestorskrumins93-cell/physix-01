@@ -250,6 +250,15 @@ th { color: var(--muted); font-size: .85rem; font-weight: 600; }
 }
 .steps button.seen { border-color: var(--good); color: var(--good); }
 .steps button.cur { background: var(--grad); color: #fff; border-color: transparent; }
+.steps button.locked { opacity: .65; border-style: dashed; }
+.tag.pro { background: linear-gradient(135deg, rgba(31, 72, 255, .28), rgba(143, 30, 174, .32)); color: #fff; border: 1px solid var(--border-strong); }
+[data-theme="light"] .tag.pro { color: #1f48ff; }
+.paywall-box { padding: 28px 18px; }
+.paywall-list { list-style: none; padding: 0; margin: 14px auto; max-width: 440px; text-align: left; display: grid; gap: 6px; font-size: .95rem; }
+.plan-card { display: flex; flex-direction: column; }
+.plan-card .mt { margin-top: auto; padding-top: 14px; }
+.plan-price { font-size: 2rem; font-weight: 800; margin: 8px 0; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.plan-price small { font-size: .95rem; font-weight: 500; color: var(--muted); }
 .lesson-body { min-height: 300px; }
 .lesson-nav { display: flex; justify-content: space-between; margin-top: 20px; gap: 12px; align-items: center; }
 .qcard .ans {

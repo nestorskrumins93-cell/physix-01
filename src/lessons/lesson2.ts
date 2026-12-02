@@ -662,6 +662,7 @@ export const lesson2Topic: TopicDef = {
   title: 'Ideāla gāze un iekšējā enerģija',
   grade: 'Siltumfizika',
   desc: 'Gāzes modelis, stāvokļa vienādojums, brīvības pakāpes un iekšējā enerģija ar interaktīvu simulāciju.',
+  freeSteps: [0, 1],
   steps: soli,
 };
 

@@ -1,4 +1,5 @@
 import { $, esc, setOnSaveHook, store, toast } from '../core/store';
+import { setPaywallAccountState } from './paywall';
 
 const ADRESE = 'https://banicoctqitrflusyshm.supabase.co';
 const ATSLEGA = 'sb_publishable_gcuurQACvO8-8QxAAv6YAg_79NTMevD';
@@ -75,15 +76,30 @@ async function sutit(): Promise<void> {
   if (error) toast('Neizdevās saglabāt mākonī');
 }
 
+async function ieladetPremium(): Promise<boolean> {
+  if (!lietotajs || !sb) return false;
+  try {
+    const { data, error } = await sb.from('profili').select('premium').eq('id', lietotajs.id).maybeSingle();
+    if (error) return false;
+    return !!(data && data.premium);
+  } catch {
+    return false;
+  }
+}
+
 async function sinhronizet(): Promise<void> {
   if (!lietotajs || !sb) return;
-  const { data, error } = await sb.from('progress').select('dati').eq('lietotajs_id', lietotajs.id).maybeSingle();
-  if (error) {
+  const [progRes, prem] = await Promise.all([
+    sb.from('progress').select('dati').eq('lietotajs_id', lietotajs.id).maybeSingle(),
+    ieladetPremium(),
+  ]);
+  setPaywallAccountState({ loggedIn: true, email: lietotajs.email, premium: prem });
+  if (progRes.error) {
     toast('Neizdevās ielādēt progresu');
     return;
   }
   const s = store.get();
-  Object.assign(s, saplust(s, data ? data.dati : {}));
+  Object.assign(s, saplust(s, progRes.data ? progRes.data.dati : {}));
   s.visited = s.visited.slice(0, 5);
   ielade = true;
   store.save();
@@ -100,6 +116,12 @@ function wireClient(client: SupabaseClientLike): void {
 
   client.auth.onAuthStateChange((ev, ses) => {
     lietotajs = ses ? ses.user : null;
+    if (!lietotajs) {
+      ielade = false;
+      setPaywallAccountState({ loggedIn: false, premium: false });
+    } else {
+      setPaywallAccountState({ loggedIn: true, email: lietotajs.email, premium: false });
+    }
     if (ev === 'PASSWORD_RECOVERY' || (ev === 'SIGNED_IN' && atjaunosana())) {
       jaunaParole = true;
       location.hash = '#/konts';

@@ -1,6 +1,7 @@
 import { $, esc, refreshSide, store } from '../core/store';
 import { lesson1Topic } from '../lessons/lesson1';
 import { lesson2Topic } from '../lessons/lesson2';
+import { isStepLocked, renderPaywallGate } from './paywall';
 import type { CleanupFn, TopicDef } from '../types';
 
 export const topics: TopicDef[] = [lesson1Topic, lesson2Topic];
@@ -39,12 +40,15 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
       clean();
       clean = null;
     }
-    s.lessonSeen[t!.id] = s.lessonSeen[t!.id] || {};
-    s.lessonSeen[t!.id][i] = true;
-    s.lastTopic = t!.id;
-    s.lastStep = i;
-    store.save();
-    store.checkAch();
+    const locked = isStepLocked(t!, i);
+    if (!locked) {
+      s.lessonSeen[t!.id] = s.lessonSeen[t!.id] || {};
+      s.lessonSeen[t!.id][i] = true;
+      s.lastTopic = t!.id;
+      s.lastStep = i;
+      store.save();
+      store.checkAch();
+    }
     store.visit({ route: `tema/${t!.id}/${i}`, title: `${t!.title} · ${t!.steps[i].title}` });
     history.replaceState(null, '', `#/tema/${t!.id}/${i}`);
     refreshSide();
@@ -54,20 +58,29 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
       `<h1>${t!.icon} ${esc(t!.title)} <span class="tag">${esc(t!.grade)}</span></h1>` +
       `<div class="bar"><i style="width:${Math.round(topicProgress(t!) * 100)}%"></i></div>` +
       `<div class="steps">${t!.steps
-        .map(
-          (x, k) =>
-            `<button title="${esc(x.title)}" data-k="${k}" class="${
-              k === i ? 'cur' : s.lessonSeen[t!.id][k] ? 'seen' : ''
-            }">${k + 1}</button>`
-        )
+        .map((x, k) => {
+          const stepLocked = isStepLocked(t!, k);
+          const cls = k === i ? 'cur' : stepLocked ? 'locked' : s.lessonSeen[t!.id]?.[k] ? 'seen' : '';
+          return `<button title="${esc(x.title)}${stepLocked ? ' (Pro)' : ''}" data-k="${k}" class="${cls}">${
+            stepLocked ? '🔒' : k + 1
+          }</button>`;
+        })
         .join('')}</div>` +
       '<div class="card lesson-body" id="lb"></div>' +
       `<div class="lesson-nav"><button class="btn" id="pv"${i === 0 ? ' disabled' : ''}>← Atpakaļ</button>` +
       `<span class="muted">${i + 1} / ${t!.steps.length} · ${esc(t!.steps[i].title)}</span>` +
       `<button class="btn primary" id="nx"${i === t!.steps.length - 1 ? ' disabled' : ''}>Tālāk →</button></div>`;
 
-    const c = t!.steps[i].render($<HTMLElement>('#lb', root)!);
-    if (typeof c === 'function') clean = c;
+    const lb = $<HTMLElement>('#lb', root)!;
+    if (locked) {
+      lb.innerHTML = renderPaywallGate({
+        title: `${i + 1}. solis: ${t!.steps[i].title}`,
+        subtitle: `Tēmas „${t!.title}” pirmie divi soļi ir pieejami bez maksas kā paraugs. Pārējos soļus, uzdevumus un pašpārbaudi atbloķē FizikaLV Pro abonements.`,
+      });
+    } else {
+      const c = t!.steps[i].render(lb);
+      if (typeof c === 'function') clean = c;
+    }
 
     $<HTMLElement>('.steps', root)!.onclick = (e) => {
       const b = (e.target as Element).closest<HTMLElement>('[data-k]');

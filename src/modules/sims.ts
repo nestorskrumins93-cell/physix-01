@@ -1,4 +1,5 @@
 import { $, esc, fmt, getPalette, parseNum, store } from '../core/store';
+import { isSimLocked, renderPaywallGate } from './paywall';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
 
 const PI = Math.PI;
@@ -78,6 +79,7 @@ export const sims: SimDef<any>[] = [
     title: 'Brīvā krišana',
     desc: 'Maini augstumu un gravitācijas paātrinājumu — vēro, kā mainās krišanas laiks.',
     theory: 'h = g·t²/2 · v = g·t',
+    free: true,
     params: [
       { id: 'h', label: 'Augstums', unit: 'm', min: 5, max: 100, step: 1, value: 45 },
       { id: 'g', label: 'Brīvās krišanas paātrinājums g', unit: 'm/s²', min: 1, max: 25, step: 0.01, value: 9.81 },
@@ -144,6 +146,7 @@ export const sims: SimDef<any>[] = [
     title: 'Vienmērīga kustība',
     desc: 'Maini ātrumu un vēro, kā ceļš aug līdzmērīgi ar laiku.',
     theory: 's = v·t',
+    free: true,
     params: [{ id: 'v', label: 'Ātrums', unit: 'm/s', min: 1, max: 300, step: 1, value: 10 }],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
@@ -193,6 +196,7 @@ export const sims: SimDef<any>[] = [
     title: 'Ņūtona likumi',
     desc: 'Maini masu un spēkus — redzi, kā rodas paātrinājums (F = m·a).',
     theory: 'a = (F − Fberzes) / m',
+    free: true,
     params: [
       { id: 'F', label: 'Vilcēja spēks F', unit: 'N', min: 0, max: 60, step: 1, value: 20 },
       { id: 'Fb', label: 'Berzes spēks', unit: 'N', min: 0, max: 40, step: 1, value: 6 },
@@ -948,16 +952,34 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
     root.innerHTML =
       '<div class="page-head"><h1>🧪 Simulācijas</h1><p>Eksperimentē ar fizikas likumiem: maini parametrus un redzi rezultātu uzreiz.</p></div>' +
       `<div class="grid auto">${sims
-        .map(
-          (s) =>
-            `<a class="card link sim-card" href="#/simulacijas/${s.id}"><div class="icon-lg">${s.icon}</div><h3>${esc(s.title)}</h3><p class="muted">${esc(s.desc)}</p>${
-              flags[`sim:${s.id}`] ? '<span class="tag good">Izmēģināts</span>' : ''
-            }</a>`
-        )
+        .map((s) => {
+          const locked = isSimLocked(s);
+          return (
+            `<a class="card link sim-card${locked ? ' locked' : ''}" href="#/simulacijas/${s.id}"><div class="icon-lg">${s.icon}</div><h3>${esc(s.title)}</h3><p class="muted">${esc(s.desc)}</p>` +
+            `<div class="row">${
+              locked
+                ? '<span class="tag pro">🔒 Pro</span>'
+                : flags[`sim:${s.id}`]
+                  ? '<span class="tag good">Izmēģināts</span>'
+                  : '<span class="tag">Bezmaksas</span>'
+            }</div></a>`
+          );
+        })
         .join('')}</div>`;
     return;
   }
   store.visit({ route: `simulacijas/${id}`, title: `Simulācija: ${sim.title}` });
+  if (isSimLocked(sim)) {
+    root.innerHTML =
+      `<div class="crumbs"><a href="#/simulacijas">← Visas simulācijas</a></div>` +
+      `<div class="page-head"><h1>${sim.icon} ${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div>` +
+      `<div class="card">${renderPaywallGate({
+        title: `Simulācija „${sim.title}”`,
+        subtitle: 'Pirmās trīs simulācijas ir pieejamas bez maksas. Šī interaktīvā simulācija ar tiešsaistes formulām ir pieejama ar FizikaLV Pro.',
+        preview: sim.theory,
+      })}</div>`;
+    return;
+  }
   store.flag(`sim:${id}`, 5, 'simulācija');
   root.innerHTML =
     `<div class="crumbs"><a href="#/simulacijas">← Visas simulācijas</a></div>` +

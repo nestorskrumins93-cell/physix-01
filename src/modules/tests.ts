@@ -1,6 +1,7 @@
 import { $, $$, createRng, esc, fmt, hashStr, parseNum, shuffle, store, toast } from '../core/store';
 import { bank, formulaQs } from '../data/questions';
 import type { CleanupFn, NumQuestion, Question } from '../types';
+import { isDiffLocked, renderPaywallGate } from './paywall';
 
 const ri = (r: () => number, a: number, b: number): number => a + Math.floor(r() * (b - a + 1));
 
@@ -377,6 +378,20 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
   }
 
   function start(d: DiffKey): void {
+    if (isDiffLocked(d)) {
+      root.innerHTML =
+        `<div class="crumbs"><a href="#/uzdevumi" id="back-tests">← Visi testi</a></div>` +
+        `<div class="page-head"><h1>${DIFF[d].icon} ${DIFF[d].name} tests</h1></div>` +
+        `<div class="card">${renderPaywallGate({
+          title: `${DIFF[d].name} grūtības pakāpe`,
+          subtitle: 'Vieglie testi ir pieejami bez maksas. Vidējie un grūtie aprēķinu testi ar kļūdu analīzi ir pieejami ar FizikaLV Pro.',
+        })}</div>`;
+      $<HTMLAnchorElement>('#back-tests', root)!.onclick = (e) => {
+        e.preventDefault();
+        home();
+      };
+      return;
+    }
     const secs = parseInt(($<HTMLSelectElement>('#tm', root)?.value) || '0', 10) || 0;
     root.innerHTML = `<div class="page-head"><h1>${DIFF[d].icon} ${DIFF[d].name} tests</h1></div><div class="card" id="qbox"></div>`;
     cur = quiz.mount($<HTMLElement>('#qbox', root)!, DIFF[d].build(), {
@@ -389,7 +404,12 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
     root.innerHTML =
       '<div class="page-head"><h1>📝 Uzdevumi un testi</h1><p>Izvēlies grūtības pakāpi. Pēc testa redzēsi, kuras tēmas jau saproti un kuras vēl jāatkārto.</p></div>' +
       `<div class="grid cols-3" id="diffs">${(Object.keys(DIFF) as DiffKey[])
-        .map((k) => `<div class="card link" data-d="${k}"><div class="icon-lg">${DIFF[k].icon}</div><h2>${DIFF[k].name}</h2><p class="muted">${DIFF[k].desc}</p></div>`)
+        .map((k) => {
+          const locked = isDiffLocked(k);
+          return `<div class="card link${locked ? ' locked' : ''}" data-d="${k}"><div class="icon-lg">${DIFF[k].icon}</div><h2>${DIFF[k].name}</h2><p class="muted">${DIFF[k].desc}</p>${
+            locked ? '<span class="tag pro">🔒 Pro</span>' : '<span class="tag">Bezmaksas</span>'
+          }</div>`;
+        })
         .join('')}</div>` +
       '<div class="card mt"><label class="f" style="margin:0">Laika ierobežojums: <select id="tm" style="max-width:220px;display:inline-block"><option value="0">Bez ierobežojuma</option><option value="120">2 minūtes</option><option value="300">5 minūtes</option><option value="600">10 minūtes</option></select></label></div>' +
       `<div class="card mt2"><h2>Rezultātu vēsture</h2>${
