@@ -1,0 +1,6 @@
+{
+  "name": "FizikaLV",
+  "description": "Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, kalkulators, testi un skolotājs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

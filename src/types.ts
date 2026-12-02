@@ -1,0 +1,170 @@
+export type CleanupFn = () => void;
+export type ViewFn = (root: HTMLElement, rest: string[]) => CleanupFn | void;
+
+export interface VisitedEntry {
+  route: string;
+  title: string;
+}
+
+export interface TagStat {
+  ok: number;
+  total: number;
+}
+
+export interface HistoryEntry {
+  date: string;
+  name: string;
+  score: number;
+  total: number;
+  pct: number;
+}
+
+export interface StoreState {
+  name: string;
+  level: string;
+  theme: 'dark' | 'light';
+  xp: number;
+  lessonSeen: Record<string, Record<number, boolean>>;
+  completed: string[];
+  visited: VisitedEntry[];
+  lastTopic: string | null;
+  lastStep: number;
+  solved: number;
+  streak: number;
+  bestStreak: number;
+  lastDay: string;
+  xpLog: Record<string, number>;
+  history: HistoryEntry[];
+  tags: Record<string, TagStat>;
+  flags: Record<string, boolean>;
+  daily: Record<string, boolean>;
+  ach: string[];
+  bestTest: number;
+  tutorLevel?: number;
+}
+
+export interface MCQuestion {
+  type: 'mc';
+  q: string;
+  options: string[];
+  explain: string;
+  tag: string;
+}
+
+export interface NumQuestion {
+  type: 'num';
+  q: string;
+  answer: number;
+  unit: string;
+  explain: string;
+  tag: string;
+  formula?: string;
+}
+
+export type Question = MCQuestion | NumQuestion;
+
+export interface AchievementDef {
+  id: string;
+  icon: string;
+  title: string;
+  desc: string;
+  test: (s: StoreState) => boolean;
+}
+
+export interface QuantityDef {
+  name: string;
+  si: string;
+  units: Record<string, number>;
+}
+
+export interface FormulaVar {
+  sym: string;
+  name: string;
+  q: string;
+}
+
+export interface FormulaDef {
+  id: string;
+  name: string;
+  vars: Record<string, FormulaVar>;
+  eq: Record<string, string>;
+  tpl: Record<string, string>;
+  f: Record<string, (x: Record<string, number>) => number>;
+  kw: Record<string, string[]>;
+}
+
+export interface SimParamNumber {
+  id: string;
+  type?: 'number';
+  label: string;
+  unit: string;
+  min: number;
+  max: number;
+  step: number;
+  value: number;
+}
+
+export interface SimParamSelect {
+  id: string;
+  type: 'select';
+  label: string;
+  options: [string, string][];
+  value: string;
+}
+
+export type SimParam = SimParamNumber | SimParamSelect;
+
+export interface Palette {
+  text: string;
+  muted: string;
+  accent: string;
+  accent2: string;
+  el: string;
+  good: string;
+  bad: string;
+  warn: string;
+  border: string;
+}
+
+export type SimValues = Record<string, number | string>;
+
+export interface SimDef<S = Record<string, any>> {
+  id: string;
+  icon: string;
+  title: string;
+  desc: string;
+  theory: string;
+  bezLaika?: boolean;
+  isStatic?: boolean;
+  params: SimParam[];
+  reset: (p: any) => S;
+  step: (st: S, p: any, dt: number) => void;
+  draw: (ctx: CanvasRenderingContext2D, W: number, H: number, p: any, st: S, c: Palette) => void;
+  read: (p: any, st: S) => [string, string][];
+  calc?: (p: any) => any;
+  acc?: (p: any) => number;
+  isIdle?: (st: S, p: any) => boolean;
+}
+
+export type SimEqFn = (p: any, st: any) => [string, string, string][];
+
+export interface LessonStep {
+  title: string;
+  render: (root: HTMLElement) => CleanupFn | void;
+}
+
+export interface TopicDef {
+  id: string;
+  no: number;
+  icon: string;
+  title: string;
+  grade: string;
+  desc: string;
+  steps: LessonStep[];
+}
+
+export interface TutorEntry {
+  keys: string[];
+  title: string;
+  l: [string, string, string];
+}

@@ -1,0 +1,96 @@
+import { $, esc, refreshSide, store } from '../core/store';
+import { lesson1Topic } from '../lessons/lesson1';
+import { lesson2Topic } from '../lessons/lesson2';
+import type { CleanupFn, TopicDef } from '../types';
+
+export const topics: TopicDef[] = [lesson1Topic, lesson2Topic];
+
+export const comingSoon: string[] = [
+  'Mehānika',
+  'Kinemātika',
+  'Dinamika',
+  'Spēki un Ņūtona likumi',
+  'Darbs, enerģija un jauda',
+  'Elektrība un magnētisms',
+  'Optika',
+  'Svārstības un viļņi',
+  'Atomu un kodolfizika',
+];
+
+export function topicProgress(t: TopicDef): number {
+  const seen = store.get().lessonSeen[t.id] || {};
+  return Object.keys(seen).filter((k) => seen[Number(k)]).length / t.steps.length;
+}
+
+export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn | void {
+  const t = topics.find((x) => x.id === rest[0]);
+  const s = store.get();
+  if (!t) {
+    root.innerHTML = '<p>Tēma nav atrasta. <a href="#/temas">← Atpakaļ uz tēmām</a></p>';
+    return;
+  }
+
+  let i = rest[1] !== undefined ? parseInt(rest[1], 10) : s.lastTopic === t.id ? s.lastStep : 0;
+  i = Math.min(Math.max(isNaN(i) ? 0 : i, 0), t.steps.length - 1);
+  let clean: CleanupFn | null = null;
+
+  function show(): void {
+    if (clean) {
+      clean();
+      clean = null;
+    }
+    s.lessonSeen[t!.id] = s.lessonSeen[t!.id] || {};
+    s.lessonSeen[t!.id][i] = true;
+    s.lastTopic = t!.id;
+    s.lastStep = i;
+    store.save();
+    store.checkAch();
+    store.visit({ route: `tema/${t!.id}/${i}`, title: `${t!.title} · ${t!.steps[i].title}` });
+    history.replaceState(null, '', `#/tema/${t!.id}/${i}`);
+    refreshSide();
+
+    root.innerHTML =
+      `<div class="crumbs"><a href="#/temas">Mācību tēmas</a> › ${esc(t!.title)}</div>` +
+      `<h1>${t!.icon} ${esc(t!.title)} <span class="tag">${esc(t!.grade)}</span></h1>` +
+      `<div class="bar"><i style="width:${Math.round(topicProgress(t!) * 100)}%"></i></div>` +
+      `<div class="steps">${t!.steps
+        .map(
+          (x, k) =>
+            `<button title="${esc(x.title)}" data-k="${k}" class="${
+              k === i ? 'cur' : s.lessonSeen[t!.id][k] ? 'seen' : ''
+            }">${k + 1}</button>`
+        )
+        .join('')}</div>` +
+      '<div class="card lesson-body" id="lb"></div>' +
+      `<div class="lesson-nav"><button class="btn" id="pv"${i === 0 ? ' disabled' : ''}>← Atpakaļ</button>` +
+      `<span class="muted">${i + 1} / ${t!.steps.length} · ${esc(t!.steps[i].title)}</span>` +
+      `<button class="btn primary" id="nx"${i === t!.steps.length - 1 ? ' disabled' : ''}>Tālāk →</button></div>`;
+
+    const c = t!.steps[i].render($<HTMLElement>('#lb', root)!);
+    if (typeof c === 'function') clean = c;
+
+    $<HTMLElement>('.steps', root)!.onclick = (e) => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-k]');
+      if (b && b.dataset.k !== undefined) {
+        i = Number(b.dataset.k);
+        show();
+        window.scrollTo(0, 0);
+      }
+    };
+    $<HTMLButtonElement>('#pv', root)!.onclick = () => {
+      i--;
+      show();
+      window.scrollTo(0, 0);
+    };
+    $<HTMLButtonElement>('#nx', root)!.onclick = () => {
+      i++;
+      show();
+      window.scrollTo(0, 0);
+    };
+  }
+
+  show();
+  return () => {
+    if (clean) clean();
+  };
+}

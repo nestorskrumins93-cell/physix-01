@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="lv" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FizikaLV – fizikas mācību platforma</title>
+    <meta name="description" content="Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, kalkulators, testi un skolotājs." />
+    <meta property="og:title" content="FizikaLV – fizikas mācību platforma" />
+    <meta property="og:description" content="Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, kalkulators, testi un skolotājs." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <meta name="theme-color" content="#000000" />
+  </head>
+  <body>
+    <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
+
+    <div class="topbar">
+      <button id="menu-btn" class="icon-btn" aria-label="Izvēlne" aria-expanded="false">☰</button>
+      <a class="brand-mini" href="#/sakums"><img src="/logo.svg" alt="" />FizikaLV</a>
+      <span class="xp-mini" id="xp-mini"></span>
+      <button id="theme-btn-top" class="icon-btn" aria-label="Mainīt motīvu" title="Tumšais / gaišais režīms">🌙</button>
+    </div>
+
+    <div class="app">
+      <aside class="sidebar" id="sidebar">
+        <div class="row between" style="flex-wrap:nowrap">
+          <a class="brand" href="#/sakums">
+            <img src="/logo.svg" alt="" width="32" />
+            <span><b>Fizika</b>LV<small>mācies · eksperimentē</small></span>
+          </a>
+          <button id="theme-btn" class="icon-btn" aria-label="Mainīt motīvu" title="Tumšais / gaišais režīms">🌙</button>
+        </div>
+        <nav id="nav" aria-label="Galvenā navigācija">
+          <a href="#/temas" data-route="temas"><i>📚</i>Mācību tēmas</a>
+          <a href="#/simulacijas" data-route="simulacijas"><i>🧪</i>Simulācijas</a>
+          <a href="#/kalkulators" data-route="kalkulators"><i>🧮</i>Kalkulators</a>
+          <a href="#/uzdevumi" data-route="uzdevumi"><i>📝</i>Uzdevumi un testi</a>
+          <a href="#/skolotajs" data-route="skolotajs"><i>🤖</i>Skolotājs</a>
+          <a href="#/sasniegumi" data-route="sasniegumi"><i>🏆</i>Sasniegumi</a>
+          <a href="#/konts" data-route="konts"><i>🔐</i>Konts</a>
+          <a href="#/profils" data-route="profils"><i>👤</i>Mans profils</a>
+        </nav>
+        <div class="side-card" id="side-card"></div>
+      </aside>
+      <div class="scrim" id="scrim"></div>
+      <main id="view" class="view"></main>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
