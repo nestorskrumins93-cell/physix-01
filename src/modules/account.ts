@@ -31,6 +31,10 @@ let taimeris: ReturnType<typeof setTimeout> | null = null;
 let jaunaParole = false;
 let rerouteCb: (() => void) | null = null;
 
+export function isLoggedIn(): boolean {
+  return !!lietotajs;
+}
+
 export function setRerouteHook(fn: () => void): void {
   rerouteCb = fn;
 }
@@ -87,13 +91,30 @@ async function ieladetPremium(): Promise<boolean> {
   }
 }
 
+export async function refreshPremiumStatus(): Promise<boolean> {
+  if (!lietotajs || !sb) return false;
+  const prem = await ieladetPremium();
+  setPaywallAccountState({
+    loggedIn: true,
+    userId: lietotajs.id,
+    email: lietotajs.email,
+    premium: prem,
+  });
+  return prem;
+}
+
 async function sinhronizet(): Promise<void> {
   if (!lietotajs || !sb) return;
   const [progRes, prem] = await Promise.all([
     sb.from('progress').select('dati').eq('lietotajs_id', lietotajs.id).maybeSingle(),
     ieladetPremium(),
   ]);
-  setPaywallAccountState({ loggedIn: true, email: lietotajs.email, premium: prem });
+  setPaywallAccountState({
+    loggedIn: true,
+    userId: lietotajs.id,
+    email: lietotajs.email,
+    premium: prem,
+  });
   if (progRes.error) {
     toast('Neizdevās ielādēt progresu');
     return;
@@ -118,9 +139,9 @@ function wireClient(client: SupabaseClientLike): void {
     lietotajs = ses ? ses.user : null;
     if (!lietotajs) {
       ielade = false;
-      setPaywallAccountState({ loggedIn: false, premium: false });
+      setPaywallAccountState({ loggedIn: false, userId: '', premium: false });
     } else {
-      setPaywallAccountState({ loggedIn: true, email: lietotajs.email, premium: false });
+      setPaywallAccountState({ loggedIn: true, userId: lietotajs.id, email: lietotajs.email, premium: false });
     }
     if (ev === 'PASSWORD_RECOVERY' || (ev === 'SIGNED_IN' && atjaunosana())) {
       jaunaParole = true;
@@ -176,8 +197,9 @@ export function initAccountSyncBackground(): void {
   }
 }
 
-export function renderAccountView(root: HTMLElement): void {
-  const galva = (n: string) => `<div class="page-head"><h1>🔐 ${n}</h1></div>`;
+export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean }): void {
+  const galva = (n: string) =>
+    opts?.embedded ? `<h2 style="margin-bottom:12px">🔐 ${n}</h2>` : `<div class="page-head"><h1>🔐 ${n}</h1></div>`;
 
   if (!sb) {
     root.innerHTML = `${galva('Konts')}<div class="card"><p class="muted">Pieslēdzas konta servisam…</p></div>`;
@@ -186,7 +208,7 @@ export function renderAccountView(root: HTMLElement): void {
         root.innerHTML = `${galva('Konts')}<div class="card"><p>Konts nav pieejams bez interneta vai mākoņa savienojuma.</p><p class="mt"><a href="#/sakums">Turpināt lokāli →</a></p></div>`;
         return;
       }
-      renderAccountView(root);
+      renderAccountView(root, opts);
     });
     return;
   }
@@ -257,7 +279,7 @@ export function renderAccountView(root: HTMLElement): void {
       // ignore
     }
     const r = await sb!.auth.signInWithPassword(dati());
-    if (!r.error) location.hash = '#/sakums';
+    if (!r.error) toast('Pieteikšanās veiksmīga!', 'good');
     return { error: r.error, zinojums: '' };
   });
   darit('#re', async () => {

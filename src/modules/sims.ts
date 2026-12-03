@@ -954,15 +954,15 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
       `<div class="grid auto">${sims
         .map((s) => {
           const locked = isSimLocked(s);
+          const status = locked
+            ? '<span>🔒 Pro</span>'
+            : flags[`sim:${s.id}`]
+              ? '<span class="ok">✔ Izmēģināts</span>'
+              : '<span>Bezmaksas</span>';
           return (
-            `<a class="card link sim-card${locked ? ' locked' : ''}" href="#/simulacijas/${s.id}"><div class="icon-lg">${s.icon}</div><h3>${esc(s.title)}</h3><p class="muted">${esc(s.desc)}</p>` +
-            `<div class="row">${
-              locked
-                ? '<span class="tag pro">🔒 Pro</span>'
-                : flags[`sim:${s.id}`]
-                  ? '<span class="tag good">Izmēģināts</span>'
-                  : '<span class="tag">Bezmaksas</span>'
-            }</div></a>`
+            `<a class="card link sim-card${locked ? ' locked' : ''}" href="#/simulacijas/${s.id}"><div class="icon-lg">${s.icon}</div><h3>${esc(s.title)}</h3>` +
+            `<div class="meta-line"><code>${esc(s.theory)}</code><span aria-hidden="true">·</span>${status}</div>` +
+            `<p class="muted">${esc(s.desc)}</p></a>`
           );
         })
         .join('')}</div>`;
@@ -975,7 +975,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
       `<div class="page-head"><h1>${sim.icon} ${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div>` +
       `<div class="card">${renderPaywallGate({
         title: `Simulācija „${sim.title}”`,
-        subtitle: 'Pirmās trīs simulācijas ir pieejamas bez maksas. Šī interaktīvā simulācija ar tiešsaistes formulām ir pieejama ar FizikaLV Pro.',
+        subtitle: 'Pirmās trīs simulācijas ir pieejamas bez maksas. Šī interaktīvā simulācija ar tiešsaistes formulām ir pieejama ar Physix Pro.',
         preview: sim.theory,
       })}</div>`;
     return;

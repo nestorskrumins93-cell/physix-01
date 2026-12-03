@@ -677,7 +677,7 @@ export const lesson2TutorEntries: TutorEntry[] = [
     ],
   },
   {
-    keys: ['stavokla', 'vienadojum', 'spiediens', 'bolcman', 'gazu konstant', 'avogadro', 'molmas'],
+    keys: ['stavokl', 'vienadojum', 'pv', 'nrt', 'bolcman', 'gazu konstant', 'avogadro', 'molmas', 'mol'],
     title: 'Stāvokļa vienādojums',
     l: [
       'Ideālas gāzes stāvokļa vienādojums: pV = νRT. Tas saista spiedienu p, tilpumu V, temperatūru T un vielas daudzumu ν.',

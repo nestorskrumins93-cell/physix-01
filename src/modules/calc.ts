@@ -26,7 +26,7 @@ export const formulas: FormulaDef[] = [
     eq: { v: 'v = s / t', s: 's = v · t', t: 't = s / v' },
     tpl: { v: '{s} / {t}', s: '{v} · {t}', t: '{s} / {v}' },
     f: { v: (x) => x.s / x.t, s: (x) => x.v * x.t, t: (x) => x.s / x.v },
-    kw: { v: ['atrum'], s: ['cel', 'attalum', 'nobrauc', 'garum'], t: ['laik', 'cik ilgi', 'cik ilg'] },
+    kw: { v: ['atrum', 'cik atr', 'atrs'], s: ['cel', 'attalum', 'nobrauc', 'noiet', 'veiks', 'garum', 'cik talu', 'cik metr'], t: ['laik', 'cik ilgi', 'cik ilg', 'cik sekund', 'cik minut', 'cik stund'] },
   },
   {
     id: 'accel', name: 'Paātrinājums',
@@ -34,7 +34,7 @@ export const formulas: FormulaDef[] = [
     eq: { a: 'a = Δv / t', dv: 'Δv = a · t', t: 't = Δv / a' },
     tpl: { a: '{dv} / {t}', dv: '{a} · {t}', t: '{dv} / {a}' },
     f: { a: (x) => x.dv / x.t, dv: (x) => x.a * x.t, t: (x) => x.dv / x.a },
-    kw: { a: ['paatr'], dv: ['izmain'], t: ['laik', 'cik ilgi'] },
+    kw: { a: ['paatr'], dv: ['izmain', 'pieaug', 'samazin'], t: ['laik', 'cik ilgi', 'cik ilg'] },
   },
   {
     id: 'force', name: 'Ņūtona 2. likums',
@@ -42,7 +42,7 @@ export const formulas: FormulaDef[] = [
     eq: { F: 'F = m · a', m: 'm = F / a', a: 'a = F / m' },
     tpl: { F: '{m} · {a}', m: '{F} / {a}', a: '{F} / {m}' },
     f: { F: (x) => x.m * x.a, m: (x) => x.F / x.a, a: (x) => x.F / x.m },
-    kw: { F: ['spek'], m: ['masa', 'masu', 'masas', 'masai'], a: ['paatr'] },
+    kw: { F: ['spek', 'cik stipr', 'cik niuton', 'cik nuton'], m: ['masa', 'masu', 'masas', 'masai', 'cik kg', 'cik smag'], a: ['paatr'] },
   },
   {
     id: 'work', name: 'Darbs',
@@ -50,7 +50,7 @@ export const formulas: FormulaDef[] = [
     eq: { A: 'A = F · s', F: 'F = A / s', s: 's = A / F' },
     tpl: { A: '{F} · {s}', F: '{A} / {s}', s: '{A} / {F}' },
     f: { A: (x) => x.F * x.s, F: (x) => x.A / x.s, s: (x) => x.A / x.F },
-    kw: { A: ['darb'], F: ['spek'], s: ['cel', 'attalum'] },
+    kw: { A: ['darb', 'cik dzoul'], F: ['spek'], s: ['cel', 'attalum', 'cik talu', 'parviet'] },
   },
   {
     id: 'power', name: 'Jauda',
@@ -58,7 +58,7 @@ export const formulas: FormulaDef[] = [
     eq: { P: 'P = A / t', A: 'A = P · t', t: 't = A / P' },
     tpl: { P: '{A} / {t}', A: '{P} · {t}', t: '{A} / {P}' },
     f: { P: (x) => x.A / x.t, A: (x) => x.P * x.t, t: (x) => x.A / x.P },
-    kw: { P: ['jaud'], A: ['darb'], t: ['laik'] },
+    kw: { P: ['jaud', 'cik vat', 'cik kilovat'], A: ['darb', 'energij'], t: ['laik', 'cik ilgi', 'cik ilg'] },
   },
   {
     id: 'ek', name: 'Kinētiskā enerģija',
@@ -66,7 +66,7 @@ export const formulas: FormulaDef[] = [
     eq: { E: 'E = m · v² / 2', m: 'm = 2E / v²', v: 'v = √(2E / m)' },
     tpl: { E: '{m} · {v}² / 2', m: '2 · {E} / {v}²', v: '√(2 · {E} / {m})' },
     f: { E: (x) => (x.m * x.v * x.v) / 2, m: (x) => (2 * x.E) / (x.v * x.v), v: (x) => Math.sqrt((2 * x.E) / x.m) },
-    kw: { E: ['energ', 'kinetisk'], m: ['masa', 'masu', 'masas'], v: ['atrum'] },
+    kw: { E: ['energ', 'kinetisk'], m: ['masa', 'masu', 'masas', 'masai'], v: ['atrum', 'cik atr'] },
   },
   {
     id: 'density', name: 'Blīvums',
@@ -74,7 +74,7 @@ export const formulas: FormulaDef[] = [
     eq: { rho: 'ρ = m / V', m: 'm = ρ · V', V: 'V = m / ρ' },
     tpl: { rho: '{m} / {V}', m: '{rho} · {V}', V: '{m} / {rho}' },
     f: { rho: (x) => x.m / x.V, m: (x) => x.rho * x.V, V: (x) => x.m / x.rho },
-    kw: { rho: ['bliv'], m: ['masa', 'masu', 'masas'], V: ['tilpum'] },
+    kw: { rho: ['bliv'], m: ['masa', 'masu', 'masas', 'masai', 'cik sver'], V: ['tilpum', 'cik litr'] },
   },
   {
     id: 'ohm', name: 'Oma likums',
@@ -82,7 +82,7 @@ export const formulas: FormulaDef[] = [
     eq: { I: 'I = U / R', U: 'U = I · R', R: 'R = U / I' },
     tpl: { I: '{U} / {R}', U: '{I} · {R}', R: '{U} / {I}' },
     f: { I: (x) => x.U / x.R, U: (x) => x.I * x.R, R: (x) => x.U / x.I },
-    kw: { I: ['strav'], U: ['spriegum'], R: ['pretest'] },
+    kw: { I: ['strav', 'cik amper'], U: ['spriegum', 'cik volt'], R: ['pretest', 'cik om'] },
   },
 ];
 
@@ -198,7 +198,8 @@ export const strip = (x: string): string =>
   x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ļ/g, 'l');
 
 export function kwHit(norm: string, kw: string): boolean {
-  return new RegExp(`(^|[^a-z])${kw}`).test(norm);
+  const escKw = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^a-z0-9])${escKw}`).test(norm);
 }
 
 export interface AnalyseCandidate {

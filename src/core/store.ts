@@ -23,6 +23,10 @@ const defaults = (): StoreState => ({
   daily: {},
   ach: [],
   bestTest: 0,
+  fontScale: 'md',
+  highContrast: false,
+  reduceMotion: false,
+  wideReading: false,
 });
 
 const pad = (n: number): string => String(n).padStart(2, '0');

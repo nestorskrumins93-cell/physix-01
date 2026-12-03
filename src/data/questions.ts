@@ -44,7 +44,7 @@ export function createAchievements(getSimCount: () => number): AchievementDef[] 
     { id: 'topic1', icon: '🎓', title: 'Fizikas pamati', desc: 'Pabeidz tēmu „Ko māca fizika?”.', test: (s) => s.completed.includes('ko-maca-fizika') },
     { id: 'sim3', icon: '🧪', title: 'Eksperimentētājs', desc: 'Izmēģini 3 simulācijas.', test: (s) => Object.keys(s.flags).filter((k) => k.startsWith('sim:')).length >= 3 },
     { id: 'simall', icon: '🔬', title: 'Laboratorija', desc: 'Izmēģini visas simulācijas.', test: (s) => Object.keys(s.flags).filter((k) => k.startsWith('sim:')).length >= getSimCount() },
-    { id: 'calc', icon: '🧮', title: 'Skaitļotājs', desc: 'Izmanto formulu kalkulatoru.', test: (s) => !!s.flags.calc },
+    { id: 'calc', icon: '🧮', title: 'Skaitļotājs', desc: 'Izmanto aprēķinus simulācijās.', test: (s) => !!s.flags.calc || Object.keys(s.flags).some((k) => k.startsWith('sim:')) },
     { id: 'solved5', icon: '✏️', title: 'Uzdevumu cienītājs', desc: 'Atrisini 5 uzdevumus.', test: (s) => s.solved >= 5 },
     { id: 'solved25', icon: '🏅', title: 'Uzdevumu meistars', desc: 'Atrisini 25 uzdevumus.', test: (s) => s.solved >= 25 },
     { id: 'perfect', icon: '💯', title: 'Bez kļūdām', desc: 'Iegūsti 100% testā.', test: (s) => s.bestTest >= 100 },

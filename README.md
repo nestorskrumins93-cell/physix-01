@@ -1,51 +1,84 @@
-# ⚛️ FizikaLV
+# ⚛️ Physix
 
-Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, formulu kalkulators, mērvienību pārveidotājs, testi un bezsaistes fizikas skolotājs. Progress tiek saglabāts pārlūkā (`localStorage`, atslēga `fizikalv:v2`) ar iespēju sinhronizēt mākonī caur Supabase kontu.
+An interactive Latvian-language physics learning platform built with **Vite + TypeScript**. It includes 10 structured lessons, 9 interactive Canvas 2D simulations with built-in formula calculators, adaptive quizzes, an offline physics tutor, cloud progress sync via Supabase, and a **Physix Pro** paywall.
 
-## Palaišana lokāli
+## Features
 
-Nepieciešams Node.js (v20+).
+- **10 Physics Topics (`#/temas`)**:
+  1. **Ko māca fizika?** *(Free)* — Physical bodies, matter, phenomena, branches of physics, units, scale reading, and an air-resistance mini-experiment.
+  2. **Ideāla gāze un iekšējā enerģija** *(2 free intro steps, Pro)* — Gas model, constants, SI conversions, `pV = νRT`, degrees of freedom, and live particle simulation.
+  3. **Kinemātika** *(1st part free, Pro)* — Motion, velocity, acceleration, free fall, and motion graphs.
+  4. **Ņūtona likumi** *(1st part free, Pro)* — Inertia, `F = m·a`, weight, and action/reaction.
+  5. **Darbs, enerģija, jauda** *(1st part free, Pro)* — Mechanical work, kinetic/potential energy, conservation, power, and efficiency.
+  6. **Siltums un termodinamika** *(1st part free, Pro)* — Temperature, heat transfer, phase changes, internal energy, and heat engines.
+  7. **Elektrība (Oma likums)** *(1st part free, Pro)* — Current, voltage, resistance, Ohm's law, series & parallel circuits, and electrical power.
+  8. **Viļņi un skaņa** *(1st part free, Pro)* — Oscillations, pendulums, mechanical waves, and acoustics.
+  9. **Optika** *(1st part free, Pro)* — Reflection, refraction, total internal reflection, lenses, and optical power.
+  10. **Magnētisms un elektromagnētisms** *(1st part free, Pro)* — Magnetic fields, Ampère & Lorentz forces, electromagnetic induction, generators, and transformers.
+- **9 Interactive Simulations (`#/simulacijas`)**: Free fall, uniform motion, Newton's 2nd law (all free), plus inclined plane, mathematical pendulum, light refraction, waves, series/parallel electrical circuits, and ideal gas (Pro), each paired with a live formula calculator.
+- **Quizzes & Error Review (`#/uzdevumi`)**: Easy (free), Medium, and Hard (Pro) difficulty modes with optional countdown timers and topic-by-topic mastery breakdown.
+- **Offline Physics Tutor (`#/skolotajs`)**: Answers conceptual questions at 3 depth levels and recognizes word problems typed in Latvian.
+- **Unified Profile Hub (`#/profils`) — Settings, Cloud Sync, Physix Pro & Achievements**: Local progress (`localStorage` key `fizikalv:v2`), optional Supabase Auth + cloud sync (`progress` & `profili.premium`), Stripe Payment Links (`#/abonements`), Demo Pro toggle for testing, and achievement badges (`#/sasniegumi`) combined into one tabbed page.
+
+## Getting Started
+
+Requires **Node.js 20+**.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Lietotne būs pieejama adresē `http://localhost:3000`.
+The development server runs at `http://localhost:3000`.
 
-### Pārbaude un būvēšana
+### Type Checking & Production Build
 
 ```bash
-npm run lint   # TypeScript tipu pārbaude (tsc --noEmit)
-npm run build  # Produkcijas saiņojums mapē dist/
+npm run lint   # TypeScript type check (tsc --noEmit)
+npm run build  # Production bundle output to dist/
 ```
 
-## Publicēšana (GitHub Pages)
+## Environment Variables & Payments
 
-Tā kā lietotne izmanto **Vite + TypeScript**, pirms publicēšanas jāpalaiž `npm run build` un jāpublicē `dist/` mape (piemēram, izmantojot GitHub Actions darbplūsmu `actions/deploy-pages` pēc `npm ci && npm run build`).
+Copy `.env.example` if configuring optional Stripe Payment Links:
 
-## Failu struktūra
+- `VITE_STRIPE_LINK_MONTHLY` — Optional Stripe Payment Link URL for the monthly Pro plan (`4,99 €/mēn`)
+- `VITE_STRIPE_LINK_YEARLY` — Optional Stripe Payment Link URL for the yearly Pro plan (`29,99 €/gadā`)
 
-| Fails / Mape | Ko dara |
+When Stripe links are not set, the `#/abonements` view provides an in-app **Demo Pro** toggle (`localStorage` key `fizikalv:pro_demo`) for testing gated content locally.
+
+## Supabase Configuration
+
+Authentication and cloud sync connect to Supabase in `src/modules/account.ts`:
+
+- **Auth URL Configuration**: In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to your deployed app URL and add your development, preview, `http://localhost:3000/**`, and GitHub Pages URLs under **Redirect URLs** so email verification and password reset redirects (PKCE flow) return to the app.
+- **Database Tables**:
+  - `public.progress` (`lietotajs_id`, `dati`, `atjaunots`) — stores synced user progress JSON with per-user RLS policies.
+  - `public.profili` (`id`, `premium`, `stripe_klients`) — stores subscription status; users have read-only access to their own `premium` flag while your Stripe webhook updates it server-side.
+
+## Project Structure
+
+| File / Folder | Purpose |
 |---|---|
-| `index.html`, `public/logo.svg`, `src/style.css` | Lietotnes čaula, ikona un tumšā/gaišā motīva stili |
-| `src/main.ts`, `src/types.ts` | Ieejas punkts un kopīgie TypeScript tipi |
-| `src/core/store.ts` | Glabātuve (`localStorage`), XP, dienu sērijas, kešotā tēmas palete, paziņojumi |
-| `src/data/questions.ts` | Jautājumu banka un sasniegumi |
-| `src/modules/calc.ts` | Formulu kalkulators, mērvienību pārveidotājs, teksta uzdevumu atpazīšana |
-| `src/modules/tests.ts` | Uzdevumu ģeneratori, testu komponente un rezultātu analīze |
-| `src/modules/sims.ts` | Interaktīvās simulācijas un optimizēts Canvas 2D dzinējs (`mountSim`) |
-| `src/lessons/lesson1.ts` | 1. tēma: *Ko māca fizika?* |
-| `src/lessons/lesson2.ts` | 2. tēma: *Ideāla gāze un iekšējā enerģija* + gāzes simulācija |
-| `src/modules/lessons.ts` | Tēmu reģistrs un nodarbību skats |
-| `src/modules/tutor.ts` | Bezsaistes fizikas skolotājs |
-| `src/modules/paywall.ts` | FizikaLV Pro maksas siena (`#/abonements`), satura ierobežojumi un plānu skats |
-| `src/modules/account.ts` | Neobligāta Supabase autentifikācija, `profili.premium` pārbaude un sinhronizācija |
-| `src/modules/app.ts` | Maršrutētājs (`#/`), sākuma panelis, tēmas, sasniegumi un profils |
+| `index.html`, `public/logo.svg`, `src/style.css` | App shell, vector icon, typography (`Plus Jakarta Sans` + `IBM Plex Mono`), and dark/light theme styles |
+| `src/main.ts`, `src/types.ts` | Entry point and shared TypeScript interfaces |
+| `src/core/store.ts` | Local state (`localStorage`), XP, streaks, cached theme palette, and toast notifications |
+| `src/data/questions.ts` | Question bank and achievement definitions |
+| `src/modules/calc.ts` | Formula solver, unit converter, and word-problem parser used by the offline tutor |
+| `src/modules/tests.ts` | Dynamic problem generators, quiz engine, and error diagnostics |
+| `src/modules/sims.ts` | Interactive simulations and Canvas 2D engine (`mountSim`) |
+| `src/lessons/lesson1.ts` | Topic 1 (*Ko māca fizika?*) with interactive ruler and paper-drop experiment |
+| `src/lessons/lesson2.ts` | Topic 2 (*Ideāla gāze un iekšējā enerģija*) and particle gas simulation |
+| `src/lessons/catalogLessons.ts` | Topics 3–10 (*Kinemātika* through *Magnētisms*), simulation links, quizzes, and tutor entries |
+| `src/modules/lessons.ts` | Topic registry, progress calculation, and step-by-step lesson renderer |
+| `src/modules/tutor.ts` | Offline browser physics tutor |
+| `src/modules/paywall.ts` | Physix Pro paywall gates, pricing section, and Demo Pro toggle |
+| `src/modules/account.ts` | Supabase Auth, cloud progress merge, and `profili.premium` verification |
+| `src/modules/app.ts` | Hash router (`#/`), dashboard, filterable topic catalog, and unified profile hub (`#/profils`) |
 
-## Kā papildināt saturu
+## Extending Content
 
-- **Jautājums:** `src/data/questions.ts` → masīvs `bank` vai `formulaQs` (pareizā atbilde vienmēr pirmā).
-- **Formula:** `src/modules/calc.ts` → masīvs `formulas`.
-- **Simulācija:** `src/modules/sims.ts` → masīvs `sims` un `simEQ` (vai izmanto `registerSim()`).
-- **Nodarbība:** izveido jaunu moduli `src/lessons/` pēc `lesson2.ts` parauga un pievieno to `topics` masīvam failā `src/modules/lessons.ts`.
+- **Add a question**: Add entries to `bank` or `formulaQs` in `src/data/questions.ts` (keep the correct answer first; the quiz engine shuffles options).
+- **Add a formula**: Append to `formulas` in `src/modules/calc.ts`.
+- **Add a simulation**: Add a `SimDef` to `sims` / `simEQ` in `src/modules/sims.ts` (or call `registerSim()`).
+- **Add a topic**: Add a `StandardLessonDef` in `src/lessons/catalogLessons.ts` or build a custom `TopicDef` module and append it to `topics` in `src/modules/lessons.ts`.

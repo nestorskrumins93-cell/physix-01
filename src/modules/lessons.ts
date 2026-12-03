@@ -1,22 +1,13 @@
 import { $, esc, refreshSide, store } from '../core/store';
+import { standardTopics } from '../lessons/catalogLessons';
 import { lesson1Topic } from '../lessons/lesson1';
 import { lesson2Topic } from '../lessons/lesson2';
 import { isStepLocked, renderPaywallGate } from './paywall';
 import type { CleanupFn, TopicDef } from '../types';
 
-export const topics: TopicDef[] = [lesson1Topic, lesson2Topic];
+export const topics: TopicDef[] = [lesson1Topic, lesson2Topic, ...standardTopics];
 
-export const comingSoon: string[] = [
-  'Mehānika',
-  'Kinemātika',
-  'Dinamika',
-  'Spēki un Ņūtona likumi',
-  'Darbs, enerģija un jauda',
-  'Elektrība un magnētisms',
-  'Optika',
-  'Svārstības un viļņi',
-  'Atomu un kodolfizika',
-];
+export const comingSoon: string[] = ['Atomu un kodolfizika'];
 
 export function topicProgress(t: TopicDef): number {
   const seen = store.get().lessonSeen[t.id] || {};
@@ -73,9 +64,14 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
 
     const lb = $<HTMLElement>('#lb', root)!;
     if (locked) {
+      const freeCount = t!.freeSteps?.length || 0;
+      const sampleText =
+        freeCount === 1
+          ? `Tēmas „${t!.title}” 1. solis ir pieejams bez maksas kā paraugs.`
+          : `Tēmas „${t!.title}” pirmie ${freeCount} soļi ir pieejami bez maksas kā paraugs.`;
       lb.innerHTML = renderPaywallGate({
         title: `${i + 1}. solis: ${t!.steps[i].title}`,
-        subtitle: `Tēmas „${t!.title}” pirmie divi soļi ir pieejami bez maksas kā paraugs. Pārējos soļus, uzdevumus un pašpārbaudi atbloķē FizikaLV Pro abonements.`,
+        subtitle: `${sampleText} Pārējos soļus, uzdevumus un pašpārbaudi atbloķē Physix Pro abonements.`,
       });
     } else {
       const c = t!.steps[i].render(lb);

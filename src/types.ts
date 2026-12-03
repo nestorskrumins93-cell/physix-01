@@ -41,6 +41,10 @@ export interface StoreState {
   ach: string[];
   bestTest: number;
   tutorLevel?: number;
+  fontScale?: 'md' | 'lg' | 'xl';
+  highContrast?: boolean;
+  reduceMotion?: boolean;
+  wideReading?: boolean;
 }
 
 export interface MCQuestion {

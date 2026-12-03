@@ -359,9 +359,7 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
             p < 70
               ? TAG_STEP[t]
                 ? `<a href="#/tema/ko-maca-fizika/${TAG_STEP[t]}">Atkārtot teoriju →</a>`
-                : t === 'Formulas' || t === 'Aprēķini'
-                  ? '<a href="#/kalkulators">Atvērt kalkulatoru →</a>'
-                  : '<a href="#/simulacijas">Atvērt simulācijas →</a>'
+                : '<a href="#/simulacijas">Atvērt simulācijas →</a>'
               : '';
           return `<tr><td>${esc(t)}</td><td><span class="tag ${p >= 70 ? 'good' : 'bad'}">${p >= 70 ? 'Saprot' : 'Jāatkārto'}</span></td><td>${tg[t].ok} / ${tg[t].n}</td><td>${link}</td></tr>`;
         })
@@ -384,7 +382,7 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
         `<div class="page-head"><h1>${DIFF[d].icon} ${DIFF[d].name} tests</h1></div>` +
         `<div class="card">${renderPaywallGate({
           title: `${DIFF[d].name} grūtības pakāpe`,
-          subtitle: 'Vieglie testi ir pieejami bez maksas. Vidējie un grūtie aprēķinu testi ar kļūdu analīzi ir pieejami ar FizikaLV Pro.',
+          subtitle: 'Vieglie testi ir pieejami bez maksas. Vidējie un grūtie aprēķinu testi ar kļūdu analīzi ir pieejami ar Physix Pro.',
         })}</div>`;
       $<HTMLAnchorElement>('#back-tests', root)!.onclick = (e) => {
         e.preventDefault();
@@ -406,9 +404,9 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
       `<div class="grid cols-3" id="diffs">${(Object.keys(DIFF) as DiffKey[])
         .map((k) => {
           const locked = isDiffLocked(k);
-          return `<div class="card link${locked ? ' locked' : ''}" data-d="${k}"><div class="icon-lg">${DIFF[k].icon}</div><h2>${DIFF[k].name}</h2><p class="muted">${DIFF[k].desc}</p>${
-            locked ? '<span class="tag pro">🔒 Pro</span>' : '<span class="tag">Bezmaksas</span>'
-          }</div>`;
+          return `<div class="card link${locked ? ' locked' : ''}" data-d="${k}"><div class="icon-lg">${DIFF[k].icon}</div><h2>${DIFF[k].name}</h2>` +
+            `<div class="meta-line">${locked ? '<span>🔒 Physix Pro</span>' : '<span class="ok">✔ Bezmaksas</span>'}</div>` +
+            `<p class="muted">${DIFF[k].desc}</p></div>`;
         })
         .join('')}</div>` +
       '<div class="card mt"><label class="f" style="margin:0">Laika ierobežojums: <select id="tm" style="max-width:220px;display:inline-block"><option value="0">Bez ierobežojuma</option><option value="120">2 minūtes</option><option value="300">5 minūtes</option><option value="600">10 minūtes</option></select></label></div>' +
