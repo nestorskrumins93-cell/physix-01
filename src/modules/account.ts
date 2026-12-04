@@ -163,6 +163,7 @@ async function ieladetPremium(): Promise<{ active: boolean; until: string | null
   if (!lietotajs || !sb) return { active: false, until: null };
   try {
     let data: { premium?: boolean; premium_lidz?: string | null; stripe_klients?: string | null } | null = null;
+    let queryErrored = false;
     const first = await sb
       .from('profili')
       .select('premium, premium_lidz, stripe_klients')
@@ -171,16 +172,30 @@ async function ieladetPremium(): Promise<{ active: boolean; until: string | null
 
     if (first.error) {
       const fallback = await sb.from('profili').select('premium, stripe_klients').eq('id', lietotajs.id).maybeSingle();
-      if (fallback.error) return { active: false, until: null };
-      data = fallback.data;
+      if (fallback.error) {
+        queryErrored = true;
+      } else {
+        data = fallback.data;
+      }
     } else {
       data = first.data;
     }
 
-    if (!data || !data.premium) return { active: false, until: null };
+    const metaUntilRaw = typeof lietotajs.app_metadata?.premium_until === 'string' ? lietotajs.app_metadata.premium_until : null;
+
+    if (queryErrored || !data) {
+      if (metaUntilRaw) {
+        const expMs = Date.parse(metaUntilRaw);
+        if (!Number.isNaN(expMs) && expMs > Date.now()) {
+          return { active: true, until: metaUntilRaw };
+        }
+      }
+      return { active: false, until: null };
+    }
+
+    if (!data.premium) return { active: false, until: null };
     if (data.stripe_klients) return { active: true, until: null };
 
-    const metaUntilRaw = typeof lietotajs.app_metadata?.premium_until === 'string' ? lietotajs.app_metadata.premium_until : null;
     const untilIso = data.premium_lidz || metaUntilRaw;
     if (untilIso) {
       const expMs = Date.parse(untilIso);
@@ -197,13 +212,16 @@ async function ieladetPremium(): Promise<{ active: boolean; until: string | null
 export async function refreshPremiumStatus(): Promise<boolean> {
   if (!lietotajs || !sb) return false;
   const prem = await ieladetPremium();
-  setPaywallAccountState({
+  const changed = setPaywallAccountState({
     loggedIn: true,
     userId: lietotajs.id,
     email: lietotajs.email,
     premium: prem.active,
     premiumUntil: prem.until,
   });
+  if (changed && !location.hash.startsWith('#/admin')) {
+    rerouteCb?.();
+  }
   return prem.active;
 }
 
@@ -222,6 +240,7 @@ async function sinhronizet(): Promise<void> {
   });
   if (progRes.error) {
     toast('Neizdevās ielādēt progresu');
+    rerouteCb?.();
     return;
   }
   const s = store.get();
@@ -246,9 +265,9 @@ function wireClient(client: SupabaseClientLike): void {
     lietotajs = ses ? ses.user : null;
     if (!lietotajs) {
       ielade = false;
-      setPaywallAccountState({ loggedIn: false, userId: '', premium: false });
+      setPaywallAccountState({ loggedIn: false, userId: '', premium: false, premiumUntil: null });
     } else {
-      setPaywallAccountState({ loggedIn: true, userId: lietotajs.id, email: lietotajs.email, premium: false });
+      setPaywallAccountState({ loggedIn: true, userId: lietotajs.id, email: lietotajs.email });
     }
     if (ev === 'PASSWORD_RECOVERY' || ((ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') && (atjaunosana() || recoveryHash))) {
       jaunaParole = true;
@@ -265,6 +284,8 @@ function wireClient(client: SupabaseClientLike): void {
     }
     if (lietotajs && !ielade && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) {
       setTimeout(sinhronizet, 0);
+    } else if (lietotajs && (ev === 'SIGNED_IN' || ev === 'TOKEN_REFRESHED' || ev === 'USER_UPDATED')) {
+      setTimeout(() => void refreshPremiumStatus(), 0);
     }
   });
 }
@@ -302,11 +323,26 @@ function loadSupabase(): Promise<SupabaseClientLike | null> {
   return loadPromise;
 }
 
+function hasStoredSupabaseSession(): boolean {
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && /^sb-.*-auth-token$/.test(k) && localStorage.getItem(k)) {
+        return true;
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return false;
+}
+
 export function initAccountSyncBackground(): void {
   const hasAuthCallback =
     /[?&]code=/.test(location.search) ||
     /access_token=|type=recovery/.test(location.hash) ||
-    location.hash.startsWith('#/admin');
+    location.hash.startsWith('#/admin') ||
+    hasStoredSupabaseSession();
   if (hasAuthCallback) {
     void loadSupabase();
     return;

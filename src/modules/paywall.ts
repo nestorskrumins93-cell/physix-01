@@ -15,12 +15,23 @@ export function setPaywallAccountState(opts: {
   email?: string;
   premium?: boolean;
   premiumUntil?: string | null;
-}): void {
+}): boolean {
+  const prevPro = supabasePremium;
   accountLoggedIn = opts.loggedIn;
   accountEmail = opts.email || '';
-  supabasePremium = !!opts.premium;
-  accountPremiumUntil = opts.premiumUntil || null;
+  if (!opts.loggedIn) {
+    supabasePremium = false;
+    accountPremiumUntil = null;
+  } else {
+    if (typeof opts.premium === 'boolean') {
+      supabasePremium = opts.premium;
+    }
+    if (opts.premiumUntil !== undefined) {
+      accountPremiumUntil = opts.premiumUntil;
+    }
+  }
   refreshSide();
+  return prevPro !== supabasePremium;
 }
 
 export function isPro(): boolean {
