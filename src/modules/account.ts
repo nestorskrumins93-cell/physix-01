@@ -1,8 +1,11 @@
 import { $, esc, setOnSaveHook, store, toast } from '../core/store';
 import { setPaywallAccountState } from './paywall';
 
-const ADRESE = 'https://banicoctqitrflusyshm.supabase.co';
-const ATSLEGA = 'sb_publishable_gcuurQACvO8-8QxAAv6YAg_79NTMevD';
+const ADRESE =
+  ((import.meta as any).env?.VITE_SUPABASE_URL as string | undefined) || 'https://tmwfoaopkkftncurdlds.supabase.co';
+const ATSLEGA =
+  ((import.meta as any).env?.VITE_SUPABASE_ANON_KEY as string | undefined) ||
+  'sb_publishable_2wRTPLdt0P2KITC_cEWhLw_L7Q1ht5S';
 const SITE_URL = ((import.meta as any).env?.VITE_SITE_URL as string | undefined) || 'https://physix-01-two.vercel.app';
 const ADMIN_EMAIL = (((import.meta as any).env?.VITE_ADMIN_EMAIL as string | undefined) || 'nestorsgames1337@gmail.com')
   .trim()
