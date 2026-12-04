@@ -1,4 +1,4 @@
-import { handleRevokePremium } from '../../server/adminPremium.ts';
+import { handleRevokePremium } from '../../server/adminPremium';
 
 interface VercelReq {
   method?: string;

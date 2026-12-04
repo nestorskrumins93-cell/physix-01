@@ -40,7 +40,7 @@ function getConfig() {
   const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   const adminEmails = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL)
     .split(',')
-    .map((s) => s.trim().toLowerCase())
+    .map((s: string) => s.trim().toLowerCase())
     .filter(Boolean);
   const adminSecret = (process.env.ADMIN_SECRET || '').trim();
   return { supabaseUrl, serviceKey, adminEmails, adminSecret };

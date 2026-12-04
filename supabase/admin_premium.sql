@@ -50,7 +50,7 @@ as $$
     from auth.users u
     where u.id = auth.uid()
       and lower(u.email) = 'nestorsgames1337@gmail.com'
-      and (u.email_confirmed_at is not null or u.confirmed_at is not null)
+      and u.email_confirmed_at is not null
   );
 $$;
 

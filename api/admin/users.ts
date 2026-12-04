@@ -1,4 +1,4 @@
-import { handleListUsers } from '../../server/adminPremium.ts';
+import { handleListUsers } from '../../server/adminPremium';
 
 interface VercelReq {
   method?: string;

@@ -1,4 +1,4 @@
-import { handleGrantPremium } from '../../server/adminPremium.ts';
+import { handleGrantPremium } from '../../server/adminPremium';
 
 interface VercelReq {
   method?: string;
