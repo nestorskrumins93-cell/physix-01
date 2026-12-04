@@ -3,7 +3,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleGrantPremium, handleListUsers, handleRevokePremium } from './api/_lib/adminPremium.ts';
+import { handleGetMyPremium, handleGrantPremium, handleListUsers, handleRevokePremium } from './api/_lib/adminPremium.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -12,6 +12,11 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: '32kb' }));
+
+  app.get('/api/me/premium', async (req, res) => {
+    const result = await handleGetMyPremium(req.headers);
+    res.status(result.status).json(result.body);
+  });
 
   app.get('/api/admin/users', async (req, res) => {
     const result = await handleListUsers(req.headers);

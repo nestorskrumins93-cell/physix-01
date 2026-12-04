@@ -514,3 +514,85 @@ export async function handleListUsers(headers: {
     };
   }
 }
+
+export async function handleGetMyPremium(headers: {
+  authorization?: string | string[];
+}): Promise<ApiResult> {
+  const { supabaseUrl: configuredUrl, serviceKey } = getConfig();
+  if (!serviceKey) {
+    return { status: 503, body: { error: 'Serveris nav konfigurēts.' } };
+  }
+
+  const authHeader = Array.isArray(headers.authorization) ? headers.authorization[0] : headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return { status: 401, body: { error: 'Trūkst autorizācijas.' } };
+  }
+  const token = authHeader.slice(7).trim();
+  if (!token) {
+    return { status: 401, body: { error: 'Trūkst autorizācijas pilnvaras.' } };
+  }
+
+  let supabaseUrl = configuredUrl;
+  let res: Response;
+  try {
+    res = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: 'GET',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${token}`,
+        'User-Agent': 'physix-server/1.0',
+      },
+    });
+  } catch {
+    if (supabaseUrl !== DEFAULT_SUPABASE_URL) {
+      try {
+        res = await fetch(`${DEFAULT_SUPABASE_URL}/auth/v1/user`, {
+          method: 'GET',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${token}`,
+            'User-Agent': 'physix-server/1.0',
+          },
+        });
+        supabaseUrl = DEFAULT_SUPABASE_URL;
+      } catch {
+        return { status: 502, body: { error: 'Neizdevās sazināties ar Supabase.' } };
+      }
+    } else {
+      return { status: 502, body: { error: 'Neizdevās sazināties ar Supabase.' } };
+    }
+  }
+
+  if (!res.ok) {
+    return { status: 401, body: { error: 'Nederīga sesija.' } };
+  }
+
+  try {
+    const user = (await res.json()) as SupabaseAdminUser;
+    const prof = await fetchSingleProfils(supabaseUrl, serviceKey, user.id);
+    const meta = user.app_metadata || {};
+    const metaUntil = typeof meta.premium_until === 'string' ? meta.premium_until : null;
+    const stripeLinked = !!prof?.stripe_klients;
+
+    if (prof) {
+      const expiresAt = (prof.premium_lidz as string | null | undefined) || metaUntil;
+      const expMs = expiresAt ? Date.parse(expiresAt) : NaN;
+      const active = !!prof.premium && (stripeLinked || !expiresAt || Number.isNaN(expMs) || expMs > Date.now());
+      return {
+        status: 200,
+        body: { ok: true, premium: active, expiresAt: active ? expiresAt || null : null },
+      };
+    }
+
+    if (metaUntil) {
+      const expMs = Date.parse(metaUntil);
+      if (!Number.isNaN(expMs) && expMs > Date.now()) {
+        return { status: 200, body: { ok: true, premium: true, expiresAt: metaUntil } };
+      }
+    }
+
+    return { status: 200, body: { ok: true, premium: false, expiresAt: null } };
+  } catch {
+    return { status: 500, body: { error: 'Neizdevās pārbaudīt abonementa statusu.' } };
+  }
+}

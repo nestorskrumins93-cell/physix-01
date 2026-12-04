@@ -37,6 +37,11 @@ create policy "Users read own profile"
   to authenticated
   using (auth.uid() = id);
 
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on public.progress to authenticated, service_role;
+grant select on public.profili to authenticated;
+grant all on public.profili to service_role;
+
 -- 3) Authoritative admin check based on confirmed auth.users record
 create or replace function public.is_physix_admin()
 returns boolean
@@ -219,3 +224,39 @@ $$;
 
 revoke all on function public.admin_revoke_premium(text) from public;
 grant execute on function public.admin_revoke_premium(text) to authenticated, service_role;
+
+create or replace function public.get_my_premium_status()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_prof public.profili%rowtype;
+  v_active boolean := false;
+begin
+  if v_uid is null then
+    return jsonb_build_object('premium', false, 'expiresAt', null);
+  end if;
+
+  select * into v_prof
+  from public.profili
+  where id = v_uid;
+
+  if not found then
+    return jsonb_build_object('premium', false, 'expiresAt', null);
+  end if;
+
+  v_active := coalesce(v_prof.premium, false)
+    and (v_prof.stripe_klients is not null or v_prof.premium_lidz is null or v_prof.premium_lidz > now());
+
+  return jsonb_build_object(
+    'premium', v_active,
+    'expiresAt', case when v_active then v_prof.premium_lidz else null end
+  );
+end;
+$$;
+
+revoke all on function public.get_my_premium_status() from public;
+grant execute on function public.get_my_premium_status() to authenticated, service_role;

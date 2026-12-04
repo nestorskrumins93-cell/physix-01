@@ -161,17 +161,18 @@ async function sutit(): Promise<void> {
 
 async function ieladetPremium(): Promise<{ active: boolean; until: string | null }> {
   if (!lietotajs || !sb) return { active: false, until: null };
+  const currentUser = lietotajs;
   try {
     let data: { premium?: boolean; premium_lidz?: string | null; stripe_klients?: string | null } | null = null;
     let queryErrored = false;
     const first = await sb
       .from('profili')
       .select('premium, premium_lidz, stripe_klients')
-      .eq('id', lietotajs.id)
+      .eq('id', currentUser.id)
       .maybeSingle();
 
     if (first.error) {
-      const fallback = await sb.from('profili').select('premium, stripe_klients').eq('id', lietotajs.id).maybeSingle();
+      const fallback = await sb.from('profili').select('premium, stripe_klients').eq('id', currentUser.id).maybeSingle();
       if (fallback.error) {
         queryErrored = true;
       } else {
@@ -181,29 +182,98 @@ async function ieladetPremium(): Promise<{ active: boolean; until: string | null
       data = first.data;
     }
 
-    const metaUntilRaw = typeof lietotajs.app_metadata?.premium_until === 'string' ? lietotajs.app_metadata.premium_until : null;
+    let metaUntilRaw =
+      typeof currentUser.app_metadata?.premium_until === 'string' ? currentUser.app_metadata.premium_until : null;
 
-    if (queryErrored || !data) {
-      if (metaUntilRaw) {
-        const expMs = Date.parse(metaUntilRaw);
-        if (!Number.isNaN(expMs) && expMs > Date.now()) {
-          return { active: true, until: metaUntilRaw };
+    if (data?.premium) {
+      if (data.stripe_klients) return { active: true, until: null };
+      const untilIso = data.premium_lidz || metaUntilRaw;
+      if (untilIso) {
+        const expMs = Date.parse(untilIso);
+        if (!Number.isNaN(expMs)) {
+          if (expMs > Date.now()) return { active: true, until: untilIso };
+          return { active: false, until: null };
         }
       }
-      return { active: false, until: null };
+      return { active: true, until: null };
     }
 
-    if (!data.premium) return { active: false, until: null };
-    if (data.stripe_klients) return { active: true, until: null };
-
-    const untilIso = data.premium_lidz || metaUntilRaw;
-    if (untilIso) {
-      const expMs = Date.parse(untilIso);
-      if (!Number.isNaN(expMs)) {
-        return { active: expMs > Date.now(), until: untilIso };
+    // Check fresh auth user metadata (localStorage session user object can be stale after admin grant)
+    if (sb.auth.getUser) {
+      try {
+        const userRes = await sb.auth.getUser();
+        const freshUser = userRes?.data?.user;
+        if (freshUser) {
+          lietotajs = freshUser;
+          const freshMetaUntil =
+            typeof freshUser.app_metadata?.premium_until === 'string' ? freshUser.app_metadata.premium_until : null;
+          if (freshMetaUntil) metaUntilRaw = freshMetaUntil;
+        }
+      } catch {
+        // ignore getUser network errors
       }
     }
-    return { active: true, until: null };
+
+    if (metaUntilRaw) {
+      const expMs = Date.parse(metaUntilRaw);
+      if (!Number.isNaN(expMs) && expMs > Date.now()) {
+        return { active: true, until: metaUntilRaw };
+      }
+    }
+
+    // Fallback via backend /api/me/premium (bypasses RLS/table grant issues using service role)
+    try {
+      const { data: sesData } = await sb.auth.getSession();
+      const token = sesData?.session?.access_token;
+      if (token) {
+        const apiRes = await fetch('/api/me/premium', {
+          method: 'GET',
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (apiRes.ok) {
+          const payload = (await apiRes.json().catch(() => null)) as {
+            premium?: boolean;
+            expiresAt?: string | null;
+          } | null;
+          if (payload && typeof payload.premium === 'boolean') {
+            return { active: payload.premium, until: payload.expiresAt || null };
+          }
+        }
+      }
+    } catch {
+      // ignore backend fallback errors
+    }
+
+    // Fallback via SECURITY DEFINER RPCs if direct table select failed or returned no row
+    if (queryErrored || !data) {
+      try {
+        const rpcStatus = await sb.rpc('get_my_premium_status');
+        if (!rpcStatus.error && rpcStatus.data && typeof rpcStatus.data.premium === 'boolean') {
+          return { active: rpcStatus.data.premium, until: rpcStatus.data.expiresAt || null };
+        }
+      } catch {
+        // ignore missing RPC
+      }
+
+      if (isAdmin()) {
+        try {
+          const admUsers = await sb.rpc('admin_list_users');
+          if (!admUsers.error && Array.isArray(admUsers.data)) {
+            const myEmail = (currentUser.email || '').trim().toLowerCase();
+            const me = admUsers.data.find(
+              (u: any) => u && (u.id === currentUser.id || (u.email || '').trim().toLowerCase() === myEmail)
+            );
+            if (me) {
+              return { active: !!me.premium, until: me.expiresAt || null };
+            }
+          }
+        } catch {
+          // ignore admin RPC fallback error
+        }
+      }
+    }
+
+    return { active: false, until: null };
   } catch {
     return { active: false, until: null };
   }
