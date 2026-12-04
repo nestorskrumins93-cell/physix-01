@@ -427,13 +427,13 @@ canvas.sim {
 .simcalc .f:has(select) { grid-column: 1 / -1; }
 .simcalc .btn { padding: 8px 12px; }
 .simcalc-results { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
-.simcalc-results div { padding: 7px 9px; border-radius: 9px; }
-.simcalc-results small { font-size: .7rem; }
-.simcalc-results b { font-size: .92rem; }
-.simcalc-equations { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.simcalc-results div { padding: 7px 9px; border-radius: 9px; min-width: 0; }
+.simcalc-results small { font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.simcalc-results b { font-size: .92rem; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.simcalc-equations { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px; }
 .simcalc-equations h3 { grid-column: 1 / -1; font-size: .95rem; margin: 0 !important; }
-.simcalc-equations .eq { margin: 0; padding: 7px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
-.simcalc-equations .eqnum { font-size: .76rem; }
+.simcalc-equations .eq { margin: 0; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+.simcalc-equations .eqnum { font-size: .78rem; line-height: 1.45; min-height: 2.95em; font-variant-numeric: tabular-nums; }
 .simcalc-equations .formula { display: block; max-width: 100%; font-size: .78rem; padding: 4px 7px; overflow-wrap: anywhere; white-space: normal; }
 .sim-main .readout { gap: 6px; margin-top: 8px; }
 .sim-main .readout div { padding: 7px 9px; }
@@ -442,7 +442,7 @@ canvas.sim {
 .eqs .eq { margin: 0 0 12px; }
 .eqs .eq:last-child { margin-bottom: 0; }
 .eqs .eq small { color: var(--muted); display: block; font-size: .78rem; margin-bottom: 3px; }
-.eqs .eqnum { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .95rem; margin-top: 5px; overflow-wrap: anywhere; }
+.eqs .eqnum { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace; font-size: .95rem; margin-top: 5px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 /* Chat */
 .chat { display: flex; flex-direction: column; height: min(620px, 70vh); }

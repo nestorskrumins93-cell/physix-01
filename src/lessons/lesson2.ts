@@ -36,8 +36,10 @@ const TRAUKA_AUGSTUMS = 10;
 const PIKSELI_UZ_VIENIBU = 19;
 const ATRUMA_MERKS = 0.18;
 
-function attelotuAtrumu(p: { T: number; veids: string }): number {
-  return (ATRUMA_MERKS * Math.sqrt((3 * R * p.T) / GAZES[p.veids].M)) / PIKSELI_UZ_VIENIBU;
+function attelotuAtrumu(p: { T: number; V: number; veids: string }): number {
+  const raw = (ATRUMA_MERKS * Math.sqrt((3 * R * p.T) / GAZES[p.veids].M)) / PIKSELI_UZ_VIENIBU;
+  const maxStepVel = Math.max(4, Math.min(28, p.V * 6));
+  return Math.min(raw, maxStepVel);
 }
 
 function gausa(): number {
@@ -85,9 +87,9 @@ const gazesSimulacija: SimDef<GasState> = {
       options: Object.keys(GAZES).map((k) => [k, `${GAZES[k].nosaukums} — i = ${GAZES[k].i}`]),
       value: 'diva',
     },
-    { id: 'T', label: 'Temperatūra T', unit: 'K', min: 100, max: 1000, step: 10, value: 300 },
-    { id: 'V', label: 'Tilpums V', unit: 'L', min: 1, max: 20, step: 1, value: 10 },
-    { id: 'nu', label: 'Vielas daudzums ν', unit: 'mol', min: 0.1, max: 5, step: 0.1, value: 1 },
+    { id: 'T', label: 'Temperatūra T', unit: 'K', min: 1, max: 100000, step: 10, value: 300 },
+    { id: 'V', label: 'Tilpums V', unit: 'L', min: 0.1, max: 10000, step: 1, value: 10 },
+    { id: 'nu', label: 'Vielas daudzums ν', unit: 'mol', min: 0.01, max: 10000, step: 0.1, value: 1 },
   ],
   reset(p) {
     const atrums = attelotuAtrumu(p);
@@ -137,12 +139,14 @@ const gazesSimulacija: SimDef<GasState> = {
   draw(ctx, W, H, p, st, c: Palette) {
     const x0 = 24;
     const y0 = 18;
-    const sx = Math.max(8, (W - 110) / 20);
+    const vMaxVis = p.V <= 20 ? 20 : Math.pow(10, Math.ceil(Math.log10(p.V)));
+    const platums = Math.max(28, (p.V / vMaxVis) * (W - 110));
+    const sx = platums / p.V;
     const sy = (H - 70) / TRAUKA_AUGSTUMS;
-    const platums = p.V * sx;
     const augstums = TRAUKA_AUGSTUMS * sy;
 
-    ctx.fillStyle = `rgba(143,30,174,${(0.04 + (0.16 * (p.T - 100)) / 900).toFixed(3)})`;
+    const alpha = Math.min(0.32, Math.max(0.03, 0.04 + (0.16 * (p.T - 100)) / 900));
+    ctx.fillStyle = `rgba(143,30,174,${alpha.toFixed(3)})`;
     ctx.fillRect(x0, y0, platums, augstums);
     ctx.strokeStyle = c.muted;
     ctx.lineWidth = 3;

@@ -34,19 +34,8 @@ async function apiRequest<T>(url: string, opts: { method: string; body?: unknown
 }
 
 export function renderAdminView(root: HTMLElement): void {
-  if (!isLoggedIn()) {
-    root.innerHTML =
-      '<div class="page-head"><h1>👑 Administrators</h1><p>Piekļuve Pro abonementu pārvaldībai.</p></div>' +
-      '<div class="card"><p class="muted">Vispirms piesakies ar administratora kontu.</p>' +
-      '<div class="row mt"><a class="btn primary" href="#/konts">🔐 Pieteikties kontā</a></div></div>';
-    return;
-  }
-
-  if (!isAdmin()) {
-    root.innerHTML =
-      '<div class="page-head"><h1>👑 Administrators</h1></div>' +
-      '<div class="card"><p class="no">Šim kontam nav administratora tiesību.</p>' +
-      '<div class="row mt"><a class="btn" href="#/sakums">← Atpakaļ uz sākumu</a></div></div>';
+  if (!isLoggedIn() || !isAdmin()) {
+    root.innerHTML = '';
     return;
   }
 

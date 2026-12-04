@@ -77,6 +77,23 @@ function applyTheme(theme: 'dark' | 'light'): void {
   window.dispatchEvent(new CustomEvent('fz:theme', { detail: theme }));
 }
 
+function syncAdminNav(): void {
+  const nav = $('#nav');
+  const existing = $('#nav-admin');
+  if (isLoggedIn() && isAdmin()) {
+    if (!existing && nav) {
+      const a = document.createElement('a');
+      a.href = '#/admin';
+      a.dataset.route = 'admin';
+      a.id = 'nav-admin';
+      a.innerHTML = '<i>👑</i>Administrators';
+      nav.appendChild(a);
+    }
+  } else if (existing) {
+    existing.remove();
+  }
+}
+
 function renderSidebarCard(): void {
   applyAccessibility();
   const s = store.get();
@@ -89,10 +106,7 @@ function renderSidebarCard(): void {
   if (navProf) {
     navProf.innerHTML = isLoggedIn() ? '<i>👤</i>Mans profils' : '<i>🔐</i>Konts';
   }
-  const navAdmin = $<HTMLElement>('#nav-admin');
-  if (navAdmin) {
-    navAdmin.style.display = isAdmin() ? '' : 'none';
-  }
+  syncAdminNav();
   const sc = $('#side-card');
   if (sc) {
     sc.innerHTML =
@@ -681,7 +695,10 @@ export function route(): void {
   }
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const name = parts[0] || 'sakums';
-  const viewFn = routes[name] || renderDashboardView;
+  const viewFn =
+    name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderDashboardView : routes[name] || renderDashboardView;
+
+  syncAdminNav();
 
   $$<HTMLAnchorElement>('#nav a').forEach((a) => {
     const active =

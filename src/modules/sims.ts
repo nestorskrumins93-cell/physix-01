@@ -81,8 +81,8 @@ export const sims: SimDef<any>[] = [
     theory: 'h = g·t²/2 · v = g·t',
     free: true,
     params: [
-      { id: 'h', label: 'Augstums', unit: 'm', min: 5, max: 100, step: 1, value: 45 },
-      { id: 'g', label: 'Brīvās krišanas paātrinājums g', unit: 'm/s²', min: 1, max: 25, step: 0.01, value: 9.81 },
+      { id: 'h', label: 'Augstums', unit: 'm', min: 0.1, max: 100000, step: 1, value: 45 },
+      { id: 'g', label: 'Brīvās krišanas paātrinājums g', unit: 'm/s²', min: 0.1, max: 1000, step: 0.01, value: 9.81 },
     ],
     reset: () => ({ t: 0, hold: 0 }),
     step(st, p, dt) {
@@ -103,19 +103,23 @@ export const sims: SimDef<any>[] = [
       const top = 40;
       const sc = (gy - 10 - top) / p.h;
       const x = W * 0.35;
+      const T = Math.sqrt((2 * p.h) / p.g);
       line(ctx, 0, gy, W, gy, c.border, 2);
-      const stepM = p.h <= 20 ? 5 : p.h <= 60 ? 10 : 20;
-      for (let m = 0; m <= p.h; m += stepM) {
+      const rawStep = p.h / 5 || 1;
+      const mag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+      const norm = rawStep / mag;
+      const stepM = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+      for (let m = 0; m <= p.h + stepM * 1e-6; m += stepM) {
         const y = gy - 10 - m * sc;
-        line(ctx, W - 70, y, W - 52, y, c.muted, 1);
-        text(ctx, `${m} m`, W - 46, y + 4, c.muted);
+        line(ctx, W - 78, y, W - 60, y, c.muted, 1);
+        text(ctx, `${qfmt(m)} m`, W - 54, y + 4, c.muted);
       }
       ctx.fillStyle = c.muted;
       ctx.globalAlpha = 0.35;
       ctx.beginPath();
-      for (let k = 0; k * 0.2 <= st.t; k++) {
-        const tk = k * 0.2;
-        const yh = p.h - 0.5 * p.g * tk * tk;
+      const dtDot = Math.max(0.2, T / 40);
+      for (let tk = 0; tk <= st.t; tk += dtDot) {
+        const yh = Math.max(0, p.h - 0.5 * p.g * tk * tk);
         const py = gy - 10 - yh * sc;
         ctx.moveTo(x + 3, py);
         ctx.arc(x, py, 3, 0, PI * 2);
@@ -147,18 +151,19 @@ export const sims: SimDef<any>[] = [
     desc: 'Maini ātrumu un vēro, kā ceļš aug līdzmērīgi ar laiku.',
     theory: 's = v·t',
     free: true,
-    params: [{ id: 'v', label: 'Ātrums', unit: 'm/s', min: 1, max: 300, step: 1, value: 10 }],
+    params: [{ id: 'v', label: 'Ātrums', unit: 'm/s', min: 0.1, max: 100000, step: 1, value: 10 }],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
-      st.t = Math.min(60, st.t + dt);
+      st.t = Math.min(3600, st.t + dt);
     },
-    isIdle: (st) => st.t >= 60,
+    isIdle: (st) => st.t >= 3600,
     draw(ctx, W, H, p, st, c: Palette) {
       const gw = Math.min(W - 120, 360);
       const gx = 60;
       const gy0 = 150;
       const gh = 120;
-      const k = st.t / 60;
+      const tSpan = st.t > 60 ? Math.ceil(st.t / 60) * 60 : 60;
+      const k = Math.min(1, st.t / tSpan);
       line(ctx, gx, gy0, gx + gw, gy0, c.muted, 1);
       line(ctx, gx, gy0, gx, gy0 - gh, c.muted, 1);
       line(ctx, gx, gy0, gx + gw, gy0 - gh, c.accent2, 2);
@@ -170,10 +175,11 @@ export const sims: SimDef<any>[] = [
       const x0 = 60;
       const rw = W - 120;
       line(ctx, x0, ry + 20, x0 + rw, ry + 20, c.border, 3);
-      for (let i = 0; i <= 60; i += 12) {
-        const xx = x0 + (rw * i) / 60;
+      for (let idx = 0; idx <= 5; idx++) {
+        const ti = (tSpan * idx) / 5;
+        const xx = x0 + (rw * idx) / 5;
         line(ctx, xx, ry + 20, xx, ry + 28, c.muted, 1);
-        text(ctx, `${fmt(i * p.v)} m`, xx, ry + 44, c.muted, 11, 'center');
+        text(ctx, `${fmt(ti * p.v)} m`, xx, ry + 44, c.muted, 11, 'center');
       }
       const cx = x0 + rw * k;
       ctx.fillStyle = c.accent;
@@ -198,31 +204,35 @@ export const sims: SimDef<any>[] = [
     theory: 'a = (F − Fberzes) / m',
     free: true,
     params: [
-      { id: 'F', label: 'Vilcēja spēks F', unit: 'N', min: 0, max: 60, step: 1, value: 20 },
-      { id: 'Fb', label: 'Berzes spēks', unit: 'N', min: 0, max: 40, step: 1, value: 6 },
-      { id: 'm', label: 'Masa m', unit: 'kg', min: 1, max: 20, step: 1, value: 4 },
+      { id: 'F', label: 'Vilcēja spēks F', unit: 'N', min: 0, max: 1000000, step: 1, value: 20 },
+      { id: 'Fb', label: 'Berzes spēks', unit: 'N', min: 0, max: 1000000, step: 1, value: 6 },
+      { id: 'm', label: 'Masa m', unit: 'kg', min: 0.1, max: 100000, step: 1, value: 4 },
     ],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
-      st.t = Math.min(60, st.t + dt);
+      st.t = Math.min(3600, st.t + dt);
     },
-    isIdle: (st, p) => st.t >= 60 || p.F <= p.Fb,
+    isIdle: (st, p) => st.t >= 3600 || p.F <= p.Fb,
     draw(ctx, W, H, p, st, c: Palette) {
       const a = Math.max(0, p.F - p.Fb) / p.m;
       const x = 0.5 * a * st.t * st.t;
       const gy = H - 80;
-      const bw = 40 + p.m * 3;
-      const bh = 40 + p.m * 1.5;
+      const bw = Math.min(110, 42 + Math.log10(Math.max(1, p.m)) * 24);
+      const bh = Math.min(82, 42 + Math.log10(Math.max(1, p.m)) * 14);
       line(ctx, 20, gy, W - 20, gy, c.border, 3);
-      const bx = 40 + (Math.min(x, 30) / 30) * (W - 200 - bw);
+      const xMax = Math.max(30, a * 6);
+      const bx = 95 + (Math.min(x, xMax) / xMax) * Math.max(40, W - 270 - bw);
       ctx.fillStyle = c.accent2;
       ctx.fillRect(bx, gy - bh, bw, bh);
-      text(ctx, `${p.m} kg`, bx + bw / 2, gy - bh / 2 + 4, '#fff', 14, 'center');
-      arrow(ctx, bx + bw, gy - bh / 2, bx + bw + 8 + p.F * 2.2, gy - bh / 2, c.good);
-      text(ctx, `F = ${p.F} N`, bx + bw + 10, gy - bh / 2 - 12, c.good, 13);
+      text(ctx, `${qfmt(p.m)} kg`, bx + bw / 2, gy - bh / 2 + 4, '#fff', 13, 'center');
+      const fMax = Math.max(p.F, p.Fb, 1);
+      const fLen = p.F > 0 ? 18 + Math.min(110, (p.F / fMax) * 90) : 12;
+      arrow(ctx, bx + bw, gy - bh / 2, bx + bw + fLen, gy - bh / 2, c.good);
+      text(ctx, `F = ${qfmt(p.F)} N`, bx + bw + 10, gy - bh / 2 - 12, c.good, 12);
       if (p.Fb > 0) {
-        arrow(ctx, bx, gy - 10, bx - 8 - p.Fb * 2.2, gy - 10, c.bad);
-        text(ctx, `Fb = ${p.Fb} N`, bx - 10, gy + 20, c.bad, 13, 'right');
+        const fbLen = 18 + Math.min(80, (p.Fb / fMax) * 70);
+        arrow(ctx, bx, gy - 10, bx - fbLen, gy - 10, c.bad);
+        text(ctx, `Fb = ${qfmt(p.Fb)} N`, bx - 10, gy + 20, c.bad, 12, 'right');
       }
       if (a === 0) {
         text(ctx, 'Vilcēja spēks nepārsniedz berzi — ķermenis paliek miera stāvoklī', W / 2, 40, c.warn, 14, 'center');
@@ -247,8 +257,8 @@ export const sims: SimDef<any>[] = [
     desc: 'Maini slīpuma leņķi un berzi — vai kluči slīdēs?',
     theory: 'a = g·(sin α − μ·cos α)',
     params: [
-      { id: 'ang', label: 'Leņķis α', unit: '°', min: 0, max: 60, step: 1, value: 30 },
-      { id: 'mu', label: 'Berzes koeficients μ', unit: '', min: 0, max: 1, step: 0.01, value: 0.2 },
+      { id: 'ang', label: 'Leņķis α', unit: '°', min: 0, max: 89, step: 1, value: 30 },
+      { id: 'mu', label: 'Berzes koeficients μ', unit: '', min: 0, max: 5, step: 0.01, value: 0.2 },
     ],
     reset: () => ({ s: 0, v: 0, hold: 0 }),
     acc: (p) => {
@@ -324,13 +334,13 @@ export const sims: SimDef<any>[] = [
     desc: 'Maini auklas garumu un gravitāciju — kā mainās svārstību periods?',
     theory: 'T = 2π·√(L / g)',
     params: [
-      { id: 'L', label: 'Auklas garums L', unit: 'm', min: 0.3, max: 3, step: 0.05, value: 1.5 },
-      { id: 'g', label: 'Gravitācija g', unit: 'm/s²', min: 1, max: 25, step: 0.01, value: 9.81 },
-      { id: 'a0', label: 'Sākuma leņķis', unit: '°', min: 5, max: 80, step: 1, value: 30 },
+      { id: 'L', label: 'Auklas garums L', unit: 'm', min: 0.1, max: 10000, step: 0.05, value: 1.5 },
+      { id: 'g', label: 'Gravitācija g', unit: 'm/s²', min: 0.1, max: 1000, step: 0.01, value: 9.81 },
+      { id: 'a0', label: 'Sākuma leņķis', unit: '°', min: 1, max: 89, step: 1, value: 30 },
     ],
     reset: (p) => ({ th: (p.a0 * PI) / 180, w: 0 }),
     step(st, p, dt) {
-      const n = 8;
+      const n = Math.max(8, Math.min(200, Math.ceil(dt * Math.sqrt(p.g / p.L) * 20)));
       const h = dt / n;
       for (let i = 0; i < n; i++) {
         st.w += (-p.g / p.L) * Math.sin(st.th) * h;
@@ -340,7 +350,7 @@ export const sims: SimDef<any>[] = [
     draw(ctx, W, H, p, st, c: Palette) {
       const px = W / 2;
       const py = 30;
-      const len = (p.L * (H - 90)) / 3;
+      const len = Math.min(H - 60, Math.max(48, 56 + Math.log10(Math.max(0.1, p.L) * 10) * ((H - 120) / 5)));
       line(ctx, px - 60, py, px + 60, py, c.muted, 3);
       const bx = px + len * Math.sin(st.th);
       const by = py + len * Math.cos(st.th);
@@ -370,8 +380,8 @@ export const sims: SimDef<any>[] = [
     bezLaika: true,
     isStatic: true,
     params: [
-      { id: 'n1', label: 'Laušanas koeficients n₁ (augšā)', unit: '', min: 1, max: 2.5, step: 0.01, value: 1 },
-      { id: 'n2', label: 'Laušanas koeficients n₂ (lejā)', unit: '', min: 1, max: 2.5, step: 0.01, value: 1.5 },
+      { id: 'n1', label: 'Laušanas koeficients n₁ (augšā)', unit: '', min: 1, max: 10, step: 0.01, value: 1 },
+      { id: 'n2', label: 'Laušanas koeficients n₂ (lejā)', unit: '', min: 1, max: 10, step: 0.01, value: 1.5 },
       { id: 'al', label: 'Krišanas leņķis α', unit: '°', min: 0, max: 89, step: 1, value: 40 },
     ],
     reset: () => ({}),
@@ -386,9 +396,9 @@ export const sims: SimDef<any>[] = [
       const cy = H / 2;
       const R = Math.min(W, H) / 2 - 24;
       const r = this.calc!(p);
-      ctx.fillStyle = `rgba(59,130,255,${0.05 + 0.06 * (p.n1 - 1)})`;
+      ctx.fillStyle = `rgba(59,130,255,${Math.min(0.42, 0.05 + 0.04 * (p.n1 - 1)).toFixed(3)})`;
       ctx.fillRect(0, 0, W, cy);
-      ctx.fillStyle = `rgba(139,92,246,${0.05 + 0.06 * (p.n2 - 1)})`;
+      ctx.fillStyle = `rgba(139,92,246,${Math.min(0.42, 0.05 + 0.04 * (p.n2 - 1)).toFixed(3)})`;
       ctx.fillRect(0, cy, W, H - cy);
       line(ctx, 0, cy, W, cy, c.border, 2);
       ctx.setLineDash([6, 6]);
@@ -426,9 +436,9 @@ export const sims: SimDef<any>[] = [
     desc: 'Maini frekvenci, amplitūdu un ātrumu — redzi viļņa garumu un periodu.',
     theory: 'λ = v / f · T = 1 / f',
     params: [
-      { id: 'f', label: 'Frekvence f', unit: 'Hz', min: 0.2, max: 3, step: 0.1, value: 1 },
-      { id: 'A', label: 'Amplitūda A', unit: 'cm', min: 1, max: 10, step: 0.5, value: 5 },
-      { id: 'v', label: 'Viļņa ātrums v', unit: 'm/s', min: 1, max: 10, step: 0.5, value: 4 },
+      { id: 'f', label: 'Frekvence f', unit: 'Hz', min: 0.05, max: 10000, step: 0.1, value: 1 },
+      { id: 'A', label: 'Amplitūda A', unit: 'cm', min: 0.1, max: 1000, step: 0.5, value: 5 },
+      { id: 'v', label: 'Viļņa ātrums v', unit: 'm/s', min: 0.1, max: 100000, step: 0.5, value: 4 },
     ],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
@@ -437,29 +447,31 @@ export const sims: SimDef<any>[] = [
     draw(ctx, W, H, p, st, c: Palette) {
       const lam = p.v / p.f;
       const ox = 20;
-      const sc = (W - 40) / 10;
+      const viewMeters = Math.max(1e-6, lam * 3);
+      const sc = (W - 40) / viewMeters;
       const my = H / 2;
-      const ap = p.A * 6;
+      const ap = Math.min(H * 0.36, Math.max(12, 16 + Math.log10(Math.max(0.1, p.A) * 10) * 22));
+      const visFreq = Math.min(3, Math.max(0.25, p.f));
       line(ctx, ox, my, W - 20, my, c.border, 1);
       ctx.strokeStyle = c.el;
       ctx.lineWidth = 3;
       ctx.beginPath();
       for (let x = 0; x <= W - 40; x += 2) {
-        const y = my - ap * Math.sin(2 * PI * (x / sc / lam - p.f * st.t));
+        const y = my - ap * Math.sin(2 * PI * (x / sc / lam - visFreq * st.t));
         if (x) ctx.lineTo(ox + x, y);
         else ctx.moveTo(ox + x, y);
       }
       ctx.stroke();
-      dot(ctx, ox, my - ap * Math.sin(2 * PI * (-p.f * st.t)), 6, c.warn);
-      const x0 = lam * (((0.25 + p.f * st.t) % 1 + 1) % 1);
-      if (x0 + lam <= 10) {
+      dot(ctx, ox, my - ap * Math.sin(2 * PI * (-visFreq * st.t)), 6, c.warn);
+      const x0 = lam * (((0.25 + visFreq * st.t) % 1 + 1) % 1);
+      if (x0 + lam <= viewMeters) {
         const xa = ox + x0 * sc;
         const xb = ox + (x0 + lam) * sc;
         const yy = my - ap - 22;
         line(ctx, xa, yy, xb, yy, c.warn, 2);
         text(ctx, `λ = ${fmt(lam)} m`, (xa + xb) / 2, yy - 6, c.warn, 13, 'center');
       }
-      text(ctx, `A = ${p.A} cm`, ox + 4, my - ap - 8, c.muted, 12);
+      text(ctx, `A = ${fmt(p.A)} cm`, ox + 4, my - ap - 8, c.muted, 12);
     },
     read: (p) => [
       ['Periods T', `${fmt(1 / p.f)} s`],
@@ -477,9 +489,9 @@ export const sims: SimDef<any>[] = [
     desc: 'Saslēdz rezistorus virknē vai paralēli un vēro strāvu (Oma likums).',
     theory: 'I = U / R',
     params: [
-      { id: 'U', label: 'Baterijas spriegums U', unit: 'V', min: 1, max: 24, step: 1, value: 12 },
-      { id: 'R1', label: 'Rezistors R₁', unit: 'Ω', min: 1, max: 100, step: 1, value: 10 },
-      { id: 'R2', label: 'Rezistors R₂', unit: 'Ω', min: 1, max: 100, step: 1, value: 20 },
+      { id: 'U', label: 'Baterijas spriegums U', unit: 'V', min: 0.1, max: 100000, step: 1, value: 12 },
+      { id: 'R1', label: 'Rezistors R₁', unit: 'Ω', min: 0.1, max: 1000000, step: 1, value: 10 },
+      { id: 'R2', label: 'Rezistors R₂', unit: 'Ω', min: 0.1, max: 1000000, step: 1, value: 20 },
       { id: 'mode', type: 'select', label: 'Slēgums', options: [['series', 'Virknē'], ['parallel', 'Paralēli']], value: 'series' },
     ],
     reset: () => ({ o1: 0, o2: 0 }),
@@ -668,7 +680,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
   const calcBox = $<HTMLElement>('#simcalc', box)!;
   calcBox.innerHTML =
     '<h2 style="margin:0 0 6px">🧮 Kalkulators</h2><p class="muted" style="margin:0 0 10px">Maini lielumus — simulācija atjaunosies automātiski.</p>' +
-    '<div class="simcalc-fields" id="simcalc-fields"></div><div id="simcalc-result" class="mt" aria-live="polite"></div>';
+    '<div class="simcalc-fields" id="simcalc-fields"></div><div id="simcalc-result" class="mt"></div>';
 
   const calcFields = $<HTMLElement>('#simcalc-fields', calcBox)!;
   const calcResult = $<HTMLElement>('#simcalc-result', calcBox)!;
@@ -683,7 +695,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
           : `<label class="f">${esc(q.label)} (${esc(q.unit || 'bez mērvienības')})<input type="number" data-cp="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"></label>`
       )
       .join('') +
-    (sim.bezLaika ? '' : '<label class="f">Laiks t (s)<input type="number" data-cp="calcTime" min="0" max="60" step="0.1" value="1"></label>');
+    (sim.bezLaika ? '' : '<label class="f">Laiks t (s)<input type="number" data-cp="calcTime" min="0" max="3600" step="0.1" value="1"></label>');
 
   let st = sim.reset(p);
   let running = !sim.isStatic;
@@ -726,9 +738,10 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
       next.v = a * seconds;
       next.s = Math.min(5, 0.5 * a * seconds * seconds);
     } else if (sim.id === 'pendulum') {
-      const h = 1 / 120;
-      const count = Math.ceil(seconds / h);
-      const dt = count ? seconds / count : 0;
+      const Tapprox = 2 * PI * Math.sqrt(params.L / params.g);
+      const eff = seconds > 60 && isFinite(Tapprox) && Tapprox > 0 ? seconds % Tapprox : seconds;
+      const count = Math.max(120, Math.min(2400, Math.ceil(eff * Math.sqrt(params.g / params.L) * 20)));
+      const dt = count ? eff / count : 0;
       for (let i = 0; i < count; i++) sim.step(next, params, dt);
     } else if (sim.id === 'waves') next.t = seconds;
     else if (sim.id === 'circuit') {
@@ -816,7 +829,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
 
     const tf = $<HTMLInputElement>('[data-cp="calcTime"]', calcBox);
     if (running && tf && document.activeElement !== tf) {
-      tf.value = String(Math.round(Math.min(timeOf(), 60) * 10) / 10);
+      tf.value = String(Math.round(Math.min(timeOf(), 3600) * 10) / 10);
     }
   }
 
@@ -877,7 +890,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
         if (!isFinite(value) || value < q.min || value > q.max) {
           calcError = true;
           skeletonBuilt = false;
-          calcResult.innerHTML = `<p class="no">„${esc(q.label)}” jābūt robežās no ${q.min} līdz ${q.max}.</p>`;
+          calcResult.innerHTML = `<p class="no">„${esc(q.label)}” jābūt robežās no ${fmt(q.min)} līdz ${fmt(q.max)}.</p>`;
           return;
         }
         next[q.id] = value;
@@ -885,10 +898,10 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
     }
     const timeField = $<HTMLInputElement>('[data-cp="calcTime"]', calcBox);
     const timeValue = timeField ? parseNum(timeField.value) : 0;
-    if (timeField && (!isFinite(timeValue) || timeValue < 0 || timeValue > 60)) {
+    if (timeField && (!isFinite(timeValue) || timeValue < 0 || timeValue > 3600)) {
       calcError = true;
       skeletonBuilt = false;
-      calcResult.innerHTML = '<p class="no">Laikam jābūt no 0 līdz 60 sekundēm.</p>';
+      calcResult.innerHTML = '<p class="no">Laikam jābūt no 0 līdz 3600 sekundēm.</p>';
       return;
     }
     calcError = false;
