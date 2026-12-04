@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 
 const DEFAULT_SUPABASE_URL = 'https://banicoctqitrflusyshm.supabase.co';
-const DEFAULT_ADMIN_EMAIL = 'nestorskrumins93@gmail.com';
+const DEFAULT_ADMIN_EMAIL = 'nestorsgames1337@gmail.com';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface AdminUserRecord {

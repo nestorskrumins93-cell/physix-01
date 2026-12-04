@@ -4,7 +4,7 @@ import { setPaywallAccountState } from './paywall';
 const ADRESE = 'https://banicoctqitrflusyshm.supabase.co';
 const ATSLEGA = 'sb_publishable_gcuurQACvO8-8QxAAv6YAg_79NTMevD';
 const SITE_URL = ((import.meta as any).env?.VITE_SITE_URL as string | undefined) || 'https://physix-01-two.vercel.app';
-const ADMIN_EMAIL = (((import.meta as any).env?.VITE_ADMIN_EMAIL as string | undefined) || 'nestorskrumins93@gmail.com')
+const ADMIN_EMAIL = (((import.meta as any).env?.VITE_ADMIN_EMAIL as string | undefined) || 'nestorsgames1337@gmail.com')
   .trim()
   .toLowerCase();
 const AT = 'fizikalv:atjaunot';
