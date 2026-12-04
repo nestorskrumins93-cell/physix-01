@@ -28,6 +28,7 @@ interface SupabaseUserLike {
 
 interface SupabaseClientLike {
   from: (table: string) => any;
+  rpc: (fn: string, params?: Record<string, unknown>) => Promise<{ data: any; error: { message: string; code?: string } | null }>;
   auth: {
     getSession: () => Promise<{ data: { session: { access_token: string; user: SupabaseUserLike } | null } }>;
     onAuthStateChange: (cb: (ev: string, ses: { user: SupabaseUserLike } | null) => void) => void;
@@ -69,6 +70,15 @@ export async function getAccessToken(): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+export async function callSupabaseRpc<T = any>(
+  fn: string,
+  params?: Record<string, unknown>
+): Promise<{ data: T | null; error: { message: string; code?: string } | null }> {
+  const client = await loadSupabase();
+  if (!client) return { data: null, error: { message: 'Nav savienojuma ar Supabase.' } };
+  return client.rpc(fn, params);
 }
 
 export function isPasswordRecovery(): boolean {

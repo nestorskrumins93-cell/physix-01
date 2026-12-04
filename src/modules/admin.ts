@@ -1,5 +1,5 @@
 import { $, esc, toast } from '../core/store';
-import { getAccessToken, isAdmin, isLoggedIn, refreshPremiumStatus } from './account';
+import { callSupabaseRpc, getAccessToken, isAdmin, isLoggedIn, refreshPremiumStatus } from './account';
 
 interface AdminUserRow {
   id: string;
@@ -23,14 +23,17 @@ async function apiRequest<T>(url: string, opts: { method: string; body?: unknown
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const res = await fetch(url, {
-    method: opts.method,
-    headers,
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-  });
-
-  const data = (await res.json().catch(() => ({}))) as T;
-  return { ok: res.ok, status: res.status, data };
+  try {
+    const res = await fetch(url, {
+      method: opts.method,
+      headers,
+      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    });
+    const data = (await res.json().catch(() => ({}))) as T;
+    return { ok: res.ok, status: res.status, data };
+  } catch {
+    return { ok: false, status: 503, data: {} as T };
+  }
 }
 
 export function renderAdminView(root: HTMLElement): void {
@@ -81,23 +84,34 @@ export function renderAdminView(root: HTMLElement): void {
       schemaHasExpiryColumn?: boolean;
     }>('/api/admin/users', { method: 'GET' });
 
-    if (!res.ok) {
-      usersEl.innerHTML =
-        `<p class="no">${esc(res.data.error || 'Neizdevās ielādēt lietotājus.')}</p>` +
-        (res.status === 503
-          ? '<p class="muted">Pārliecinies, ka servera vidē (AI Studio Secrets vai Vercel Environment Variables) ir iestatīts <code>SUPABASE_SERVICE_ROLE_KEY</code>.</p>'
-          : '');
+    let users: AdminUserRow[] = [];
+    let schemaHasExpiryColumn = res.data.schemaHasExpiryColumn;
+
+    if (res.ok) {
+      users = res.data.users || [];
+    } else if (res.status === 503 || res.status === 404) {
+      // Fallback to JWT-verified Supabase SECURITY DEFINER RPC when Vercel/server env key isn't deployed yet
+      const rpcRes = await callSupabaseRpc<AdminUserRow[]>('admin_list_users');
+      if (rpcRes.error) {
+        usersEl.innerHTML =
+          '<p class="no">Administratora serviss vēl nav konfigurēts Vercel/Supabase pusē.</p>' +
+          '<p class="muted">Pārliecinies, ka: (1) <b>Vercel → Settings → Environment Variables</b> ir iestatīts <code>SUPABASE_SERVICE_ROLE_KEY</code> un veikts <b>Redeploy</b>, vai (2) Supabase <b>SQL Editor</b> palaists fails <code>supabase/admin_premium.sql</code>.</p>';
+        return;
+      }
+      users = Array.isArray(rpcRes.data) ? rpcRes.data : [];
+      schemaHasExpiryColumn = true;
+    } else {
+      usersEl.innerHTML = `<p class="no">${esc(res.data.error || 'Neizdevās ielādēt lietotājus.')}</p>`;
       return;
     }
 
-    const users = res.data.users || [];
     if (!users.length) {
       usersEl.innerHTML = '<p class="muted">Vēl nav reģistrētu lietotāju.</p>';
       return;
     }
 
     const schemaHint =
-      res.data.schemaHasExpiryColumn === false
+      schemaHasExpiryColumn === false
         ? '<p class="muted" style="font-size:.84rem;margin-bottom:10px">ℹ️ Termiņš tiek glabāts Supabase lietotāja metadatos. Lai redzētu arī <code>premium_lidz</code> kolonnu <code>profili</code> tabulā, palaid <code>supabase/admin_premium.sql</code>.</p>'
         : '';
 
@@ -151,15 +165,33 @@ export function renderAdminView(root: HTMLElement): void {
       { method: 'POST', body: { email, months } }
     );
 
-    if (busyBtn) busyBtn.disabled = false;
+    let grantedEmail = res.data.email || email;
+    let expiresAt = res.data.expiresAt || null;
 
     if (!res.ok) {
-      msgEl.innerHTML = `<span class="no">${esc(res.data.error || 'Neizdevās piešķirt Pro.')}</span>`;
-      return;
+      if (res.status === 503 || res.status === 404) {
+        const rpcRes = await callSupabaseRpc<{ email?: string; expiresAt?: string }>('admin_grant_premium', {
+          target_email: email,
+          months,
+        });
+        if (busyBtn) busyBtn.disabled = false;
+        if (rpcRes.error) {
+          msgEl.innerHTML = `<span class="no">${esc(rpcRes.error.message || 'Neizdevās piešķirt Pro.')}</span>`;
+          return;
+        }
+        grantedEmail = rpcRes.data?.email || email;
+        expiresAt = rpcRes.data?.expiresAt || null;
+      } else {
+        if (busyBtn) busyBtn.disabled = false;
+        msgEl.innerHTML = `<span class="no">${esc(res.data.error || 'Neizdevās piešķirt Pro.')}</span>`;
+        return;
+      }
+    } else if (busyBtn) {
+      busyBtn.disabled = false;
     }
 
-    const untilText = formatLvDate(res.data.expiresAt || null);
-    msgEl.innerHTML = `<span class="ok">✔ Piešķirts Physix Pro kontam <b>${esc(res.data.email || email)}</b> līdz <b>${esc(untilText)}</b>.</span>`;
+    const untilText = formatLvDate(expiresAt);
+    msgEl.innerHTML = `<span class="ok">✔ Piešķirts Physix Pro kontam <b>${esc(grantedEmail)}</b> līdz <b>${esc(untilText)}</b>.</span>`;
     toast(`💎 Physix Pro piešķirts: ${email}`, 'good');
     void refreshPremiumStatus();
     void loadUsers();
@@ -174,11 +206,21 @@ export function renderAdminView(root: HTMLElement): void {
       body: { email },
     });
 
-    if (busyBtn) busyBtn.disabled = false;
-
     if (!res.ok) {
-      msgEl.innerHTML = `<span class="no">${esc(res.data.error || 'Neizdevās noņemt Pro.')}</span>`;
-      return;
+      if (res.status === 503 || res.status === 404) {
+        const rpcRes = await callSupabaseRpc('admin_revoke_premium', { target_email: email });
+        if (busyBtn) busyBtn.disabled = false;
+        if (rpcRes.error) {
+          msgEl.innerHTML = `<span class="no">${esc(rpcRes.error.message || 'Neizdevās noņemt Pro.')}</span>`;
+          return;
+        }
+      } else {
+        if (busyBtn) busyBtn.disabled = false;
+        msgEl.innerHTML = `<span class="no">${esc(res.data.error || 'Neizdevās noņemt Pro.')}</span>`;
+        return;
+      }
+    } else if (busyBtn) {
+      busyBtn.disabled = false;
     }
 
     msgEl.innerHTML = `<span class="ok">Pro piekļuve noņemta kontam <b>${esc(email)}</b>.</span>`;
