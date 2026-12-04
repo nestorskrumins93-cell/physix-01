@@ -1,5 +1,5 @@
 import { $, esc, toast } from '../core/store';
-import { callSupabaseRpc, getAccessToken, isAdmin, isLoggedIn, refreshPremiumStatus } from './account';
+import { callSupabaseRpc, getAccessToken, hasVerifiedClientSession, isAdmin, isLoggedIn, refreshPremiumStatus } from './account';
 
 interface AdminUserRow {
   id: string;
@@ -19,11 +19,9 @@ function formatLvDate(iso: string | null): string {
 }
 
 async function apiRequest<T>(url: string, opts: { method: string; body?: unknown }): Promise<{ ok: boolean; status: number; data: T }> {
-  const token = await getAccessToken();
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
-
-  try {
+  const sendWithToken = async (token: string | null) => {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
     const res = await fetch(url, {
       method: opts.method,
       headers,
@@ -31,6 +29,17 @@ async function apiRequest<T>(url: string, opts: { method: string; body?: unknown
     });
     const data = (await res.json().catch(() => ({}))) as T;
     return { ok: res.ok, status: res.status, data };
+  };
+
+  try {
+    const first = await sendWithToken(await getAccessToken(false));
+    if (first.status === 401) {
+      const freshToken = await getAccessToken(true);
+      if (freshToken) {
+        return await sendWithToken(freshToken);
+      }
+    }
+    return first;
   } catch {
     return { ok: false, status: 503, data: {} as T };
   }
@@ -89,15 +98,15 @@ export function renderAdminView(root: HTMLElement): void {
 
     if (res.ok) {
       users = res.data.users || [];
-    } else if (res.status !== 401 && res.status !== 403) {
-      // Fallback to JWT-verified Supabase SECURITY DEFINER RPC when /api is unavailable or misconfigured
+    } else if (res.status !== 403 && (res.status !== 401 || (await hasVerifiedClientSession()))) {
+      // Fallback to JWT-verified Supabase SECURITY DEFINER RPC when /api is unavailable or using a mismatched env URL
       const rpcRes = await callSupabaseRpc<AdminUserRow[]>('admin_list_users');
       if (rpcRes.error) {
         const apiErrHtml = res.data.error ? `<p class="no">${esc(res.data.error)}</p>` : '';
         usersEl.innerHTML =
           apiErrHtml +
           '<p class="no">Administratora serviss vēl nav konfigurēts Vercel/Supabase pusē.</p>' +
-          '<p class="muted">Pārliecinies, ka: (1) <b>Vercel → Settings → Environment Variables</b> ir iestatīts <code>SUPABASE_SERVICE_ROLE_KEY</code> un veikts <b>Redeploy</b>, vai (2) Supabase <b>SQL Editor</b> palaists fails <code>supabase/admin_premium.sql</code>.</p>';
+          '<p class="muted">Pārliecinies, ka: (1) <b>Vercel / Secrets</b> ir iestatīts pareizais <code>SUPABASE_URL</code> (<code>https://tmwfoaopkkftncurdlds.supabase.co</code>) un <code>SUPABASE_SERVICE_ROLE_KEY</code>, vai (2) Supabase <b>SQL Editor</b> palaists fails <code>supabase/admin_premium.sql</code>.</p>';
         return;
       }
       users = Array.isArray(rpcRes.data) ? rpcRes.data : [];
@@ -171,7 +180,7 @@ export function renderAdminView(root: HTMLElement): void {
     let expiresAt = res.data.expiresAt || null;
 
     if (!res.ok) {
-      if (res.status !== 401 && res.status !== 403) {
+      if (res.status !== 403 && (res.status !== 401 || (await hasVerifiedClientSession()))) {
         const rpcRes = await callSupabaseRpc<{ email?: string; expiresAt?: string }>('admin_grant_premium', {
           target_email: email,
           months,
@@ -209,7 +218,7 @@ export function renderAdminView(root: HTMLElement): void {
     });
 
     if (!res.ok) {
-      if (res.status !== 401 && res.status !== 403) {
+      if (res.status !== 403 && (res.status !== 401 || (await hasVerifiedClientSession()))) {
         const rpcRes = await callSupabaseRpc('admin_revoke_premium', { target_email: email });
         if (busyBtn) busyBtn.disabled = false;
         if (rpcRes.error) {

@@ -30,7 +30,9 @@ interface SupabaseClientLike {
   from: (table: string) => any;
   rpc: (fn: string, params?: Record<string, unknown>) => Promise<{ data: any; error: { message: string; code?: string } | null }>;
   auth: {
-    getSession: () => Promise<{ data: { session: { access_token: string; user: SupabaseUserLike } | null } }>;
+    getSession: () => Promise<{ data: { session: { access_token: string; expires_at?: number; user: SupabaseUserLike } | null } }>;
+    refreshSession?: () => Promise<{ data: { session: { access_token: string; expires_at?: number; user: SupabaseUserLike } | null } }>;
+    getUser?: () => Promise<{ data: { user: SupabaseUserLike | null }; error: { message: string } | null }>;
     onAuthStateChange: (cb: (ev: string, ses: { user: SupabaseUserLike } | null) => void) => void;
     updateUser: (args: { password: string }) => Promise<{ error: { message: string } | null }>;
     signOut: () => Promise<void>;
@@ -62,13 +64,40 @@ export function isAdmin(): boolean {
   return !!(lietotajs?.email && lietotajs.email.trim().toLowerCase() === ADMIN_EMAIL);
 }
 
-export async function getAccessToken(): Promise<string | null> {
-  if (!sb) return null;
+export async function getAccessToken(forceRefresh = false): Promise<string | null> {
+  const client = await loadSupabase();
+  if (!client) return null;
   try {
-    const { data } = await sb.auth.getSession();
-    return data?.session?.access_token || null;
+    if (forceRefresh && client.auth.refreshSession) {
+      const refreshed = await client.auth.refreshSession();
+      if (refreshed?.data?.session?.access_token) {
+        return refreshed.data.session.access_token;
+      }
+    }
+    const { data } = await client.auth.getSession();
+    const session = data?.session;
+    if (!session) return null;
+    const expiresSoon = typeof session.expires_at === 'number' && session.expires_at * 1000 < Date.now() + 60_000;
+    if (expiresSoon && client.auth.refreshSession) {
+      const refreshed = await client.auth.refreshSession();
+      if (refreshed?.data?.session?.access_token) {
+        return refreshed.data.session.access_token;
+      }
+    }
+    return session.access_token || null;
   } catch {
     return null;
+  }
+}
+
+export async function hasVerifiedClientSession(): Promise<boolean> {
+  const client = await loadSupabase();
+  if (!client || !client.auth.getUser) return false;
+  try {
+    const { data, error } = await client.auth.getUser();
+    return !error && !!data?.user;
+  } catch {
+    return false;
   }
 }
 

@@ -91,12 +91,17 @@ export function addMonthsUtc(from: Date, months: number): Date {
 }
 
 function adminHeaders(serviceKey: string, extra?: Record<string, string>): Record<string, string> {
-  return {
+  const headers: Record<string, string> = {
     apikey: serviceKey,
-    Authorization: `Bearer ${serviceKey}`,
     'Content-Type': 'application/json',
+    'User-Agent': 'physix-server/1.0',
     ...extra,
   };
+  // Legacy service_role keys are JWTs (eyJ...); modern sb_secret_ keys are not JWTs and must use apikey only.
+  if (serviceKey.startsWith('eyJ')) {
+    headers.Authorization = `Bearer ${serviceKey}`;
+  }
+  return headers;
 }
 
 function describeFetchError(err: unknown): string {
@@ -145,6 +150,7 @@ export async function verifyAdminRequest(headers: {
       headers: {
         apikey: serviceKey,
         Authorization: `Bearer ${token}`,
+        'User-Agent': 'physix-server/1.0',
       },
     });
   } catch (err) {
@@ -155,6 +161,7 @@ export async function verifyAdminRequest(headers: {
           headers: {
             apikey: serviceKey,
             Authorization: `Bearer ${token}`,
+            'User-Agent': 'physix-server/1.0',
           },
         });
         supabaseUrl = DEFAULT_SUPABASE_URL;
@@ -175,16 +182,28 @@ export async function verifyAdminRequest(headers: {
   }
 
   if (!res.ok) {
-    const errBody = (await res.json().catch(() => ({}))) as { message?: string; msg?: string };
+    const errBody = (await res.json().catch(() => ({}))) as { message?: string; msg?: string; error_code?: string };
     const detail = `${errBody.message || ''} ${errBody.msg || ''}`.toLowerCase();
-    if (detail.includes('invalid api key')) {
+    if (detail.includes('invalid api key') || detail.includes('forbidden use of secret')) {
       return {
         ok: false,
         status: 503,
         error: 'Serverī iestatītā SUPABASE_SERVICE_ROLE_KEY ir nederīga šim Supabase projektam.',
       };
     }
-    return { ok: false, status: 401, error: 'Nederīga vai novecojusi sesija. Pieteicies vēlreiz.' };
+    const host = (() => {
+      try {
+        return new URL(supabaseUrl).hostname;
+      } catch {
+        return supabaseUrl;
+      }
+    })();
+    const codeTag = errBody.error_code || String(res.status);
+    return {
+      ok: false,
+      status: 401,
+      error: `Nederīga vai novecojusi sesija (${codeTag}, serveris: ${host}). Pieteicies vēlreiz.`,
+    };
   }
 
   const user = (await res.json()) as SupabaseAdminUser;
