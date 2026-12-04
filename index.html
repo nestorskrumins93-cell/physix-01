@@ -7,8 +7,10 @@
     <meta name="description" content="Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, testi un skolotājs." />
     <meta property="og:title" content="Physix – fizikas mācību platforma" />
     <meta property="og:description" content="Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, testi un skolotājs." />
+    <meta property="og:url" content="https://physix-01-two.vercel.app/" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://physix-01-two.vercel.app/" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="theme-color" content="#000000" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,12 +46,23 @@
           <a href="#/uzdevumi" data-route="uzdevumi"><i>📝</i>Uzdevumi un testi</a>
           <a href="#/skolotajs" data-route="skolotajs"><i>🤖</i>Skolotājs</a>
           <a href="#/profils" data-route="profils" id="nav-profile"><i>🔐</i>Konts</a>
+          <a href="#/admin" data-route="admin" id="nav-admin" style="display:none"><i>👑</i>Administrators</a>
         </nav>
         <div class="side-card" id="side-card"></div>
         <div class="settings-bar" id="settings-bar"></div>
       </aside>
       <div class="scrim" id="scrim"></div>
-      <main id="view" class="view"></main>
+      <div class="main-col">
+        <main id="view" class="view"></main>
+        <footer class="site-footer">
+          <span>© 2026 Physix</span>
+          <nav class="row" aria-label="Juridiskā informācija" style="gap:14px">
+            <a href="#/noteikumi">Lietošanas noteikumi</a>
+            <a href="#/privatums">Privātuma politika</a>
+            <a href="#/sikdatnes">Sīkdatņu politika</a>
+          </nav>
+        </footer>
+      </div>
     </div>
 
     <div class="settings-backdrop" id="settings-backdrop" hidden></div>

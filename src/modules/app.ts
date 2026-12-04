@@ -10,8 +10,17 @@ import {
   toast,
 } from '../core/store';
 import { createAchievements } from '../data/questions';
-import { initAccountSyncBackground, isLoggedIn, renderAccountView, setRerouteHook } from './account';
+import {
+  initAccountSyncBackground,
+  isAdmin,
+  isLoggedIn,
+  isPasswordRecovery,
+  renderAccountView,
+  setRerouteHook,
+} from './account';
+import { renderAdminView } from './admin';
 import { comingSoon, renderLessonView, topicProgress, topics } from './lessons';
+import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { renderTestsView, tasks } from './tests';
@@ -79,6 +88,10 @@ function renderSidebarCard(): void {
   const navProf = $('#nav-profile');
   if (navProf) {
     navProf.innerHTML = isLoggedIn() ? '<i>👤</i>Mans profils' : '<i>🔐</i>Konts';
+  }
+  const navAdmin = $<HTMLElement>('#nav-admin');
+  if (navAdmin) {
+    navAdmin.style.display = isAdmin() ? '' : 'none';
   }
   const sc = $('#side-card');
   if (sc) {
@@ -160,10 +173,19 @@ function renderSettingsDrawer(): void {
     '</div>' +
     '<div class="settings-section" id="sd-reset-wrap">' +
     '<button type="button" class="btn danger sm" id="sd-rs">Dzēst lokālo progresu</button>' +
-    '</div>';
+    '</div>' +
+    '<div class="settings-section">' +
+    '<p class="muted" style="font-size:.82rem;margin:0;display:flex;flex-wrap:wrap;gap:8px 12px">' +
+    '<a href="#/noteikumi" class="sd-legal-link">Noteikumi</a>' +
+    '<a href="#/privatums" class="sd-legal-link">Privātums</a>' +
+    '<a href="#/sikdatnes" class="sd-legal-link">Sīkdatnes</a>' +
+    '</p></div>';
 
   $<HTMLButtonElement>('#close-settings', drawer)!.onclick = closeSettingsDrawer;
   $<HTMLAnchorElement>('#sd-acc-link', drawer)!.onclick = closeSettingsDrawer;
+  $$<HTMLAnchorElement>('.sd-legal-link', drawer).forEach((a) => {
+    a.onclick = closeSettingsDrawer;
+  });
 
   $<HTMLElement>('#sd-theme', drawer)!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
@@ -567,7 +589,13 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     };
   });
 
-  if (initialSection && initialSection !== 'all') {
+  if (isPasswordRecovery()) {
+    applyTab('konts');
+    setTimeout(() => {
+      secKonts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $<HTMLInputElement>('#jp', secKonts)?.focus();
+    }, 60);
+  } else if (initialSection && initialSection !== 'all') {
     const targetMap: Record<Exclude<ProfileTab, 'all'>, HTMLElement> = {
       profils: secProfils,
       konts: secKonts,
@@ -628,6 +656,10 @@ const routes: Record<string, ViewFn> = {
   abonements: (root, params) => renderProfileHubView(root, params, 'pro'),
   profils: (root, params) => renderProfileHubView(root, params),
   konts: (root, params) => renderProfileHubView(root, params, 'konts'),
+  noteikumi: renderTermsView,
+  privatums: renderPrivacyView,
+  sikdatnes: renderCookiesView,
+  admin: renderAdminView,
 };
 
 let cleanup: CleanupFn | null = null;
@@ -700,5 +732,6 @@ export function initApp(): void {
 
   window.addEventListener('hashchange', route);
   route();
+  initCookieBanner();
   initAccountSyncBackground();
 }

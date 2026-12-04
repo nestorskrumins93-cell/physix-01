@@ -3,12 +3,31 @@ import { setPaywallAccountState } from './paywall';
 
 const ADRESE = 'https://banicoctqitrflusyshm.supabase.co';
 const ATSLEGA = 'sb_publishable_gcuurQACvO8-8QxAAv6YAg_79NTMevD';
+const SITE_URL = ((import.meta as any).env?.VITE_SITE_URL as string | undefined) || 'https://physix-01-two.vercel.app';
+const ADMIN_EMAIL = (((import.meta as any).env?.VITE_ADMIN_EMAIL as string | undefined) || 'nestorskrumins93@gmail.com')
+  .trim()
+  .toLowerCase();
 const AT = 'fizikalv:atjaunot';
+
+function getAuthRedirectUrl(recovery = false): string {
+  const base =
+    typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
+      ? `${location.origin}${location.pathname}`
+      : `${SITE_URL.replace(/\/$/, '')}/`;
+  return recovery ? `${base}?recovery=1#/konts` : `${base}#/konts`;
+}
+
+interface SupabaseUserLike {
+  id: string;
+  email?: string;
+  app_metadata?: Record<string, unknown>;
+}
 
 interface SupabaseClientLike {
   from: (table: string) => any;
   auth: {
-    onAuthStateChange: (cb: (ev: string, ses: { user: { id: string; email?: string } } | null) => void) => void;
+    getSession: () => Promise<{ data: { session: { access_token: string; user: SupabaseUserLike } | null } }>;
+    onAuthStateChange: (cb: (ev: string, ses: { user: SupabaseUserLike } | null) => void) => void;
     updateUser: (args: { password: string }) => Promise<{ error: { message: string } | null }>;
     signOut: () => Promise<void>;
     signInWithPassword: (args: { email: string; password: string }) => Promise<{ error: { message: string } | null }>;
@@ -25,7 +44,7 @@ declare global {
 
 let sb: SupabaseClientLike | null = null;
 let loadPromise: Promise<SupabaseClientLike | null> | null = null;
-let lietotajs: { id: string; email?: string } | null = null;
+let lietotajs: SupabaseUserLike | null = null;
 let ielade = false;
 let taimeris: ReturnType<typeof setTimeout> | null = null;
 let jaunaParole = false;
@@ -33,6 +52,24 @@ let rerouteCb: (() => void) | null = null;
 
 export function isLoggedIn(): boolean {
   return !!lietotajs;
+}
+
+export function isAdmin(): boolean {
+  return !!(lietotajs?.email && lietotajs.email.trim().toLowerCase() === ADMIN_EMAIL);
+}
+
+export async function getAccessToken(): Promise<string | null> {
+  if (!sb) return null;
+  try {
+    const { data } = await sb.auth.getSession();
+    return data?.session?.access_token || null;
+  } catch {
+    return null;
+  }
+}
+
+export function isPasswordRecovery(): boolean {
+  return jaunaParole;
 }
 
 export function setRerouteHook(fn: () => void): void {
@@ -80,14 +117,38 @@ async function sutit(): Promise<void> {
   if (error) toast('Neizdevās saglabāt mākonī');
 }
 
-async function ieladetPremium(): Promise<boolean> {
-  if (!lietotajs || !sb) return false;
+async function ieladetPremium(): Promise<{ active: boolean; until: string | null }> {
+  if (!lietotajs || !sb) return { active: false, until: null };
   try {
-    const { data, error } = await sb.from('profili').select('premium').eq('id', lietotajs.id).maybeSingle();
-    if (error) return false;
-    return !!(data && data.premium);
+    let data: { premium?: boolean; premium_lidz?: string | null; stripe_klients?: string | null } | null = null;
+    const first = await sb
+      .from('profili')
+      .select('premium, premium_lidz, stripe_klients')
+      .eq('id', lietotajs.id)
+      .maybeSingle();
+
+    if (first.error) {
+      const fallback = await sb.from('profili').select('premium, stripe_klients').eq('id', lietotajs.id).maybeSingle();
+      if (fallback.error) return { active: false, until: null };
+      data = fallback.data;
+    } else {
+      data = first.data;
+    }
+
+    if (!data || !data.premium) return { active: false, until: null };
+    if (data.stripe_klients) return { active: true, until: null };
+
+    const metaUntilRaw = typeof lietotajs.app_metadata?.premium_until === 'string' ? lietotajs.app_metadata.premium_until : null;
+    const untilIso = data.premium_lidz || metaUntilRaw;
+    if (untilIso) {
+      const expMs = Date.parse(untilIso);
+      if (!Number.isNaN(expMs)) {
+        return { active: expMs > Date.now(), until: untilIso };
+      }
+    }
+    return { active: true, until: null };
   } catch {
-    return false;
+    return { active: false, until: null };
   }
 }
 
@@ -98,9 +159,10 @@ export async function refreshPremiumStatus(): Promise<boolean> {
     loggedIn: true,
     userId: lietotajs.id,
     email: lietotajs.email,
-    premium: prem,
+    premium: prem.active,
+    premiumUntil: prem.until,
   });
-  return prem;
+  return prem.active;
 }
 
 async function sinhronizet(): Promise<void> {
@@ -113,7 +175,8 @@ async function sinhronizet(): Promise<void> {
     loggedIn: true,
     userId: lietotajs.id,
     email: lietotajs.email,
-    premium: prem,
+    premium: prem.active,
+    premiumUntil: prem.until,
   });
   if (progRes.error) {
     toast('Neizdevās ielādēt progresu');
@@ -135,6 +198,8 @@ function wireClient(client: SupabaseClientLike): void {
     taimeris = setTimeout(sutit, 2000);
   });
 
+  const recoveryHash = /type=recovery|recovery=1/.test(location.hash + location.search);
+
   client.auth.onAuthStateChange((ev, ses) => {
     lietotajs = ses ? ses.user : null;
     if (!lietotajs) {
@@ -143,9 +208,17 @@ function wireClient(client: SupabaseClientLike): void {
     } else {
       setPaywallAccountState({ loggedIn: true, userId: lietotajs.id, email: lietotajs.email, premium: false });
     }
-    if (ev === 'PASSWORD_RECOVERY' || (ev === 'SIGNED_IN' && atjaunosana())) {
+    if (ev === 'PASSWORD_RECOVERY' || ((ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') && (atjaunosana() || recoveryHash))) {
       jaunaParole = true;
-      location.hash = '#/konts';
+      try {
+        if (location.search.includes('code=') || location.hash.includes('access_token=')) {
+          history.replaceState(null, '', `${location.pathname}#/konts`);
+        } else {
+          location.hash = '#/konts';
+        }
+      } catch {
+        location.hash = '#/konts';
+      }
       setTimeout(() => rerouteCb?.(), 0);
     }
     if (lietotajs && !ielade && (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION')) {
@@ -188,6 +261,14 @@ function loadSupabase(): Promise<SupabaseClientLike | null> {
 }
 
 export function initAccountSyncBackground(): void {
+  const hasAuthCallback =
+    /[?&]code=/.test(location.search) ||
+    /access_token=|type=recovery/.test(location.hash) ||
+    location.hash.startsWith('#/admin');
+  if (hasAuthCallback) {
+    void loadSupabase();
+    return;
+  }
   if ('requestIdleCallback' in window) {
     (window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(() => {
       void loadSupabase();
@@ -215,10 +296,16 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
 
   if (jaunaParole) {
     root.innerHTML =
-      `${galva('Jauna parole')}<div class="card"><label class="f">Jaunā parole<input type="password" id="jp" autocomplete="new-password"></label>` +
-      '<button class="btn primary mt" id="sg">Saglabāt</button><div id="zin" class="mt"></div></div>';
+      `${galva('Jauna parole')}<div class="card glow"><p class="muted">Ievadi jaunu paroli savam kontam (vismaz 6 simboli).</p>` +
+      '<label class="f">Jaunā parole<input type="password" id="jp" autocomplete="new-password" minlength="6"></label>' +
+      '<button class="btn primary mt" id="sg">Saglabāt jauno paroli</button><div id="zin" class="mt"></div></div>';
     $<HTMLButtonElement>('#sg', root)!.onclick = async () => {
-      const { error } = await sb!.auth.updateUser({ password: $<HTMLInputElement>('#jp', root)!.value });
+      const pw = $<HTMLInputElement>('#jp', root)!.value;
+      if (pw.length < 6) {
+        $<HTMLElement>('#zin', root)!.innerHTML = '<span class="no">Parolei jābūt vismaz 6 simbolus garai.</span>';
+        return;
+      }
+      const { error } = await sb!.auth.updateUser({ password: pw });
       if (error) {
         $<HTMLElement>('#zin', root)!.innerHTML = `<span class="no">${esc(error.message)}</span>`;
         return;
@@ -229,7 +316,7 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
       } catch {
         // ignore
       }
-      toast('Parole nomainīta');
+      toast('Parole nomainīta!', 'good');
       rerouteCb?.();
     };
     return;
@@ -255,13 +342,16 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
     '<label class="f">E-pasts<input type="email" id="ep" autocomplete="email"></label>' +
     '<label class="f">Parole<input type="password" id="pa" autocomplete="current-password"></label>' +
     '<div class="row mt"><button class="btn primary" id="pi">Pieteikties</button><button class="btn" id="re">Reģistrēties</button><button class="btn" id="ai">Aizmirsu paroli</button></div>' +
-    '<div id="zin" class="mt"></div><p class="mt"><a href="#/sakums">Turpināt kā viesis →</a></p></div>';
+    '<div id="zin" class="mt"></div>' +
+    '<p class="muted" style="font-size:.82rem;margin-top:12px">Izveidojot kontu, tu apliecini, ka tev ir vismaz 13 gadi (vai vecāku piekrišana) un piekrīti <a href="#/noteikumi">lietošanas noteikumiem</a> un <a href="#/privatums">privātuma politikai</a>.</p>' +
+    '<p class="mt"><a href="#/sakums">Turpināt kā viesis →</a></p></div>';
 
   const dati = () => ({
     email: $<HTMLInputElement>('#ep', root)!.value.trim(),
     password: $<HTMLInputElement>('#pa', root)!.value,
   });
-  const atpakal = location.origin + location.pathname;
+  const atpakal = getAuthRedirectUrl(false);
+  const atpakalParolei = getAuthRedirectUrl(true);
   const darit = (id: string, f: () => Promise<{ error: { message: string } | null; zinojums: string }>) => {
     $<HTMLButtonElement>(id, root)!.onclick = async () => {
       $<HTMLElement>('#zin', root)!.innerHTML = '<span class="muted">Brīdi…</span>';
@@ -283,19 +373,32 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
     return { error: r.error, zinojums: '' };
   });
   darit('#re', async () => {
-    const r = await sb!.auth.signUp({ ...dati(), options: { emailRedirectTo: atpakal } });
+    const d = dati();
+    if (!d.email || !d.email.includes('@')) {
+      $<HTMLInputElement>('#ep', root)?.focus();
+      return { error: { message: 'Ieraksti derīgu e-pasta adresi.' }, zinojums: '' };
+    }
+    const r = await sb!.auth.signUp({ ...d, options: { emailRedirectTo: atpakal } });
     return {
       error: r.error,
       zinojums: r.data?.session ? 'Konts izveidots!' : 'Pārbaudi e-pastu un apstiprini reģistrāciju.',
     };
   });
   darit('#ai', async () => {
+    const email = dati().email;
+    if (!email || !email.includes('@')) {
+      $<HTMLInputElement>('#ep', root)?.focus();
+      return { error: { message: 'Vispirms ieraksti savu e-pasta adresi augstāk esošajā laukā.' }, zinojums: '' };
+    }
     try {
       localStorage.setItem(AT, String(Date.now()));
     } catch {
       // ignore
     }
-    const r = await sb!.auth.resetPasswordForEmail(dati().email, { redirectTo: atpakal });
-    return { error: r.error, zinojums: 'Ja šāds konts pastāv, uz e-pastu atnāks saite paroles maiņai.' };
+    const r = await sb!.auth.resetPasswordForEmail(email, { redirectTo: atpakalParolei });
+    return {
+      error: r.error,
+      zinojums: 'Saite paroles maiņai nosūtīta uz e-pastu! Pārbaudi iesūtni (arī mēstules) — tā atvērs paroles maiņas formu.',
+    };
   });
 }

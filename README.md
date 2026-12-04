@@ -18,7 +18,7 @@ An interactive Latvian-language physics learning platform built with **Vite + Ty
 - **9 Interactive Simulations (`#/simulacijas`)**: Free fall, uniform motion, Newton's 2nd law (all free), plus inclined plane, mathematical pendulum, light refraction, waves, series/parallel electrical circuits, and ideal gas (Pro), each paired with a live formula calculator.
 - **Quizzes & Error Review (`#/uzdevumi`)**: Easy (free), Medium, and Hard (Pro) difficulty modes with optional countdown timers and topic-by-topic mastery breakdown.
 - **Offline Physics Tutor (`#/skolotajs`)**: Answers conceptual questions at 3 depth levels and recognizes word problems typed in Latvian.
-- **Unified Profile Hub (`#/profils`) — Settings, Cloud Sync, Physix Pro & Achievements**: Local progress (`localStorage` key `fizikalv:v2`), optional Supabase Auth + cloud sync (`progress` & `profili.premium`), Stripe Payment Links (`#/abonements`), Demo Pro toggle for testing, and achievement badges (`#/sasniegumi`) combined into one tabbed page.
+- **Unified Profile Hub (`#/profils`) — Settings, Cloud Sync, Physix Pro & Achievements**: Local progress (`localStorage` key `fizikalv:v2`), optional Supabase Auth + cloud sync (`progress` & `profili.premium`), Physix Pro subscription view (`#/abonements`), and achievement badges (`#/sasniegumi`) combined into one tabbed page.
 
 ## Getting Started
 
@@ -38,23 +38,24 @@ npm run lint   # TypeScript type check (tsc --noEmit)
 npm run build  # Production bundle output to dist/
 ```
 
-## Environment Variables & Payments
+## Environment Variables & Purchases
 
-Copy `.env.example` if configuring optional Stripe Payment Links:
+Copy `.env.example` if overriding optional client/server settings:
 
-- `VITE_STRIPE_LINK_MONTHLY` — Optional Stripe Payment Link URL for the monthly Pro plan (`4,99 €/mēn`)
-- `VITE_STRIPE_LINK_YEARLY` — Optional Stripe Payment Link URL for the yearly Pro plan (`29,99 €/gadā`)
-
-When Stripe links are not set, the `#/abonements` view provides an in-app **Demo Pro** toggle (`localStorage` key `fizikalv:pro_demo`) for testing gated content locally.
+- `VITE_PURCHASE_URL` — Subscription purchase URL (defaults to `https://jalatvia.lv/katalogs/physix`)
 
 ## Supabase Configuration
 
 Authentication and cloud sync connect to Supabase in `src/modules/account.ts`:
 
-- **Auth URL Configuration**: In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to your deployed app URL and add your development, preview, `http://localhost:3000/**`, and GitHub Pages URLs under **Redirect URLs** so email verification and password reset redirects (PKCE flow) return to the app.
+- **Auth URL Configuration**: In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to `https://physix-01-two.vercel.app` and add `https://physix-01-two.vercel.app/**`, preview URLs, and `http://localhost:3000/**` under **Redirect URLs** so email verification and password reset redirects (PKCE flow) return to the app.
 - **Database Tables**:
   - `public.progress` (`lietotajs_id`, `dati`, `atjaunots`) — stores synced user progress JSON with per-user RLS policies.
-  - `public.profili` (`id`, `premium`, `stripe_klients`) — stores subscription status; users have read-only access to their own `premium` flag while your Stripe webhook updates it server-side.
+  - `public.profili` (`id`, `premium`, `premium_lidz`, `stripe_klients`) — stores subscription status; users have read-only access to their own `premium` flag while your Stripe webhook or backend admin API updates it server-side.
+- **Admin 1-Month Pro Grant (`#/admin` & `/api/admin/*`)**:
+  - Set `SUPABASE_SERVICE_ROLE_KEY` (and optional `ADMIN_EMAIL`, `ADMIN_SECRET`) in server environment variables (AI Studio Secrets or Vercel Environment Variables — never prefix with `VITE_`).
+  - Optionally run `supabase/admin_premium.sql` in Supabase SQL Editor to add the `premium_lidz` column and `grant_premium_by_email` SQL helper.
+  - Sign in with the admin email to access `#/admin` in the app, or call `POST /api/admin/grant-premium` with `{ "email": "user@example.com", "months": 1 }` and `x-admin-secret: <ADMIN_SECRET>`.
 
 ## Project Structure
 
