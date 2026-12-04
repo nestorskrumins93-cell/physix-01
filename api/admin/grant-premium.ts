@@ -1,4 +1,4 @@
-import { handleGrantPremium } from '../../server/adminPremium';
+import { handleGrantPremium } from '../_lib/adminPremium.js';
 
 interface VercelReq {
   method?: string;

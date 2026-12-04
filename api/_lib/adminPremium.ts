@@ -35,14 +35,34 @@ interface ProfiliRow {
   stripe_klients?: string | null;
 }
 
+function cleanEnv(raw: string | undefined): string {
+  return (raw || '').trim().replace(/^['"]+|['"]+$/g, '').trim();
+}
+
+function normalizeSupabaseUrl(raw: string | undefined): string {
+  const cleaned = cleanEnv(raw).replace(/\/+$/, '');
+  if (!cleaned) return DEFAULT_SUPABASE_URL;
+  const withScheme = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned}`;
+  try {
+    const parsed = new URL(withScheme);
+    if (!parsed.hostname || parsed.hostname === 'supabase.com') {
+      return DEFAULT_SUPABASE_URL;
+    }
+    return parsed.origin;
+  } catch {
+    return DEFAULT_SUPABASE_URL;
+  }
+}
+
 function getConfig() {
-  const supabaseUrl = (process.env.SUPABASE_URL || DEFAULT_SUPABASE_URL).replace(/\/$/, '');
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
-  const adminEmails = (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL)
+  const rawUrl = cleanEnv(process.env.SUPABASE_URL) || cleanEnv(process.env.VITE_SUPABASE_URL);
+  const supabaseUrl = normalizeSupabaseUrl(rawUrl);
+  const serviceKey = cleanEnv(process.env.SUPABASE_SERVICE_ROLE_KEY).replace(/[\r\n]+/g, '');
+  const adminEmails = (cleanEnv(process.env.ADMIN_EMAIL) || DEFAULT_ADMIN_EMAIL)
     .split(',')
     .map((s: string) => s.trim().toLowerCase())
     .filter(Boolean);
-  const adminSecret = (process.env.ADMIN_SECRET || '').trim();
+  const adminSecret = cleanEnv(process.env.ADMIN_SECRET);
   return { supabaseUrl, serviceKey, adminEmails, adminSecret };
 }
 
@@ -79,11 +99,17 @@ function adminHeaders(serviceKey: string, extra?: Record<string, string>): Recor
   };
 }
 
+function describeFetchError(err: unknown): string {
+  if (!(err instanceof Error)) return 'tīkla kļūda';
+  const cause = (err as Error & { cause?: { code?: string; message?: string } }).cause;
+  return cause?.code || cause?.message || err.message || 'tīkla kļūda';
+}
+
 export async function verifyAdminRequest(headers: {
   authorization?: string | string[];
   'x-admin-secret'?: string | string[];
 }): Promise<{ ok: true; actor: string; supabaseUrl: string; serviceKey: string } | { ok: false; status: number; error: string }> {
-  const { supabaseUrl, serviceKey, adminEmails, adminSecret } = getConfig();
+  const { supabaseUrl: configuredUrl, serviceKey, adminEmails, adminSecret } = getConfig();
   if (!serviceKey) {
     return {
       ok: false,
@@ -94,7 +120,7 @@ export async function verifyAdminRequest(headers: {
 
   const secretHeader = Array.isArray(headers['x-admin-secret']) ? headers['x-admin-secret'][0] : headers['x-admin-secret'];
   if (adminSecret && secretHeader && constantTimeMatch(secretHeader.trim(), adminSecret)) {
-    return { ok: true, actor: 'admin-secret', supabaseUrl, serviceKey };
+    return { ok: true, actor: 'admin-secret', supabaseUrl: configuredUrl, serviceKey };
   }
 
   const authHeader = Array.isArray(headers.authorization) ? headers.authorization[0] : headers.authorization;
@@ -108,9 +134,10 @@ export async function verifyAdminRequest(headers: {
   }
 
   if (adminSecret && constantTimeMatch(token, adminSecret)) {
-    return { ok: true, actor: 'admin-secret', supabaseUrl, serviceKey };
+    return { ok: true, actor: 'admin-secret', supabaseUrl: configuredUrl, serviceKey };
   }
 
+  let supabaseUrl = configuredUrl;
   let res: Response;
   try {
     res = await fetch(`${supabaseUrl}/auth/v1/user`, {
@@ -120,11 +147,43 @@ export async function verifyAdminRequest(headers: {
         Authorization: `Bearer ${token}`,
       },
     });
-  } catch {
-    return { ok: false, status: 502, error: 'Neizdevās sazināties ar Supabase autentifikāciju.' };
+  } catch (err) {
+    if (supabaseUrl !== DEFAULT_SUPABASE_URL) {
+      try {
+        res = await fetch(`${DEFAULT_SUPABASE_URL}/auth/v1/user`, {
+          method: 'GET',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${token}`,
+          },
+        });
+        supabaseUrl = DEFAULT_SUPABASE_URL;
+      } catch (retryErr) {
+        return {
+          ok: false,
+          status: 502,
+          error: `Neizdevās sazināties ar Supabase autentifikāciju (${describeFetchError(retryErr)}).`,
+        };
+      }
+    } else {
+      return {
+        ok: false,
+        status: 502,
+        error: `Neizdevās sazināties ar Supabase autentifikāciju (${describeFetchError(err)}).`,
+      };
+    }
   }
 
   if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as { message?: string; msg?: string };
+    const detail = `${errBody.message || ''} ${errBody.msg || ''}`.toLowerCase();
+    if (detail.includes('invalid api key')) {
+      return {
+        ok: false,
+        status: 503,
+        error: 'Serverī iestatītā SUPABASE_SERVICE_ROLE_KEY ir nederīga šim Supabase projektam.',
+      };
+    }
     return { ok: false, status: 401, error: 'Nederīga vai novecojusi sesija. Pieteicies vēlreiz.' };
   }
 

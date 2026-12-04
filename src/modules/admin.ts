@@ -89,11 +89,13 @@ export function renderAdminView(root: HTMLElement): void {
 
     if (res.ok) {
       users = res.data.users || [];
-    } else if (res.status === 503 || res.status === 404) {
-      // Fallback to JWT-verified Supabase SECURITY DEFINER RPC when Vercel/server env key isn't deployed yet
+    } else if (res.status !== 401 && res.status !== 403) {
+      // Fallback to JWT-verified Supabase SECURITY DEFINER RPC when /api is unavailable or misconfigured
       const rpcRes = await callSupabaseRpc<AdminUserRow[]>('admin_list_users');
       if (rpcRes.error) {
+        const apiErrHtml = res.data.error ? `<p class="no">${esc(res.data.error)}</p>` : '';
         usersEl.innerHTML =
+          apiErrHtml +
           '<p class="no">Administratora serviss vēl nav konfigurēts Vercel/Supabase pusē.</p>' +
           '<p class="muted">Pārliecinies, ka: (1) <b>Vercel → Settings → Environment Variables</b> ir iestatīts <code>SUPABASE_SERVICE_ROLE_KEY</code> un veikts <b>Redeploy</b>, vai (2) Supabase <b>SQL Editor</b> palaists fails <code>supabase/admin_premium.sql</code>.</p>';
         return;
@@ -169,14 +171,14 @@ export function renderAdminView(root: HTMLElement): void {
     let expiresAt = res.data.expiresAt || null;
 
     if (!res.ok) {
-      if (res.status === 503 || res.status === 404) {
+      if (res.status !== 401 && res.status !== 403) {
         const rpcRes = await callSupabaseRpc<{ email?: string; expiresAt?: string }>('admin_grant_premium', {
           target_email: email,
           months,
         });
         if (busyBtn) busyBtn.disabled = false;
         if (rpcRes.error) {
-          msgEl.innerHTML = `<span class="no">${esc(rpcRes.error.message || 'Neizdevās piešķirt Pro.')}</span>`;
+          msgEl.innerHTML = `<span class="no">${esc(res.data.error || rpcRes.error.message || 'Neizdevās piešķirt Pro.')}</span>`;
           return;
         }
         grantedEmail = rpcRes.data?.email || email;
@@ -207,11 +209,11 @@ export function renderAdminView(root: HTMLElement): void {
     });
 
     if (!res.ok) {
-      if (res.status === 503 || res.status === 404) {
+      if (res.status !== 401 && res.status !== 403) {
         const rpcRes = await callSupabaseRpc('admin_revoke_premium', { target_email: email });
         if (busyBtn) busyBtn.disabled = false;
         if (rpcRes.error) {
-          msgEl.innerHTML = `<span class="no">${esc(rpcRes.error.message || 'Neizdevās noņemt Pro.')}</span>`;
+          msgEl.innerHTML = `<span class="no">${esc(res.data.error || rpcRes.error.message || 'Neizdevās noņemt Pro.')}</span>`;
           return;
         }
       } else {

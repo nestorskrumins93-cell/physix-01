@@ -3,7 +3,7 @@ import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleGrantPremium, handleListUsers, handleRevokePremium } from './server/adminPremium.ts';
+import { handleGrantPremium, handleListUsers, handleRevokePremium } from './api/_lib/adminPremium.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
