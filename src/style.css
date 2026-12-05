@@ -219,6 +219,19 @@ code, .formula { font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, mo
 }
 .site-footer a { color: var(--muted); }
 .site-footer a:hover { color: var(--accent); }
+.footer-brand {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+}
+.footer-ja-link {
+  display: inline-flex; align-items: center; opacity: .9; transition: opacity .15s ease;
+}
+.footer-ja-link:hover { opacity: 1; }
+.footer-ja-logo {
+  display: block; height: 42px; width: auto; object-fit: contain;
+}
+html[data-theme="light"] .footer-ja-logo {
+  filter: invert(.88) contrast(1.1);
+}
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .topbar { display: none; }
 .scrim { display: none; }
