@@ -1,3 +1,4 @@
+import { icon } from '../core/icons';
 import { $, $$, esc, fmt, getPalette, parseNum, shuffle, store } from '../core/store';
 import { finalQuiz } from '../data/questions';
 import { quiz, type QuizResultItem } from '../modules/tests';
@@ -31,9 +32,9 @@ const steps: LessonStep[] = [
     title: 'Trīs jautājumi',
     render(r) {
       const qs = [
-        ['⚡', 'Kāpēc zibeni redzam agrāk nekā dzirdam pērkonu?', 'Gaisma izplatās ap 300 000 km/s, skaņa tikai ap 340 m/s. Zibens uzplaiksnījums atnāk uzreiz, pērkons — vēlāk.'],
-        ['🧊', 'Kāpēc ledus peld uz ūdens?', 'Ledus blīvums (ap 917 kg/m³) ir mazāks nekā ūdenim (1000 kg/m³).'],
-        ['🏀', 'Kāpēc izmesta bumba krīt lejup?', 'Zeme pievelk visus ķermeņus — to sauc par smaguma spēku.'],
+        [icon('bolt', 24), 'Kāpēc zibeni redzam agrāk nekā dzirdam pērkonu?', 'Gaisma izplatās ap 300 000 km/s, skaņa tikai ap 340 m/s. Zibens uzplaiksnījums atnāk uzreiz, pērkons — vēlāk.'],
+        [icon('gas', 24), 'Kāpēc ledus peld uz ūdens?', 'Ledus blīvums (ap 917 kg/m³) ir mazāks nekā ūdenim (1000 kg/m³).'],
+        [icon('drop', 24), 'Kāpēc izmesta bumba krīt lejup?', 'Zeme pievelk visus ķermeņus — to sauc par smaguma spēku.'],
       ];
       r.innerHTML =
         "<h2>Trīs jautājumi</h2><p class='muted'>Fizika meklē atbildes uz tādiem jautājumiem. Vispirms pamēģini minēt — neviena atbilde vēl nav „nepareiza”!</p><div class='grid'>" +
@@ -58,11 +59,11 @@ const steps: LessonStep[] = [
     render(r) {
       r.innerHTML =
         '<h2>Fizika pēta dabu</h2><p><b>Fizika</b> ir dabaszinātne, kas pēta dabas parādības un to likumus.</p>' +
-        '<div class="grid cols-3"><div class="card"><div class="icon-lg">⚽</div><h3>Fizikālais ķermenis</h3><p class="muted">Priekšmets ar savu formu un izmēriem.</p><span class="tag">galds, bumba, zīmulis</span></div>' +
-        '<div class="card"><div class="icon-lg">🧱</div><h3>Viela</h3><p class="muted">Tas, no kā ķermenis ir veidots.</p><span class="tag">koks, dzelzs, ūdens</span></div>' +
-        '<div class="card"><div class="icon-lg">🌩️</div><h3>Fizikālā parādība</h3><p class="muted">Pārmaiņas, kas notiek dabā.</p><span class="tag">kušana, krišana, zibens</span></div></div>' +
+        `<div class="grid cols-3"><div class="card"><div class="icon-lg">${icon('force', 24)}</div><h3>Fizikālais ķermenis</h3><p class="muted">Priekšmets ar savu formu un izmēriem.</p><span class="tag">galds, bumba, zīmulis</span></div>` +
+        `<div class="card"><div class="icon-lg">${icon('atom', 24)}</div><h3>Viela</h3><p class="muted">Tas, no kā ķermenis ir veidots.</p><span class="tag">koks, dzelzs, ūdens</span></div>` +
+        `<div class="card"><div class="icon-lg">${icon('bolt', 24)}</div><h3>Fizikālā parādība</h3><p class="muted">Pārmaiņas, kas notiek dabā.</p><span class="tag">kušana, krišana, zibens</span></div></div>` +
         "<p class='muted' style='margin-top:12px'>Piemērs: ledus ir viela, ledus gabals ir ķermenis, un tā kušana ir parādība.</p>" +
-        '<h3 class="mt">🎮 Spēle: ķermenis, viela vai parādība?</h3><div id="game" class="card"></div>';
+        '<h3 class="mt">Spēle: ķermenis, viela vai parādība?</h3><div id="game" class="card"></div>';
       const items: [string, string][] = [
         ['ledus gabals', 'ķermenis'], ['ledus', 'viela'], ['kušana', 'parādība'], ['glāze', 'ķermenis'],
         ['stikls', 'viela'], ['zibens', 'parādība'], ['ūdens', 'viela'], ['bumba', 'ķermenis'],
@@ -77,7 +78,7 @@ const steps: LessonStep[] = [
         if (k >= order.length) {
           g.innerHTML =
             `<div class="center"><div class="big-word">${score} / ${order.length}</div>` +
-            `<p>${score >= 6 ? 'Lieliski! 🌟' : 'Pamēģini vēlreiz 💪'}</p><button class="btn primary" id="again">Spēlēt vēlreiz</button></div>`;
+            `<p>${score >= 6 ? 'Lieliski!' : 'Pamēģini vēlreiz.'}</p><button class="btn primary" id="again">Spēlēt vēlreiz</button></div>`;
           if (score >= 6) store.flag('sort', 5, 'šķirošana');
           $<HTMLButtonElement>('#again', g)!.onclick = start;
           return;
@@ -92,7 +93,7 @@ const steps: LessonStep[] = [
             if (ok) score++;
             $$<HTMLButtonElement>('[data-c]', g).forEach((x) => { x.disabled = true; });
             $<HTMLElement>('.fb', g)!.innerHTML =
-              (ok ? '<span class="ok">✅ Pareizi!</span>' : `<span class="no">❌ Nē — tas ir: ${order[k][1]}</span>`) +
+              (ok ? '<span class="ok">✓ Pareizi!</span>' : `<span class="no">× Nē — tas ir: ${order[k][1]}</span>`) +
               '<br><button class="btn sm" id="nx" style="margin-top:8px">Tālāk →</button>';
             $<HTMLButtonElement>('#nx', g)!.onclick = () => {
               k++;
@@ -116,12 +117,12 @@ const steps: LessonStep[] = [
     title: 'Fizikas nozares',
     render(r) {
       const n = [
-        ['⚙️', 'Mehānika', 'Kustība un spēki', 'ripojoša bumba, krītošs ābols'],
-        ['🔥', 'Siltums', 'Karsts un auksts', 'ledus kūst, ūdens vārās'],
-        ['🔊', 'Skaņa', 'Skaņas izplatīšanās', 'atbalss, mūzika, pērkons'],
-        ['💡', 'Gaisma', 'Gaismas izplatīšanās', 'ēna, varavīksne, spogulis'],
-        ['⚡', 'Elektrība', 'Lādiņi un strāva', 'zibens, baterija, spuldze'],
-        ['🧲', 'Magnētisms', 'Magnēti un to lauks', 'kompass, magnēts uz ledusskapja'],
+        [icon('cog', 24), 'Mehānika', 'Kustība un spēki', 'ripojoša bumba, krītošs ābols'],
+        [icon('flame', 24), 'Siltums', 'Karsts un auksts', 'ledus kūst, ūdens vārās'],
+        [icon('wave', 24), 'Skaņa', 'Skaņas izplatīšanās', 'atbalss, mūzika, pērkons'],
+        [icon('eye', 24), 'Gaisma', 'Gaismas izplatīšanās', 'ēna, varavīksne, spogulis'],
+        [icon('bolt', 24), 'Elektrība', 'Lādiņi un strāva', 'zibens, baterija, spuldze'],
+        [icon('magnet', 24), 'Magnētisms', 'Magnēti un to lauks', 'kompass, magnēts uz ledusskapja'],
       ];
       r.innerHTML =
         "<h2>Fizikas nozares</h2><p class='muted'>Šīs sešas nozares ir pamats. Vēlāk mācīsies arī optiku un atomu fiziku. Daudzas parādības pieder vairākām nozarēm — piemēram, zibens ir gan elektrība, gan gaisma, gan skaņa.</p><div class='grid cols-3'>" +
@@ -160,7 +161,7 @@ const steps: LessonStep[] = [
           if (good) ok++;
         });
         $<HTMLElement>('#msg', r)!.innerHTML =
-          ok === rows.length ? '<span class="ok">🎉 Viss pareizi!</span>' : `<span class="muted">Pareizi: ${ok} / ${rows.length}</span>`;
+          ok === rows.length ? '<span class="ok">✓ Viss pareizi!</span>' : `<span class="muted">Pareizi: ${ok} / ${rows.length}</span>`;
         if (ok === rows.length) store.flag('pairs', 5, 'nozares');
       };
     },
@@ -199,7 +200,7 @@ const steps: LessonStep[] = [
           if (g) ok++;
         });
         $<HTMLElement>('#msg', r)!.innerHTML =
-          ok === 4 ? '<span class="ok">🎉 Pareizi!</span>' : `<span class="muted">Pareizi: ${ok} / 4</span>`;
+          ok === 4 ? '<span class="ok">✓ Pareizi!</span>' : `<span class="muted">Pareizi: ${ok} / 4</span>`;
         if (ok === 4) store.flag('units', 5, 'mērvienības');
       };
     },
@@ -241,12 +242,12 @@ const steps: LessonStep[] = [
           return;
         }
         if (Math.abs(x - L) < 0.051) {
-          msg.innerHTML = `<span class="ok">✅ Pareizi! Garums l = ${fmt(L)} cm.</span>`;
+          msg.innerHTML = `<span class="ok">✓ Pareizi! Garums l = ${fmt(L)} cm.</span>`;
           const s = store.get();
           s.solved++;
           store.flag('ruler', 5, 'lineāls');
         } else {
-          msg.innerHTML = '<span class="no">❌ Vēl ne.</span> <span class="muted">Skaties, pie kuras iedaļas beidzas zīmulis: katra iedaļa ir 0,1 cm.</span>';
+          msg.innerHTML = '<span class="no">× Vēl ne.</span> <span class="muted">Skaties, pie kuras iedaļas beidzas zīmulis: katra iedaļa ir 0,1 cm.</span>';
         }
       };
       $<HTMLButtonElement>('#chk', r)!.onclick = checkRuler;
@@ -294,7 +295,7 @@ const steps: LessonStep[] = [
           .map((k) => `<button class="chip${k === 'flat' ? ' on' : ''}" data-k="${k}">${info[k]}</button>`)
           .join('')}</div>` +
         '<p class="mt"><b>Prognoze — kas nokritīs pirmais?</b></p><div class="chips" id="pr"><button class="chip" data-p="book">Grāmata</button><button class="chip" data-p="paper">Lapa</button><button class="chip" data-p="same">Vienlaikus</button></div>' +
-        '<div class="row mt"><button class="btn primary" id="drop">⬇ Nomest</button></div><canvas class="sim" style="margin-top:12px;height:320px"></canvas><div id="res" class="mt"></div>';
+        '<div class="row mt"><button class="btn primary" id="drop">↓ Nomest</button></div><canvas class="sim" style="margin-top:12px;height:320px"></canvas><div id="res" class="mt"></div>';
 
       const cv = $<HTMLCanvasElement>('canvas', r)!;
       const ctx = cv.getContext('2d')!;
@@ -370,7 +371,7 @@ const steps: LessonStep[] = [
           `<div class="card glow"><p>Grāmata nokrita pēc <b>${fmt(b)} s</b>${scen === 'onbook' ? '' : `, lapa — pēc <b>${fmt(p)} s</b>`}.</p>` +
           `<p>${esc(why)} <b>Bez gaisa abi kristu vienlaikus.</b></p>` +
           (pred
-            ? `<p>${good ? '<span class="ok">Tava prognoze bija pareiza! ✅</span>' : '<span class="no">Prognoze nesakrita — tieši tāpēc eksperimenti ir vērtīgi.</span>'}</p>`
+            ? `<p>${good ? '<span class="ok">✓ Tava prognoze bija pareiza!</span>' : '<span class="no">Prognoze nesakrita — tieši tāpēc eksperimenti ir vērtīgi.</span>'}</p>`
             : '<p class="muted">Nākamreiz vispirms izvēlies prognozi!</p>') +
           '</div>';
         store.flag('exp', 5, 'eksperiments');
@@ -490,8 +491,8 @@ const steps: LessonStep[] = [
           .map((x) => `<div class="st">${x}</div>`)
           .join('') +
         '</div><p class="mt">Atgriezies pie sākuma jautājumiem: pie kuras nozares tie pieder? (1 — skaņa un gaisma, 2 — mehānika un siltums, 3 — mehānika.)</p>' +
-        '<p class="muted">Nākamajā tēmā: <b>Ideāla gāze un iekšējā enerģija</b></p>' +
-        `<div class="row mt">${done ? '<span class="tag good">✔ Tēma pabeigta</span>' : '<button class="btn primary" id="fin">✅ Pabeigt tēmu</button>'}<a class="btn" href="#/uzdevumi">📝 Uz testiem</a><a class="btn" href="#/simulacijas">🧪 Uz simulācijām</a></div>`;
+        '<p class="muted">Nākamajā 8. klases tēmā: <a href="#/tema/siltums"><b>Siltums un termodinamika</b></a></p>' +
+        `<div class="row mt">${done ? '<span class="tag good">✓ Tēma pabeigta</span>' : '<button class="btn primary" id="fin">✓ Pabeigt tēmu</button>'}<a class="btn" href="#/uzdevumi">Uz testiem</a><a class="btn" href="#/simulacijas">Uz simulācijām</a></div>`;
       const f = $<HTMLButtonElement>('#fin', r);
       if (f) {
         f.onclick = () => {
@@ -507,9 +508,10 @@ const steps: LessonStep[] = [
 export const lesson1Topic: TopicDef = {
   id: 'ko-maca-fizika',
   no: 1,
-  icon: '⚛️',
+  icon: icon('atom', 24),
   title: 'Ko māca fizika?',
-  grade: '8. klase',
+  klase: '8. klase',
+  grade: 'Pamati',
   desc: 'Dabas parādības, mērījumi un pirmais eksperiments.',
   steps,
 };

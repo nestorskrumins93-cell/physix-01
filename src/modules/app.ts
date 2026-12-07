@@ -1,3 +1,4 @@
+import { icon } from '../core/icons';
 import {
   $,
   $$,
@@ -11,6 +12,7 @@ import {
 } from '../core/store';
 import { createAchievements } from '../data/questions';
 import {
+  getUserEmail,
   initAccountSyncBackground,
   isAdmin,
   isLoggedIn,
@@ -19,13 +21,13 @@ import {
   setRerouteHook,
 } from './account';
 import { renderAdminView } from './admin';
-import { comingSoon, renderLessonView, topicProgress, topics } from './lessons';
+import { CLASS_SECTIONS, comingSoon, renderLessonView, topicProgress, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { renderTestsView, tasks } from './tests';
 import { renderTutorView } from './tutor';
-import type { CleanupFn, ViewFn } from '../types';
+import type { CleanupFn, SchoolClass, ViewFn } from '../types';
 
 const achievements = createAchievements(() => sims.length);
 setAchievementsProvider(achievements);
@@ -38,11 +40,12 @@ function overallProgress(): number {
 
 function updateThemeButtons(): void {
   const isLight = store.get().theme === 'light';
-  const icon = isLight ? '☀️' : '🌙';
+  const ic = icon(isLight ? 'sun' : 'moon', 17);
+  const label = isLight ? 'Tumšais režīms' : 'Gaišais režīms';
   const b1 = $('#theme-btn');
   const b2 = $('#theme-btn-top');
-  if (b1) b1.textContent = icon;
-  if (b2) b2.textContent = icon;
+  if (b1) b1.innerHTML = `${icon(isLight ? 'moon' : 'sun', 16)}<span>${label}</span>`;
+  if (b2) b2.innerHTML = ic;
 }
 
 function applyAccessibility(notifyCanvas = false): void {
@@ -86,7 +89,7 @@ function syncAdminNav(): void {
       a.href = '#/admin';
       a.dataset.route = 'admin';
       a.id = 'nav-admin';
-      a.innerHTML = '<i>👑</i>Administrators';
+      a.innerHTML = `<span class="nav-ic">${icon('crown', 18)}</span><span>Administrators</span>`;
       nav.appendChild(a);
     }
   } else if (existing) {
@@ -97,372 +100,171 @@ function syncAdminNav(): void {
 function renderSidebarCard(): void {
   applyAccessibility();
   const s = store.get();
-  const lvl = store.level();
-  const p = s.xp % 100;
+  const loggedIn = isLoggedIn();
   const pro = isPro();
-  const mini = $('#xp-mini');
-  if (mini) mini.textContent = `Lv ${lvl} · ${s.xp} XP`;
-  const navProf = $('#nav-profile');
-  if (navProf) {
-    navProf.innerHTML = isLoggedIn() ? '<i>👤</i>Mans profils' : '<i>🔐</i>Konts';
-  }
+  const isLight = s.theme === 'light';
+  const activeRoute = (location.hash.replace(/^#\/?/, '').split('/')[0] || 'sakums');
+  const onProfileRoute = /^(profils|konts|abonements|sasniegumi)$/.test(activeRoute);
+
   syncAdminNav();
-  const sc = $('#side-card');
-  if (sc) {
-    sc.innerHTML =
-      `<div class="row between" style="flex-wrap:nowrap"><b>Līmenis ${lvl}</b><span class="tag ${pro ? 'good' : ''}">${pro ? '💎 Pro' : 'Bezmaksas'}</span></div>` +
-      `<div class="muted" style="font-size:.82rem;margin-top:2px">${s.xp} XP</div>` +
-      `<div class="bar" style="margin:8px 0"><i style="width:${p}%"></i></div>` +
-      `<div class="row between" style="flex-wrap:nowrap"><span>🔥 Sērija: <b>${s.streak}</b> d.</span>${
-        pro ? '' : '<a href="#/abonements" style="font-size:.82rem">Atvērt Pro →</a>'
-      }</div>`;
-  }
-  const sb = $('#settings-bar');
-  if (sb) {
-    sb.innerHTML =
-      `<button type="button" class="settings-bar-btn" id="open-settings-bar"><span>⚙️ Iestatījumi</span><small>${esc(s.level)}</small></button>`;
-    $<HTMLButtonElement>('#open-settings-bar', sb)!.onclick = openSettingsDrawer;
-  }
-}
 
-function closeSettingsDrawer(): void {
-  const drawer = $('#settings-drawer');
-  const backdrop = $('#settings-backdrop');
-  if (drawer) drawer.hidden = true;
-  if (backdrop) backdrop.hidden = true;
-}
+  const sf = $('#side-footer');
+  if (sf) {
+    const displayName = s.name.trim() || getUserEmail() || 'Mans profils';
+    const accountBlock = loggedIn
+      ? `<a class="side-user-link${onProfileRoute ? ' active' : ''}" href="#/profils">${icon('user', 17)}<span>${esc(displayName)}</span></a>` +
+        (pro
+          ? `<div class="side-pro-status">${icon('diamond', 15)}<span>Physix Pro aktīvs</span></div>`
+          : '<a class="btn primary side-cta" href="#/abonements">Physix Pro</a>')
+      : '<a class="btn primary side-cta" href="#/konts">Izveidot kontu</a>' +
+        '<a class="btn side-cta" href="#/konts">Pieteikties</a>';
 
-function renderSettingsDrawer(): void {
-  const drawer = $('#settings-drawer');
-  if (!drawer) return;
-  const s = store.get();
-  const loggedIn = isLoggedIn();
-  const tutorLv = s.tutorLevel || 2;
-  const fontScale = s.fontScale || 'md';
-  const hasA11y = fontScale !== 'md' || !!s.highContrast || !!s.reduceMotion || !!s.wideReading;
+    sf.innerHTML =
+      accountBlock +
+      `<button type="button" class="side-util-btn" id="theme-btn">${icon(isLight ? 'moon' : 'sun', 16)}<span>${
+        isLight ? 'Tumšais režīms' : 'Gaišais režīms'
+      }</span></button>`;
 
-  drawer.innerHTML =
-    '<div class="row between" style="flex-wrap:nowrap">' +
-    '<h2 style="margin:0">⚙️ Iestatījumi</h2>' +
-    '<button type="button" class="icon-btn" id="close-settings" aria-label="Aizvērt iestatījumus">✕</button>' +
-    '</div>' +
-    '<div class="settings-section">' +
-    '<label class="f"><b>Izskats</b></label>' +
-    `<div class="chips" id="sd-theme">` +
-    `<button type="button" class="chip ${s.theme === 'dark' ? 'on' : ''}" data-t="dark">🌙 Tumšais</button>` +
-    `<button type="button" class="chip ${s.theme === 'light' ? 'on' : ''}" data-t="light">☀️ Gaišais</button>` +
-    '</div></div>' +
-    '<div class="settings-section">' +
-    '<label class="f"><b>♿ Pieejamība — teksta izmērs</b></label>' +
-    `<div class="chips" id="sd-font">` +
-    `<button type="button" class="chip ${fontScale === 'md' ? 'on' : ''}" data-fs="md" aria-pressed="${fontScale === 'md'}">100%</button>` +
-    `<button type="button" class="chip ${fontScale === 'lg' ? 'on' : ''}" data-fs="lg" aria-pressed="${fontScale === 'lg'}">112%</button>` +
-    `<button type="button" class="chip ${fontScale === 'xl' ? 'on' : ''}" data-fs="xl" aria-pressed="${fontScale === 'xl'}">125%</button>` +
-    '</div>' +
-    '<label class="f mt"><b>Lasāmība un komforts</b></label>' +
-    `<div class="chips" id="sd-a11y">` +
-    `<button type="button" class="chip ${s.highContrast ? 'on' : ''}" data-a11y="highContrast" aria-pressed="${!!s.highContrast}">◐ Augsts kontrasts</button>` +
-    `<button type="button" class="chip ${s.reduceMotion ? 'on' : ''}" data-a11y="reduceMotion" aria-pressed="${!!s.reduceMotion}">⏸ Mazāk kustību</button>` +
-    `<button type="button" class="chip ${s.wideReading ? 'on' : ''}" data-a11y="wideReading" aria-pressed="${!!s.wideReading}">📖 Plašākas atstarpes</button>` +
-    '</div>' +
-    (hasA11y ? '<p style="margin:10px 0 0"><button type="button" class="btn sm" id="sd-a11y-reset">Atiestatīt pieejamību</button></p>' : '') +
-    '</div>' +
-    '<div class="settings-section">' +
-    `<label class="f"><b>Mācību līmenis</b><select id="sd-level">${['8. klase', '9. klase', '10.–12. klase']
-      .map((x) => `<option${x === s.level ? ' selected' : ''}>${x}</option>`)
-      .join('')}</select></label>` +
-    '<label class="f"><b>Skolotāja skaidrojuma dziļums</b></label>' +
-    `<div class="chips" id="sd-tutor">${['Vienkārši', 'Vidēji', 'Dziļāk']
-      .map((lbl, idx) => `<button type="button" class="chip ${tutorLv === idx + 1 ? 'on' : ''}" data-lv="${idx + 1}">${lbl}</button>`)
-      .join('')}</div>` +
-    '</div>' +
-    (loggedIn
-      ? `<div class="settings-section"><label class="f"><b>Vārds</b><input type="text" id="sd-name" value="${esc(s.name)}" placeholder="Tavs vārds"></label></div>`
-      : '') +
-    '<div class="settings-section">' +
-    '<label class="f" style="margin-bottom:4px"><b>Valoda</b><select disabled><option>Latviešu</option></select></label>' +
-    `<p class="muted" style="margin:8px 0 0"><a href="${loggedIn ? '#/profils' : '#/konts'}" id="sd-acc-link">${
-      loggedIn ? '👤 Atvērt Mans profils →' : '🔐 Pieslēgties kontā / Physix Pro →'
-    }</a></p>` +
-    '</div>' +
-    '<div class="settings-section" id="sd-reset-wrap">' +
-    '<button type="button" class="btn danger sm" id="sd-rs">Dzēst lokālo progresu</button>' +
-    '</div>' +
-    '<div class="settings-section">' +
-    '<p class="muted" style="font-size:.82rem;margin:0;display:flex;flex-wrap:wrap;gap:8px 12px">' +
-    '<a href="#/noteikumi" class="sd-legal-link">Noteikumi</a>' +
-    '<a href="#/privatums" class="sd-legal-link">Privātums</a>' +
-    '<a href="#/sikdatnes" class="sd-legal-link">Sīkdatnes</a>' +
-    '</p></div>';
-
-  $<HTMLButtonElement>('#close-settings', drawer)!.onclick = closeSettingsDrawer;
-  $<HTMLAnchorElement>('#sd-acc-link', drawer)!.onclick = closeSettingsDrawer;
-  $$<HTMLAnchorElement>('.sd-legal-link', drawer).forEach((a) => {
-    a.onclick = closeSettingsDrawer;
-  });
-
-  $<HTMLElement>('#sd-theme', drawer)!.onclick = (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-t]');
-    if (!b || !b.dataset.t) return;
-    applyTheme(b.dataset.t as 'dark' | 'light');
-    renderSettingsDrawer();
-    if (/^#\/(profils|konts|abonements|sasniegumi)/.test(location.hash)) route();
-  };
-
-  $<HTMLElement>('#sd-font', drawer)!.onclick = (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-fs]');
-    if (!b || !b.dataset.fs) return;
-    s.fontScale = b.dataset.fs as 'md' | 'lg' | 'xl';
-    applyAccessibility();
-    store.save();
-    renderSettingsDrawer();
-  };
-
-  $<HTMLElement>('#sd-a11y', drawer)!.onclick = (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-a11y]');
-    const key = b?.dataset.a11y as 'highContrast' | 'reduceMotion' | 'wideReading' | undefined;
-    if (!key) return;
-    s[key] = !s[key];
-    applyAccessibility(key === 'highContrast');
-    store.save();
-    renderSettingsDrawer();
-  };
-
-  const a11yReset = $<HTMLButtonElement>('#sd-a11y-reset', drawer);
-  if (a11yReset) {
-    a11yReset.onclick = () => {
-      s.fontScale = 'md';
-      s.highContrast = false;
-      s.reduceMotion = false;
-      s.wideReading = false;
-      applyAccessibility(true);
-      store.save();
-      renderSettingsDrawer();
+    $<HTMLButtonElement>('#theme-btn', sf)!.onclick = () => {
+      applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
     };
   }
-
-  $<HTMLSelectElement>('#sd-level', drawer)!.onchange = (e) => {
-    s.level = (e.target as HTMLSelectElement).value;
-    store.save();
-    refreshSide();
-    toast('Mācību līmenis saglabāts');
-    if (location.hash.startsWith('#/profils')) route();
-  };
-
-  $<HTMLElement>('#sd-tutor', drawer)!.onclick = (e) => {
-    const b = (e.target as Element).closest<HTMLElement>('[data-lv]');
-    if (!b || !b.dataset.lv) return;
-    s.tutorLevel = Number(b.dataset.lv);
-    store.save();
-    renderSettingsDrawer();
-    if (location.hash.startsWith('#/skolotajs')) route();
-  };
-
-  const nameEl = $<HTMLInputElement>('#sd-name', drawer);
-  if (nameEl) {
-    nameEl.addEventListener('change', () => {
-      s.name = nameEl.value.trim();
-      store.save();
-      toast('Vārds saglabāts');
-      if (location.hash.startsWith('#/profils') || location.hash.startsWith('#/sakums')) route();
-    });
-  }
-
-  const resetWrap = $<HTMLElement>('#sd-reset-wrap', drawer)!;
-  function bindDrawerReset(): void {
-    $<HTMLButtonElement>('#sd-rs', resetWrap)!.onclick = () => {
-      resetWrap.innerHTML =
-        '<p class="no" style="margin-bottom:8px">Vai tiešām dzēst visu progresu? To nevar atsaukt.</p>' +
-        '<div class="row"><button type="button" class="btn danger sm" id="sd-rs-yes">Jā, dzēst visu</button><button type="button" class="btn sm" id="sd-rs-no">Atcelt</button></div>';
-      $<HTMLButtonElement>('#sd-rs-yes', resetWrap)!.onclick = () => {
-        store.reset();
-        location.hash = '#/sakums';
-        location.reload();
-      };
-      $<HTMLButtonElement>('#sd-rs-no', resetWrap)!.onclick = () => {
-        resetWrap.innerHTML = '<button type="button" class="btn danger sm" id="sd-rs">Dzēst lokālo progresu</button>';
-        bindDrawerReset();
-      };
-    };
-  }
-  bindDrawerReset();
+  updateThemeButtons();
 }
 
-function openSettingsDrawer(): void {
-  closeMenu();
-  renderSettingsDrawer();
-  const drawer = $('#settings-drawer');
-  const backdrop = $('#settings-backdrop');
-  if (backdrop) backdrop.hidden = false;
-  if (drawer) drawer.hidden = false;
-}
-
-/* ---------- Sākums ---------- */
-function renderDashboardView(root: HTMLElement): void {
+/* ---------- Sākums (vienkārša sākumlapa un iepazīšanās) ---------- */
+function renderStartView(root: HTMLElement): void {
   const s = store.get();
-  const h = new Date().getHours();
-  const hello = h < 5 ? 'Labu nakti' : h < 12 ? 'Labrīt' : h < 18 ? 'Labdien' : 'Labvakar';
   const prog = overallProgress();
-  const cont = s.lastTopic ? `#/tema/${s.lastTopic}/${s.lastStep}` : '#/tema/ko-maca-fizika/0';
-  const done = s.completed.length;
-  const today = store.dayKey();
-  const task = tasks.daily();
-
-  const days: [string, number][] = [];
-  for (let k = 6; k >= 0; k--) {
-    const d = new Date();
-    d.setDate(d.getDate() - k);
-    days.push([['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'][d.getDay()], s.xpLog[store.dayKey(d)] || 0]);
-  }
-  const mx = Math.max(20, ...days.map((d) => d[1]));
-  const chart =
-    '<svg viewBox="0 0 420 170" style="width:100%">' +
-    days
-      .map((d, i) => {
-        const hh = Math.round((d[1] / mx) * 110);
-        const x = 15 + i * 58;
-        return (
-          `<rect x="${x}" y="${130 - hh}" width="38" height="${hh}" rx="8" fill="url(#gr)"/>` +
-          `<text x="${x + 19}" y="152" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">${d[0]}</text>` +
-          `<text x="${x + 19}" y="${124 - hh}" text-anchor="middle" font-size="12" fill="currentColor">${d[1] || ''}</text>`
-        );
-      })
-      .join('') +
-    '<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f48ff"/><stop offset="1" stop-color="#8f1eae"/></linearGradient></defs></svg>';
-
   const loggedIn = isLoggedIn();
+  const resumeHref = s.lastTopic ? `#/tema/${s.lastTopic}/${s.lastStep}` : '';
+  const resumeTopic = s.lastTopic ? topics.find((t) => t.id === s.lastTopic) : null;
+
   root.innerHTML =
-    '<div class="hero"><img class="atom" src="/logo.svg" alt="">' +
-    `<div class="hero-copy"><h1>${hello}, ${esc(s.name || 'skolēn')}! 👋</h1><p class='muted'>Šodien ir lieliska diena, lai uzzinātu kaut ko jaunu par fiziku.</p>` +
-    `<div class="row"><a class="btn primary" href="${cont}">▶ Turpināt mācīties</a><a class="btn" href="#/simulacijas">🧪 Simulācijas</a>` +
-    (loggedIn && !s.name ? '<input type="text" id="nm" placeholder="Kā tevi sauc?" style="max-width:200px">' : '') +
-    '</div></div></div>' +
-    `<div class="grid cols-4 mt"><div class="card row" style="flex-wrap:nowrap"><div class="ring" style="--p:${prog}"><b>${prog}%</b></div><div class="stat"><span class="l">Kopējais progress</span></div></div>` +
-    `<div class="card stat"><span class="n">${done} / ${topics.length}</span><span class="l">Apgūtās tēmas</span></div>` +
-    `<div class="card stat"><span class="n">${s.solved}</span><span class="l">Atrisinātie uzdevumi</span></div>` +
-    `<div class="card stat"><span class="n">Lv ${store.level()}</span><span class="l">${s.xp} XP · 🔥 ${s.streak} d. sērija</span></div></div>` +
-    `<div class="grid cols-2 mt"><div class="card"><h2>📈 XP pēdējās 7 dienās</h2>${chart}</div><div class="card glow" id="daily"></div></div>` +
-    `<div class="grid cols-2 mt"><div class="card"><h2>🕘 Pēdējās apmeklētās</h2>${
-      s.visited.length
-        ? s.visited.map((v) => `<p style="margin:.3em 0"><a href="#/${esc(v.route)}">${esc(v.title)}</a></p>`).join('')
-        : '<p class="muted">Vēl nekas nav apmeklēts — sāc ar pirmo tēmu!</p>'
-    }</div>` +
-    `<div class="card"><h2>🏆 Sasniegumi</h2><div class="chips">${
-      achievements
-        .filter((a) => s.ach.includes(a.id))
-        .map((a) => `<span class="tag good">${a.icon} ${esc(a.title)}</span>`)
-        .join('') + (s.ach.length ? '' : '<span class="muted">Vēl nav — atver pirmo nodarbību!</span>')
-    }</div><p class="mt">${
-      loggedIn
-        ? '<a href="#/sasniegumi">Skatīt visus →</a>'
-        : '<a href="#/konts">🔐 Piesakies, lai saglabātu sasniegumus →</a>'
-    }</p></div></div>`;
-
-  const nm = $<HTMLInputElement>('#nm', root);
-  if (nm) {
-    nm.addEventListener('change', () => {
-      s.name = nm.value.trim();
-      store.save();
-      renderDashboardView(root);
-    });
-  }
-
-  const dc = $<HTMLElement>('#daily', root)!;
-  function drawDaily(): void {
-    dc.innerHTML =
-      '<h2>🎯 Dienas uzdevums</h2>' +
-      (s.daily[today]
-        ? `<p class="ok">✅ Šodien atrisināts! Atgriezies rīt.</p><p class="muted">${esc(task.explain)}</p>`
-        : `<p>${esc(task.q)}</p><div class="row" style="flex-wrap:nowrap"><input type="text" id="da" inputmode="decimal" placeholder="Atbilde"><button class="btn primary" id="db">Pārbaudīt</button></div><div id="dm" class="mt"></div>`);
-    const b = $<HTMLButtonElement>('#db', dc);
-    if (!b) return;
-    const go = () => {
-      const r = tasks.check(task, $<HTMLInputElement>('#da', dc)!.value);
-      if (r.bad) {
-        $<HTMLElement>('#dm', dc)!.innerHTML = '<span class="muted">Ieraksti skaitli.</span>';
-        return;
-      }
-      if (r.ok) {
-        s.daily[today] = true;
-        s.solved++;
-        store.addXP(20, 'dienas uzdevums');
-        drawDaily();
-      } else {
-        $<HTMLElement>('#dm', dc)!.innerHTML = `<span class="no">Nav gluži.</span> <span class="muted">${esc(tasks.hint(task, r.x))}</span>`;
-      }
-    };
-    b.onclick = go;
-    $<HTMLInputElement>('#da', dc)!.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') go();
-    });
-  }
-  drawDaily();
+    '<section class="start-hero">' +
+    '<img class="start-mark" src="/logo.svg" alt="" />' +
+    '<h1>Mācies fiziku vienkārši un uzskatāmi</h1>' +
+    '<p class="start-lead">Physix ir Latvijas skolēnu mācību uzņēmuma veidota fizikas platforma 8.–12. klasei. Teorija soli pa solim, reāllaika simulācijas un testi vienā sakārtotā vidē.</p>' +
+    '<div class="start-actions">' +
+    '<a class="btn primary" href="#/temas">Sākt mācīties</a>' +
+    '<a class="btn" href="#/simulacijas">Atvērt simulācijas</a>' +
+    '</div>' +
+    (resumeTopic
+      ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)} →</a></p>`
+      : '') +
+    '</section>' +
+    '<section class="start-section">' +
+    '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Četri savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
+    '<div class="grid cols-2">' +
+    `<a class="start-card" href="#/temas"><div>${icon('book', 22)}</div><h3>Tēmas</h3><p>10 mācību tēmas sadalītas pa klasēm (8.–12. klase) — no pamatiem un mehānikas līdz elektrībai un optikai.</p><span class="start-card-go">Skatīt tēmas →</span></a>` +
+    `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas →</span></a>` +
+    `<a class="start-card" href="#/uzdevumi"><div>${icon('checkSquare', 22)}</div><h3>Testi</h3><p>Trīs grūtības pakāpes ar tūlītēju pārbaudi, skaidrojumu un kļūdu analīzi.</p><span class="start-card-go">Pildīt testu →</span></a>` +
+    `<a class="start-card" href="#/skolotajs"><div>${icon('message', 22)}</div><h3>Skolotājs</h3><p>Skaidrojumi tavā klases līmenī, aprēķinu soļi un formulu palīgs jebkurā brīdī.</p><span class="start-card-go">Uzdot jautājumu →</span></a>` +
+    '</div></section>' +
+    '<section class="start-section start-about">' +
+    '<div class="start-about-copy">' +
+    '<h2>Par Physix</h2>' +
+    '<p>Mēs esam skolēnu mācību uzņēmums programmā Junior Achievement Latvia. Physix radās ar vienkāršu mērķi — aizstāt sausu formulu iegaumēšanu ar skaidriem piemēriem un vizuāliem eksperimentiem latviešu valodā.</p>' +
+    '<p>Platforma strādā tieši pārlūkā bez liekiem iestatījumiem: vari sākt mācīties uzreiz kā viesis vai pieslēgties kontam, lai progress saglabātos visās ierīcēs.</p>' +
+    '<div class="start-meta"><span>8.–12. klase</span><span aria-hidden="true">·</span><span>Latviešu valodā</span><span aria-hidden="true">·</span><span>JA Latvia SMU</span></div>' +
+    '</div>' +
+    '<div class="start-steps">' +
+    '<div class="start-step"><b>01. Izvēlies tēmu vai laboratoriju</b><span>Atver vajadzīgo fizikas nodaļu vai palaid simulāciju.</span></div>' +
+    '<div class="start-step"><b>02. Pārbaudi izpratni uzreiz</b><span>Eksperimentē ar skaitļiem un atrisini pārbaudes uzdevumus.</span></div>' +
+    '<div class="start-step"><b>03. Seko līdzi izaugsmei</b><span>Saglabā savus rezultātus un skaties, kuras tēmas jau apgūtas.</span></div>' +
+    '</div></section>' +
+    '<section class="start-cta-band">' +
+    (loggedIn
+      ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="#/profils">Atvērt manu profilu</a>`
+      : '<div><h2>Gatavs sākt savā tempā?</h2><p>Pirmās tēmas un pamata simulācijas ir pieejamas bez maksas uzreiz.</p></div><a class="btn primary" href="#/konts">Pieteikties vai izveidot kontu</a>') +
+    '</section>';
 }
 
-/* ---------- Tēmas ---------- */
-type TopicFilter = 'all' | 'mech' | 'heat' | 'em' | 'waves';
+/* ---------- Tēmas (sadalītas pa klasēm) ---------- */
+type ClassFilter = 'all' | SchoolClass;
 
-const TOPIC_GROUPS: Record<string, TopicFilter> = {
-  'ko-maca-fizika': 'mech',
-  kinematika: 'mech',
-  newtons: 'mech',
-  darbs: 'mech',
-  'ideala-gaze': 'heat',
-  siltums: 'heat',
-  elektriba: 'em',
-  magnetisms: 'em',
-  vilni: 'waves',
-  optika: 'waves',
-};
-
-function renderTopicsView(root: HTMLElement): void {
+function renderTopicsView(root: HTMLElement, rest: string[] = []): void {
   const s = store.get();
   store.visit({ route: 'temas', title: 'Mācību tēmas' });
-  let filter: TopicFilter = 'all';
 
-  const filters: [TopicFilter, string][] = [
-    ['all', `Visas (${topics.length})`],
-    ['mech', 'Pamati un mehānika'],
-    ['heat', 'Siltums'],
-    ['em', 'Elektrība un magnētisms'],
-    ['waves', 'Viļņi un optika'],
+  const slugMatch = rest[0] ? CLASS_SECTIONS.find((c) => c.slug === rest[0]) : undefined;
+  let filter: ClassFilter = slugMatch ? slugMatch.id : 'all';
+
+  const filters: [ClassFilter, string][] = [
+    ['all', `Visas klases (${topics.length})`],
+    ...CLASS_SECTIONS.map((c): [ClassFilter, string] => [
+      c.id,
+      `${c.id} (${topics.filter((t) => t.klase === c.id).length})`,
+    ]),
   ];
 
   function draw(): void {
-    const visible = filter === 'all' ? topics : topics.filter((t) => TOPIC_GROUPS[t.id] === filter);
     const pro = isPro();
+    const visibleSections =
+      filter === 'all' ? CLASS_SECTIONS : CLASS_SECTIONS.filter((c) => c.id === filter);
+
+    const sectionsHtml = visibleSections
+      .map((sec) => {
+        const list = topics.filter((t) => t.klase === sec.id);
+        const doneCount = list.filter((t) => s.completed.includes(t.id)).length;
+        const isUserClass = s.level === sec.id;
+        const soonList = comingSoon.filter((x) => x.klase === sec.id);
+
+        return (
+          '<section class="class-section">' +
+          '<div class="class-head">' +
+          `<div><h2>${esc(sec.id)}</h2><p class="muted">${esc(sec.desc)}</p></div>` +
+          `<div class="class-meta">${list.length} tēmas · ${doneCount} pabeigtas${
+            isUserClass ? ' · Tava klase' : ''
+          }</div>` +
+          '</div>' +
+          `<div class="grid auto">${list
+            .map((t) => {
+              const p = Math.round(topicProgress(t) * 100);
+              const access =
+                !t.freeSteps || pro
+                  ? '<span class="ok">✓ Pilna piekļuve</span>'
+                  : `<span>${icon('lock', 13)} ${
+                      t.freeSteps.length === 1 ? '1 solis bez maksas' : `${t.freeSteps.length} soļi bez maksas`
+                    } · Pro</span>`;
+              return (
+                `<a class="card link glow" href="#/tema/${t.id}">` +
+                `<h2>${t.no}. ${esc(t.title)}</h2>` +
+                `<div class="meta-line"><span>${esc(t.grade)}</span><span aria-hidden="true">·</span>${access}</div>` +
+                `<p class="muted">${esc(t.desc)}</p><div class="bar"><i style="width:${p}%"></i></div>` +
+                `<small class="muted">${p}% apgūts · ${t.steps.length} soļi${
+                  s.completed.includes(t.id) ? ' · ✓ pabeigta' : ''
+                }</small></a>`
+              );
+            })
+            .join('')}</div>` +
+          (soonList.length
+            ? `<div class="meta-line mt">${soonList
+                .map((x) => `<span>${icon('lock', 13)} Drīzumā: ${esc(x.title)}</span>`)
+                .join('<span aria-hidden="true">·</span>')}</div>`
+            : '') +
+          '</section>'
+        );
+      })
+      .join('');
+
     root.innerHTML =
-      '<div class="page-head"><h1>📚 Mācību tēmas</h1><p>Katrai tēmai ir teorija, formulas, piemēri, interaktīvi uzdevumi un pašpārbaude.</p></div>' +
-      `<div class="seg-tabs" role="tablist" aria-label="Tēmu kategorijas">${filters
+      '<div class="page-head"><h1>Mācību tēmas pa klasēm</h1><p>Izvēlies klasi vai pārlūko visu programmu. Katrā tēmā ir teorija, formulas, piemēri, uzdevumi un pašpārbaude.</p></div>' +
+      `<div class="seg-tabs" role="tablist" aria-label="Klases">${filters
         .map(
           ([key, label]) =>
             `<button type="button" role="tab" aria-selected="${key === filter}" class="seg-tab${
               key === filter ? ' on' : ''
-            }" data-filter="${key}">${esc(label)}</button>`
+            }" data-filter="${esc(key)}">${esc(label)}</button>`
         )
         .join('')}</div>` +
-      `<div class="grid auto">${visible
-        .map((t) => {
-          const p = Math.round(topicProgress(t) * 100);
-          const access = !t.freeSteps || pro
-            ? '<span class="ok">✔ Pilna piekļuve</span>'
-            : `<span>🔒 ${t.freeSteps.length === 1 ? '1 solis bez maksas' : `${t.freeSteps.length} soļi bez maksas`} · Pro</span>`;
-          return (
-            `<a class="card link glow" href="#/tema/${t.id}"><div class="icon-lg">${t.icon}</div>` +
-            `<h2>${t.no}. ${esc(t.title)}</h2>` +
-            `<div class="meta-line"><span>${esc(t.grade)}</span><span aria-hidden="true">·</span>${access}</div>` +
-            `<p class="muted">${esc(t.desc)}</p><div class="bar"><i style="width:${p}%"></i></div>` +
-            `<small class="muted">${p}% apgūts · ${t.steps.length} soļi${s.completed.includes(t.id) ? ' · ✔ pabeigta' : ''}</small></a>`
-          );
-        })
-        .join('')}</div>` +
-      (comingSoon.length
-        ? `<h2 class="mt2">Drīzumā</h2><div class="meta-line">${comingSoon.map((x) => `<span>🔒 ${esc(x)}</span>`).join('<span aria-hidden="true">·</span>')}</div>`
-        : '');
+      sectionsHtml;
 
     $$<HTMLButtonElement>('[data-filter]', root).forEach((btn) => {
       btn.onclick = () => {
-        filter = (btn.dataset.filter as TopicFilter) || 'all';
+        filter = (btn.dataset.filter as ClassFilter) || 'all';
+        const targetSlug = filter === 'all' ? '' : CLASS_SECTIONS.find((c) => c.id === filter)?.slug || '';
+        history.replaceState(null, '', targetSlug ? `#/temas/${targetSlug}` : '#/temas');
         draw();
       };
     });
@@ -479,7 +281,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
   if (!loggedIn) {
     store.visit({ route: 'konts', title: 'Konts' });
     root.innerHTML =
-      '<div class="page-head"><h1>🔐 Konts un Physix Pro</h1><p>Piesakies vai izveido kontu, lai saglabātu savu profilu, progresu, sasniegumus un Physix Pro abonementu visās ierīcēs.</p></div>' +
+      '<div class="page-head"><h1>Konts un Physix Pro</h1><p>Piesakies vai izveido kontu, lai saglabātu savu profilu, progresu, sasniegumus un Physix Pro abonementu visās ierīcēs.</p></div>' +
       '<section id="sec-konts"></section>' +
       '<section id="sec-pro" class="mt2"></section>';
 
@@ -506,18 +308,42 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
   store.visit({ route: 'profils', title: 'Mans profils' });
   const lvl = store.level();
 
+  const today = store.dayKey();
+  const task = tasks.daily();
+  const days: [string, number][] = [];
+  for (let k = 6; k >= 0; k--) {
+    const d = new Date();
+    d.setDate(d.getDate() - k);
+    days.push([['Sv', 'P', 'O', 'T', 'C', 'Pk', 'S'][d.getDay()], s.xpLog[store.dayKey(d)] || 0]);
+  }
+  const mx = Math.max(20, ...days.map((d) => d[1]));
+  const chart =
+    '<svg viewBox="0 0 420 170" style="width:100%">' +
+    days
+      .map((d, i) => {
+        const hh = Math.round((d[1] / mx) * 110);
+        const x = 15 + i * 58;
+        return (
+          `<rect x="${x}" y="${130 - hh}" width="38" height="${hh}" rx="8" fill="url(#gr)"/>` +
+          `<text x="${x + 19}" y="152" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">${d[0]}</text>` +
+          `<text x="${x + 19}" y="${124 - hh}" text-anchor="middle" font-size="12" fill="currentColor">${d[1] || ''}</text>`
+        );
+      })
+      .join('') +
+    '<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f48ff"/><stop offset="1" stop-color="#8f1eae"/></linearGradient></defs></svg>';
+
   let activeTab: ProfileTab = 'all';
 
   const tabs: [ProfileTab, string][] = [
     ['all', 'Viss'],
-    ['profils', '👤 Profils'],
-    ['konts', '🔐 Konts'],
-    ['pro', '💎 Physix Pro'],
-    ['sasniegumi', '🏆 Sasniegumi'],
+    ['profils', 'Profils'],
+    ['konts', 'Konts'],
+    ['pro', 'Physix Pro'],
+    ['sasniegumi', 'Sasniegumi'],
   ];
 
   root.innerHTML =
-    '<div class="page-head"><h1>👤 Mans profils</h1><p>Iestatījumi, mākoņa konts, Physix Pro abonements un sasniegumi — viss tiek saglabāts tavā kontā.</p></div>' +
+    '<div class="page-head"><h1>Mans profils</h1><p>Konts, mācību līmenis, Physix Pro abonements un sasniegumi — viss tiek saglabāts tavā kontā.</p></div>' +
     `<div class="seg-tabs" id="profile-tabs" role="tablist" aria-label="Profila sadaļas">${tabs
       .map(
         ([key, label]) =>
@@ -532,7 +358,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     `<label class="f">Mācību līmenis<select id="pl">${['8. klase', '9. klase', '10.–12. klase']
       .map((x) => `<option${x === s.level ? ' selected' : ''}>${x}</option>`)
       .join('')}</select></label>` +
-    `<label class="f">Izskats</label><div class="chips" id="th"><button class="chip ${s.theme === 'dark' ? 'on' : ''}" data-t="dark">🌙 Tumšais</button><button class="chip ${s.theme === 'light' ? 'on' : ''}" data-t="light">☀️ Gaišais</button></div>` +
+    `<label class="f">Izskats</label><div class="chips" id="th"><button class="chip ${s.theme === 'dark' ? 'on' : ''}" data-t="dark">Tumšais</button><button class="chip ${s.theme === 'light' ? 'on' : ''}" data-t="light">Gaišais</button></div>` +
     '<label class="f mt">Valoda<select disabled><option>Latviešu</option></select></label><p class="muted">Citas valodas tiks pievienotas vēlāk.</p>' +
     '<div id="reset-wrap" class="mt"><button class="btn danger" id="rs">Dzēst visu progresu</button></div></div>' +
     `<div class="card"><h2>Statistika</h2><table><tr><td>Līmenis</td><td><b>${lvl}</b> (${s.xp} XP)</td></tr>` +
@@ -540,6 +366,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     `<tr><td>Atrisinātie uzdevumi</td><td><b>${s.solved}</b></td></tr>` +
     `<tr><td>Sasniegumi</td><td><b>${s.ach.length} / ${achievements.length}</b></td></tr>` +
     `<tr><td>Labākais tests</td><td><b>${s.bestTest}%</b></td></tr></table></div></div>` +
+    `<div class="grid cols-2 mt"><div class="card"><h2>XP pēdējās 7 dienās</h2>${chart}</div><div class="card glow" id="daily"></div></div>` +
     `<div class="card mt"><h2>Testu rezultāti</h2>${
       s.history.length
         ? `<table><tr><th>Datums</th><th>Tests</th><th>Rezultāts</th></tr>${s.history
@@ -551,15 +378,15 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     '<section id="sec-konts" class="mt2"></section>' +
     '<section id="sec-pro" class="mt2"></section>' +
     '<section id="sec-sasniegumi" class="mt2">' +
-    '<h2 style="margin-bottom:12px">🏆 Sasniegumi</h2>' +
+    '<h2 style="margin-bottom:12px">Sasniegumi</h2>' +
     `<div class="grid cols-4"><div class="card stat"><span class="n">Lv ${lvl}</span><span class="l">Līmenis</span><div class="bar" style="margin-top:8px"><i style="width:${s.xp % 100}%"></i></div></div>` +
     `<div class="card stat"><span class="n">${s.xp}</span><span class="l">Kopā XP</span></div>` +
-    `<div class="card stat"><span class="n">🔥 ${s.streak}</span><span class="l">Sērija (rekords ${s.bestStreak})</span></div>` +
+    `<div class="card stat"><span class="n">${s.streak} d.</span><span class="l">Sērija (rekords ${s.bestStreak})</span></div>` +
     `<div class="card stat"><span class="n">${s.bestTest}%</span><span class="l">Personīgais testa rekords</span></div></div>` +
     `<div class="grid auto mt">${achievements
       .map((a) => {
         const on = s.ach.includes(a.id);
-        return `<div class="card badge ${on ? '' : 'off'}"><div class="em">${a.icon}</div><b>${esc(a.title)}</b><small>${esc(a.desc)}</small>${
+        return `<div class="card badge ${on ? '' : 'off'}"><b>${esc(a.title)}</b><small>${esc(a.desc)}</small>${
           on ? '<span class="tag good">Iegūts</span>' : ''
         }</div>`;
       })
@@ -657,10 +484,42 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     };
   }
   bindResetBtn();
+  const dc = $<HTMLElement>('#daily', root);
+  if (dc) {
+    const drawDaily = (): void => {
+      dc.innerHTML =
+        '<h2>Dienas uzdevums</h2>' +
+        (s.daily[today]
+          ? `<p class="ok">✓ Šodien atrisināts! Atgriezies rīt.</p><p class="muted">${esc(task.explain)}</p>`
+          : `<p>${esc(task.q)}</p><div class="row" style="flex-wrap:nowrap"><input type="text" id="da" inputmode="decimal" placeholder="Atbilde"><button class="btn primary" id="db">Pārbaudīt</button></div><div id="dm" class="mt"></div>`);
+      const b = $<HTMLButtonElement>('#db', dc);
+      if (!b) return;
+      const go = () => {
+        const r = tasks.check(task, $<HTMLInputElement>('#da', dc)!.value);
+        if (r.bad) {
+          $<HTMLElement>('#dm', dc)!.innerHTML = '<span class="muted">Ieraksti skaitli.</span>';
+          return;
+        }
+        if (r.ok) {
+          s.daily[today] = true;
+          s.solved++;
+          store.addXP(20, 'dienas uzdevums');
+          drawDaily();
+        } else {
+          $<HTMLElement>('#dm', dc)!.innerHTML = `<span class="no">Nav gluži.</span> <span class="muted">${esc(tasks.hint(task, r.x))}</span>`;
+        }
+      };
+      b.onclick = go;
+      $<HTMLInputElement>('#da', dc)!.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') go();
+      });
+    };
+    drawDaily();
+  }
 }
 
 const routes: Record<string, ViewFn> = {
-  sakums: renderDashboardView,
+  sakums: renderStartView,
   temas: renderTopicsView,
   tema: renderLessonView,
   simulacijas: renderSimsView,
@@ -696,7 +555,7 @@ export function route(): void {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const name = parts[0] || 'sakums';
   const viewFn =
-    name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderDashboardView : routes[name] || renderDashboardView;
+    name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderStartView : routes[name] || renderStartView;
 
   syncAdminNav();
 
@@ -731,13 +590,7 @@ export function initApp(): void {
   const toggleTheme = () => {
     applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
   };
-  $('#theme-btn')?.addEventListener('click', toggleTheme);
   $('#theme-btn-top')?.addEventListener('click', toggleTheme);
-  $('#settings-btn-top')?.addEventListener('click', openSettingsDrawer);
-  $('#settings-backdrop')?.addEventListener('click', closeSettingsDrawer);
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeSettingsDrawer();
-  });
 
   const menuBtn = $('#menu-btn');
   menuBtn?.addEventListener('click', () => {

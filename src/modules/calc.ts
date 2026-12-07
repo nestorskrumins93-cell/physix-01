@@ -254,7 +254,7 @@ export function renderCalcView(root: HTMLElement): void {
   let unk = 'v';
 
   root.innerHTML =
-    '<div class="page-head"><h1>🧮 Formulu kalkulators</h1><p>Izvēlies formulu, norādi, ko meklē, ievadi pārējos lielumus — kalkulators parādīs risinājumu pa soļiem un pārrēķinās mērvienības.</p></div>' +
+    '<div class="page-head"><h1>Formulu kalkulators</h1><p>Izvēlies formulu, norādi, ko meklē, ievadi pārējos lielumus — kalkulators parādīs risinājumu pa soļiem un pārrēķinās mērvienības.</p></div>' +
     '<div class="grid auto" id="cat"></div>' +
     '<div class="grid cols-2 mt2"><div class="card" id="calc"></div><div class="card" id="res"><h2>Risinājums</h2><p class="muted">Ievadi lielumus un nospied „Aprēķināt”.</p></div></div>' +
     '<div class="card mt2" id="conv"></div>';
@@ -348,7 +348,7 @@ export function renderCalcView(root: HTMLElement): void {
 
   const conv = $<HTMLElement>('#conv', root)!;
   conv.innerHTML =
-    '<h2>🔁 Mērvienību pārveidotājs</h2><div class="grid cols-4">' +
+    '<h2>Mērvienību pārveidotājs</h2><div class="grid cols-4">' +
     `<label class="f">Lielums<select id="cq">${Object.keys(Q)
       .map((k) => `<option value="${k}">${esc(Q[k].name)}</option>`)
       .join('')}</select></label>` +

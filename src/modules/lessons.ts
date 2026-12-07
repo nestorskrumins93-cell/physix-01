@@ -1,13 +1,38 @@
+import { icon } from '../core/icons';
 import { $, esc, refreshSide, store } from '../core/store';
 import { standardTopics } from '../lessons/catalogLessons';
 import { lesson1Topic } from '../lessons/lesson1';
 import { lesson2Topic } from '../lessons/lesson2';
 import { isStepLocked, renderPaywallGate } from './paywall';
-import type { CleanupFn, TopicDef } from '../types';
+import type { CleanupFn, SchoolClass, TopicDef } from '../types';
 
-export const topics: TopicDef[] = [lesson1Topic, lesson2Topic, ...standardTopics];
+export const CLASS_SECTIONS: { id: SchoolClass; slug: string; desc: string }[] = [
+  {
+    id: '8. klase',
+    slug: '8',
+    desc: 'Fizikas pamati, mērījumi, siltuma parādības, elektriskās ķēdes un optika.',
+  },
+  {
+    id: '9. klase',
+    slug: '9',
+    desc: 'Mehānika: kustība, paātrinājums, Ņūtona likumi, darbs, enerģija un jauda.',
+  },
+  {
+    id: '10.–12. klase',
+    slug: '10-12',
+    desc: 'Ideāla gāze, svārstības, mehāniskie viļņi, skaņa un elektromagnētisms.',
+  },
+];
 
-export const comingSoon: string[] = ['Atomu un kodolfizika'];
+export function classSlug(klase: SchoolClass): string {
+  return CLASS_SECTIONS.find((c) => c.id === klase)?.slug || '';
+}
+
+export const topics: TopicDef[] = [lesson1Topic, lesson2Topic, ...standardTopics].sort((a, b) => a.no - b.no);
+
+export const comingSoon: { title: string; klase: SchoolClass }[] = [
+  { title: 'Atomu un kodolfizika', klase: '10.–12. klase' },
+];
 
 export function topicProgress(t: TopicDef): number {
   const seen = store.get().lessonSeen[t.id] || {};
@@ -45,15 +70,16 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
     refreshSide();
 
     root.innerHTML =
-      `<div class="crumbs"><a href="#/temas">Mācību tēmas</a> › ${esc(t!.title)}</div>` +
-      `<h1>${t!.icon} ${esc(t!.title)} <span class="tag">${esc(t!.grade)}</span></h1>` +
+      `<div class="crumbs"><a href="#/temas">Mācību tēmas</a> › <a href="#/temas/${classSlug(t!.klase)}">${esc(t!.klase)}</a> › ${esc(t!.title)}</div>` +
+      `<h1>${t!.no}. ${esc(t!.title)}</h1>` +
+      `<div class="meta-line"><span>${esc(t!.klase)}</span><span aria-hidden="true">·</span><span>${esc(t!.grade)}</span></div>` +
       `<div class="bar"><i style="width:${Math.round(topicProgress(t!) * 100)}%"></i></div>` +
       `<div class="steps">${t!.steps
         .map((x, k) => {
           const stepLocked = isStepLocked(t!, k);
           const cls = k === i ? 'cur' : stepLocked ? 'locked' : s.lessonSeen[t!.id]?.[k] ? 'seen' : '';
           return `<button title="${esc(x.title)}${stepLocked ? ' (Pro)' : ''}" data-k="${k}" class="${cls}">${
-            stepLocked ? '🔒' : k + 1
+            stepLocked ? icon('lock', 13) : k + 1
           }</button>`;
         })
         .join('')}</div>` +

@@ -1,3 +1,4 @@
+import { icon } from '../core/icons';
 import { $, $$, createRng, esc, fmt, hashStr, parseNum, shuffle, store, toast } from '../core/store';
 import { bank, formulaQs } from '../data/questions';
 import type { CleanupFn, NumQuestion, Question } from '../types';
@@ -186,7 +187,7 @@ export const quiz = {
     function tick(): void {
       left--;
       const el = $<HTMLElement>('.timer', root);
-      if (el) el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      if (el) el.innerHTML = `${icon('clock', 14)} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
       if (left <= 0) {
         toast('Laiks beidzies!');
         fin();
@@ -204,8 +205,8 @@ export const quiz = {
         ? q.opts.find((o) => o.ok)!.t
         : `${fmt(q.answer)} ${q.unit || ''}`;
       fb.innerHTML =
-        `<div class="box">${ok ? '<span class="ok">✅ Pareizi!</span> ' : `<span class="no">❌ Nepareizi.</span> Pareizā atbilde: <b>${esc(right)}</b>. `}` +
-        `${esc(q.explain || '')}${hint ? `<br><span class="muted">💡 ${esc(hint)}</span>` : ''}</div>`;
+        `<div class="box">${ok ? '<span class="ok">✓ Pareizi!</span> ' : `<span class="no">× Nepareizi.</span> Pareizā atbilde: <b>${esc(right)}</b>. `}` +
+        `${esc(q.explain || '')}${hint ? `<br><span class="muted">Padoms: ${esc(hint)}</span>` : ''}</div>`;
       const actions = $<HTMLElement>('.actions', root)!;
       actions.innerHTML = `<button class="btn primary" id="nx">${i + 1 < qs.length ? 'Tālāk →' : 'Pabeigt'}</button>`;
       const nx = $<HTMLButtonElement>('#nx', root)!;
@@ -227,7 +228,7 @@ export const quiz = {
       const box = $<HTMLElement>('.opts', root)!;
       if (opts.seconds) {
         const el = $<HTMLElement>('.timer', root)!;
-        el.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        el.innerHTML = `${icon('clock', 14)} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
       }
       if (q.type === 'mc') {
         q.opts.forEach((o, idx) => {
@@ -286,13 +287,13 @@ type DiffKey = 'easy' | 'medium' | 'hard';
 const DIFF: Record<DiffKey, { name: string; icon: string; desc: string; build: () => Question[] }> = {
   easy: {
     name: 'Viegla',
-    icon: '🌱',
+    icon: icon('seed', 24),
     desc: '8 jautājumi par pamatiem: parādības, nozares, mērījumi.',
     build: () => shuffle(bank.slice()).slice(0, 8),
   },
   medium: {
     name: 'Vidēja',
-    icon: '⚡',
+    icon: icon('bolt', 24),
     desc: 'Formulu izvēle, iedaļas vērtība un mērvienību pārrēķini.',
     build: () =>
       (shuffle(formulaQs.slice()).slice(0, 3) as Question[]).concat([
@@ -303,7 +304,7 @@ const DIFF: Record<DiffKey, { name: string; icon: string; desc: string; build: (
   },
   hard: {
     name: 'Grūta',
-    icon: '🔥',
+    icon: icon('flame', 24),
     desc: '5 aprēķinu uzdevumi ar formulām (ātrums, spēks, darbs, jauda, enerģija).',
     build: () => shuffle([...calcGens]).slice(0, 5).map((k) => gens[k](Math.random)),
   },
@@ -351,7 +352,7 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
     root.innerHTML =
       `<div class="page-head"><h1>Rezultāts</h1></div>` +
       `<div class="card glow center"><div class="big-word" style="border:0;background:none;font-size:3rem">${ok} / ${total}</div>` +
-      `<p>${pct >= 90 ? 'Teicami! 🌟' : pct >= 70 ? 'Labi padarīts! 👍' : 'Vēl nedaudz jāpiestrādā 💪'}</p></div>` +
+      `<p>${pct >= 90 ? 'Teicami!' : pct >= 70 ? 'Labi padarīts!' : 'Vēl nedaudz jāpiestrādā.'}</p></div>` +
       `<div class="card mt"><h2>Ko tu saproti?</h2><table>${Object.keys(tg)
         .map((t) => {
           const p = Math.round((tg[t].ok / tg[t].n) * 100);
@@ -370,7 +371,7 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
               .filter((r) => !r.ok)
               .map((r) => `<p><b>${esc(r.q.q)}</b><br><span class="muted">${esc(r.q.explain || '')}</span></p>`)
               .join('')
-          : '<p>Kļūdu nav! 🎉</p>'
+          : '<p>Kļūdu nav!</p>'
       }</div><div class="row mt"><button class="btn primary" id="again">Jauns tests</button></div>`;
     $<HTMLElement>('#again', root)!.onclick = home;
   }
@@ -379,7 +380,7 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
     if (isDiffLocked(d)) {
       root.innerHTML =
         `<div class="crumbs"><a href="#/uzdevumi" id="back-tests">← Visi testi</a></div>` +
-        `<div class="page-head"><h1>${DIFF[d].icon} ${DIFF[d].name} tests</h1></div>` +
+        `<div class="page-head"><h1>${DIFF[d].name} tests</h1></div>` +
         `<div class="card">${renderPaywallGate({
           title: `${DIFF[d].name} grūtības pakāpe`,
           subtitle: 'Vieglie testi ir pieejami bez maksas. Vidējie un grūtie aprēķinu testi ar kļūdu analīzi ir pieejami ar Physix Pro.',
@@ -391,7 +392,7 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
       return;
     }
     const secs = parseInt(($<HTMLSelectElement>('#tm', root)?.value) || '0', 10) || 0;
-    root.innerHTML = `<div class="page-head"><h1>${DIFF[d].icon} ${DIFF[d].name} tests</h1></div><div class="card" id="qbox"></div>`;
+    root.innerHTML = `<div class="page-head"><h1>${DIFF[d].name} tests</h1></div><div class="card" id="qbox"></div>`;
     cur = quiz.mount($<HTMLElement>('#qbox', root)!, DIFF[d].build(), {
       seconds: secs,
       onFinish: (r) => done(d, r),
@@ -400,12 +401,12 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
 
   function home(): void {
     root.innerHTML =
-      '<div class="page-head"><h1>📝 Uzdevumi un testi</h1><p>Izvēlies grūtības pakāpi. Pēc testa redzēsi, kuras tēmas jau saproti un kuras vēl jāatkārto.</p></div>' +
+      '<div class="page-head"><h1>Uzdevumi un testi</h1><p>Izvēlies grūtības pakāpi. Pēc testa redzēsi, kuras tēmas jau saproti un kuras vēl jāatkārto.</p></div>' +
       `<div class="grid cols-3" id="diffs">${(Object.keys(DIFF) as DiffKey[])
         .map((k) => {
           const locked = isDiffLocked(k);
           return `<div class="card link${locked ? ' locked' : ''}" data-d="${k}"><div class="icon-lg">${DIFF[k].icon}</div><h2>${DIFF[k].name}</h2>` +
-            `<div class="meta-line">${locked ? '<span>🔒 Physix Pro</span>' : '<span class="ok">✔ Bezmaksas</span>'}</div>` +
+            `<div class="meta-line">${locked ? `<span>${icon('lock', 13)} Physix Pro</span>` : '<span class="ok">✓ Bezmaksas</span>'}</div>` +
             `<p class="muted">${DIFF[k].desc}</p></div>`;
         })
         .join('')}</div>` +

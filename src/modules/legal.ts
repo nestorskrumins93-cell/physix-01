@@ -6,7 +6,7 @@ const SITE_URL = 'https://physix-01-two.vercel.app';
 
 export function renderTermsView(root: HTMLElement): void {
   root.innerHTML =
-    '<div class="page-head"><h1>📜 Lietošanas noteikumi</h1>' +
+    '<div class="page-head"><h1>Lietošanas noteikumi</h1>' +
     '<p>Spēkā no 2026. gada 4. decembra · Platforma <b>Physix</b> (' + esc(SITE_URL) + ')</p></div>' +
     '<div class="card">' +
     '<h2>1. Vispārīgie noteikumi</h2>' +
@@ -31,7 +31,7 @@ export function renderTermsView(root: HTMLElement): void {
 
 export function renderPrivacyView(root: HTMLElement): void {
   root.innerHTML =
-    '<div class="page-head"><h1>🔒 Privātuma politika</h1>' +
+    '<div class="page-head"><h1>Privātuma politika</h1>' +
     '<p>Kā <b>Physix</b> apstrādā un aizsargā tavus datus saskaņā ar ES Vispārīgo datu aizsardzības regulu (VDAR / GDPR).</p></div>' +
     '<div class="card">' +
     '<h2>1. Datu pārzinis</h2>' +
@@ -54,7 +54,7 @@ export function renderPrivacyView(root: HTMLElement): void {
 
 export function renderCookiesView(root: HTMLElement): void {
   root.innerHTML =
-    '<div class="page-head"><h1>🍪 Sīkdatņu un vietējās krātuves politika</h1>' +
+    '<div class="page-head"><h1>Sīkdatņu un vietējās krātuves politika</h1>' +
     '<p>Caurspīdīgs pārskats par to, ko Physix saglabā tavā pārlūkā.</p></div>' +
     '<div class="card">' +
     '<h2>1. Tikai tehniski nepieciešamā krātuve</h2>' +
@@ -69,7 +69,7 @@ export function renderCookiesView(root: HTMLElement): void {
     '<h2>2. Trešo pušu sīkdatnes pirkuma laikā</h2>' +
     '<p>Ja dodies iegādāties abonementu vietnē <b>JA Latvia</b> (<code>jalatvia.lv/katalogs/physix</code>), attiecīgā vietne var izmantot savas drošības un sesijas sīkdatnes atbilstoši JA Latvia privātuma un sīkdatņu noteikumiem.</p>' +
     '<h2>3. Kā pārvaldīt krātuvi</h2>' +
-    '<p>Vari jebkurā laikā izdzēst vietējos datus pārlūka iestatījumos vai sadaļā <b>⚙️ Iestatījumi → Dzēst lokālo progresu</b>.</p>' +
+    '<p>Vari jebkurā laikā izdzēst vietējos datus pārlūka iestatījumos vai sadaļā <b>Mans profils → Dzēst visu progresu</b>.</p>' +
     '<div class="row mt"><button type="button" class="btn sm" id="reopen-cookie-banner">Parādīt paziņojumu vēlreiz</button></div>' +
     '</div>';
 
@@ -102,7 +102,7 @@ export function initCookieBanner(forceShow = false): void {
   banner.setAttribute('aria-label', 'Sīkdatņu un vietējās krātuves paziņojums');
   banner.innerHTML =
     '<div class="cookie-text">' +
-    '<b>🍪 Sīkdatnes un vietējā krātuve:</b> Physix izmanto tikai nepieciešamo pārlūka krātuvi progresa, iestatījumu un konta sesijas saglabāšanai — bez reklāmu vai izsekošanas sīkdatnēm. ' +
+    '<b>Sīkdatnes un vietējā krātuve:</b> Physix izmanto tikai nepieciešamo pārlūka krātuvi progresa, iestatījumu un konta sesijas saglabāšanai — bez reklāmu vai izsekošanas sīkdatnēm. ' +
     '<a href="#/sikdatnes">Uzzināt vairāk</a> · <a href="#/privatums">Privātums</a> · <a href="#/noteikumi">Noteikumi</a>' +
     '</div>' +
     '<div class="row" style="flex-wrap:nowrap">' +

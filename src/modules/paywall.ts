@@ -1,3 +1,4 @@
+import { icon } from '../core/icons';
 import { $, esc, refreshSide, toast } from '../core/store';
 import type { SimDef, TopicDef } from '../types';
 import { refreshPremiumStatus } from './account';
@@ -68,15 +69,15 @@ export function renderPaywallGate(opts: {
 
   return (
     '<div class="paywall-box center">' +
-    '<div class="icon-lg">🔒</div>' +
+    `<div class="icon-lg">${icon('lock', 28)}</div>` +
     `<span class="tag pro">Physix Pro</span>` +
     `<h2 style="margin-top:10px">${esc(opts.title)}</h2>` +
     `<p class="muted" style="max-width:520px;margin:0 auto 14px">${esc(opts.subtitle)}</p>` +
     (opts.preview ? `<div class="formula" style="margin-bottom:14px">${esc(opts.preview)}</div>` : '') +
-    `<ul class="paywall-list">${features.map((f) => `<li>✔ ${esc(f)}</li>`).join('')}</ul>` +
+    `<ul class="paywall-list">${features.map((f) => `<li>✓ ${esc(f)}</li>`).join('')}</ul>` +
     '<div class="row mt" style="justify-content:center">' +
-    '<a class="btn primary" href="#/abonements">💎 Atbloķēt ar Physix Pro</a>' +
-    (accountLoggedIn ? '' : '<a class="btn" href="#/konts">🔐 Pieteikties kontā</a>') +
+    `<a class="btn primary" href="#/abonements">${icon('diamond', 16)} Atbloķēt ar Physix Pro</a>` +
+    (accountLoggedIn ? '' : `<a class="btn" href="#/konts">${icon('user', 16)} Pieteikties kontā</a>`) +
     '</div></div>'
   );
 }
@@ -95,12 +96,12 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     : '';
 
   const proBadge = supabasePremium
-    ? `<span class="tag good">✔ Aktīvs mākoņa abonements${untilFormatted ? ` līdz ${esc(untilFormatted)}` : ''}</span>`
+    ? `<span class="tag good">✓ Aktīvs mākoņa abonements${untilFormatted ? ` līdz ${esc(untilFormatted)}` : ''}</span>`
     : '<span class="tag">Bezmaksas plāns</span>';
 
   const headHtml = opts?.embedded
-    ? '<h2 style="margin-bottom:6px">💎 Physix Pro</h2><p class="muted" style="margin-bottom:14px">Atbloķē visas nodarbības, simulācijas un padziļinātos testus, lai apgūtu fiziku ātrāk un ar prieku.</p>'
-    : '<div class="page-head"><h1>💎 Physix Pro</h1><p>Atbloķē visas nodarbības, simulācijas un padziļinātos testus, lai apgūtu fiziku ātrāk un ar prieku.</p></div>';
+    ? '<h2 style="margin-bottom:6px">Physix Pro</h2><p class="muted" style="margin-bottom:14px">Atbloķē visas nodarbības, simulācijas un padziļinātos testus, lai apgūtu fiziku ātrāk un ar prieku.</p>'
+    : '<div class="page-head"><h1>Physix Pro</h1><p>Atbloķē visas nodarbības, simulācijas un padziļinātos testus, lai apgūtu fiziku ātrāk un ar prieku.</p></div>';
 
   root.innerHTML =
     headHtml +
@@ -113,36 +114,36 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     }</p></div>` +
     `<div class="row">${
       accountLoggedIn && !supabasePremium
-        ? '<button class="btn sm" id="refresh-sub">🔄 Pārbaudīt statusu</button>'
+        ? `<button class="btn sm" id="refresh-sub">${icon('refresh', 14)} Pārbaudīt statusu</button>`
         : ''
-    }${accountLoggedIn ? '' : '<a class="btn sm primary" href="#/konts">🔐 Pieteikties kontā</a>'}</div></div>` +
+    }${accountLoggedIn ? '' : `<a class="btn sm primary" href="#/konts">${icon('user', 14)} Pieteikties kontā</a>`}</div></div>` +
     '<div class="grid cols-2 mt2">' +
     '<div class="card plan-card">' +
     '<span class="tag">Elastīgs</span>' +
     '<h2 style="margin-top:10px">Mēneša plāns</h2>' +
     '<div class="plan-price">4,99 € <small>/ mēnesī</small></div>' +
     '<p class="muted">Piemērots ātrai sagatavošanai kontroldarbam vai eksāmenam.</p>' +
-    '<ul class="paywall-list"><li>✔ Visas tēmas un interaktīvie soļi</li><li>✔ Visas 9 fizikas simulācijas</li><li>✔ Vidējie un grūtie testi</li><li>✔ Atceļams jebkurā brīdī</li></ul>' +
+    '<ul class="paywall-list"><li>✓ Visas tēmas un interaktīvie soļi</li><li>✓ Visas 9 fizikas simulācijas</li><li>✓ Vidējie un grūtie testi</li><li>✓ Atceļams jebkurā brīdī</li></ul>' +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-month">${
-      supabasePremium ? '✔ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
+      supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
     }</button></div></div>` +
     '<div class="card glow plan-card featured">' +
     '<span class="tag good">Ietaupi 50%</span>' +
     '<h2 style="margin-top:10px">Mācību gada plāns</h2>' +
     '<div class="plan-price">29,99 € <small>/ gadā</small></div>' +
     '<p class="muted">Pilna piekļuve visam mācību gadam — tikai ~2,50 € mēnesī.</p>' +
-    '<ul class="paywall-list"><li>✔ Viss, kas iekļauts mēneša plānā</li><li>✔ Jaunās tēmas uzreiz pēc iznākšanas</li><li>✔ Progresa sinhronizācija mākonī</li><li>✔ Labākā vērtība skolēniem</li></ul>' +
+    '<ul class="paywall-list"><li>✓ Viss, kas iekļauts mēneša plānu</li><li>✓ Jaunās tēmas uzreiz pēc iznākšanas</li><li>✓ Progresa sinhronizācija mākonī</li><li>✓ Labākā vērtība skolēniem</li></ul>' +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-year">${
-      supabasePremium ? '✔ Plāns aktīvs' : 'Izvēlēties gada plānu'
+      supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
     }</button></div></div></div>` +
     '<div id="checkout-msg" class="mt"></div>' +
     '<div class="card mt2"><h2>Plānu salīdzinājums</h2>' +
     '<table><tr><th>Iespēja</th><th>Bezmaksas</th><th>Physix Pro</th></tr>' +
-    '<tr><td>1. tēma „Ko māca fizika?”</td><td>✔ Pilnībā</td><td>✔ Pilnībā</td></tr>' +
-    '<tr><td>2.–10. tēma (gāze, mehānika, elektrība u.c.)</td><td>1–2 ievadsoļi</td><td>✔ Visi soļi</td></tr>' +
-    '<tr><td>Interaktīvās simulācijas</td><td>3 pamata</td><td>✔ Visas 9</td></tr>' +
-    '<tr><td>Testu grūtības pakāpes</td><td>Viegla</td><td>✔ Viegla, Vidēja, Grūta</td></tr>' +
-    '<tr><td>Simulāciju kalkulators un skolotājs</td><td>✔ Iekļauts</td><td>✔ Iekļauts</td></tr></table></div>' +
+    '<tr><td>1. tēma „Ko māca fizika?”</td><td>✓ Pilnībā</td><td>✓ Pilnībā</td></tr>' +
+    '<tr><td>2.–10. tēma (gāze, mehānika, elektrība u.c.)</td><td>1–2 ievadsoļi</td><td>✓ Visi soļi</td></tr>' +
+    '<tr><td>Interaktīvās simulācijas</td><td>4 pamata</td><td>✓ Visas 9</td></tr>' +
+    '<tr><td>Testu grūtības pakāpes</td><td>Viegla</td><td>✓ Viegla, Vidēja, Grūta</td></tr>' +
+    '<tr><td>Simulāciju kalkulators un skolotājs</td><td>✓ Iekļauts</td><td>✓ Iekļauts</td></tr></table></div>' +
     '<p class="muted center mt" style="font-size:.84rem">Visas cenas norādītas EUR. Atceļams jebkurā brīdī. Iegādājoties <b>Physix Pro</b>, piemērojami <a href="#/noteikumi">lietošanas noteikumi</a> (t.sk. ES 14 dienu atteikuma tiesību nosacījumi digitālajam saturam), <a href="#/privatums">privātuma politika</a> un <a href="#/sikdatnes">sīkdatņu politika</a>.</p>';
 
   const msg = $<HTMLElement>('#checkout-msg', root)!;
@@ -157,10 +158,10 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     if (!accountLoggedIn) {
       msg.innerHTML =
         '<div class="card glow">' +
-        '<h3>🔐 Vispirms piesakies kontā</h3>' +
+        '<h3>Vispirms piesakies kontā</h3>' +
         '<p class="muted">Lai pēc pirkuma JA Latvia katalogā Physix Pro tiktu aktivizēts tavā kontā, vispirms piesakies vai izveido kontu. ' +
         'Vari arī doties uz katalogu uzreiz un pirkumā norādīt to pašu e-pastu, ar kuru reģistrēsies.</p>' +
-        '<div class="row mt"><a class="btn primary" href="#/konts">🔐 Pieteikties kontā</a>' +
+        `<div class="row mt"><a class="btn primary" href="#/konts">${icon('user', 16)} Pieteikties kontā</a>` +
         `<a class="btn" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Pirkt JA Latvia katalogā (${esc(planLabel)}) →</a>` +
         '</div></div>';
       msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -169,7 +170,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
 
     msg.innerHTML =
       '<div class="card glow">' +
-      `<h3>🛒 Pirkums: ${esc(planLabel)}</h3>` +
+      `<h3>Pirkums: ${esc(planLabel)}</h3>` +
       `<p class="muted">Abonementa iegāde notiek JA Latvia katalogā (<code>jalatvia.lv/katalogs/physix</code>). Pirkuma brīdī norādi savu konta e-pastu (<b>${esc(accountEmail)}</b>) — pēc pasūtījuma apstiprināšanas Pro piekļuve tiks aktivizēta, un šeit varēsi nospiest „Pārbaudīt statusu”.</p>` +
       `<div class="row mt"><a class="btn primary" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Atvērt JA Latvia katalogu →</a></div>` +
       '</div>';
@@ -195,7 +196,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
       refreshBtn.textContent = 'Pārbauda…';
       const active = await refreshPremiumStatus();
       if (active) {
-        toast('💎 Physix Pro ir aktīvs!', 'good');
+        toast('Physix Pro ir aktīvs!', 'good');
       } else {
         toast('Abonements vēl nav aktīvs. Ja tikko samaksāji, uzgaidi pāris sekundes un mēģini vēlreiz.');
       }

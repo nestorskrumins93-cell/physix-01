@@ -1,3 +1,4 @@
+import { icon } from '../core/icons';
 import { $, esc, toast } from '../core/store';
 import { callSupabaseRpc, getAccessToken, hasVerifiedClientSession, isAdmin, isLoggedIn, refreshPremiumStatus } from './account';
 
@@ -52,10 +53,10 @@ export function renderAdminView(root: HTMLElement): void {
   }
 
   root.innerHTML =
-    '<div class="page-head"><h1>👑 Administrators — Physix Pro pārvaldība</h1>' +
+    `<div class="page-head"><h1>${icon('crown', 22)} Administrators — Physix Pro pārvaldība</h1>` +
     '<p>Piešķir vai pagarini Physix Pro piekļuvi jebkuram reģistrētam e-pastam uz 1 mēnesi vai ilgāk.</p></div>' +
     '<div class="card glow">' +
-    '<h2>🎁 Piešķirt Physix Pro pēc e-pasta</h2>' +
+    '<h2>Piešķirt Physix Pro pēc e-pasta</h2>' +
     '<form id="admin-grant-form">' +
     '<div class="grid cols-2">' +
     '<label class="f"><b>Lietotāja e-pasts</b><input type="email" id="adm-email" required placeholder="skolens@piemers.lv" autocomplete="off"></label>' +
@@ -68,14 +69,14 @@ export function renderAdminView(root: HTMLElement): void {
     '</select></label>' +
     '</div>' +
     '<div class="row mt">' +
-    '<button type="submit" class="btn primary" id="adm-grant-btn">🎁 Piešķirt Physix Pro</button>' +
-    '<button type="button" class="btn" id="adm-refresh-btn">🔄 Atjaunot sarakstu</button>' +
+    `<button type="submit" class="btn primary" id="adm-grant-btn">${icon('gift', 16)} Piešķirt Physix Pro</button>` +
+    `<button type="button" class="btn" id="adm-refresh-btn">${icon('refresh', 16)} Atjaunot sarakstu</button>` +
     '</div>' +
     '</form>' +
     '<div id="adm-msg" class="mt"></div>' +
     '</div>' +
     '<div class="card mt2">' +
-    '<h2>📋 Reģistrētie lietotāji</h2>' +
+    '<h2>Reģistrētie lietotāji</h2>' +
     '<div id="adm-users"><p class="muted">Ielādē lietotājus…</p></div>' +
     '</div>';
 
@@ -123,7 +124,7 @@ export function renderAdminView(root: HTMLElement): void {
 
     const schemaHint =
       schemaHasExpiryColumn === false
-        ? '<p class="muted" style="font-size:.84rem;margin-bottom:10px">ℹ️ Termiņš tiek glabāts Supabase lietotāja metadatos. Lai redzētu arī <code>premium_lidz</code> kolonnu <code>profili</code> tabulā, palaid <code>supabase/admin_premium.sql</code>.</p>'
+        ? '<p class="muted" style="font-size:.84rem;margin-bottom:10px">Piezīme: termiņš tiek glabāts Supabase lietotāja metadatos. Lai redzētu arī <code>premium_lidz</code> kolonnu <code>profili</code> tabulā, palaid <code>supabase/admin_premium.sql</code>.</p>'
         : '';
 
     usersEl.innerHTML =
@@ -132,9 +133,9 @@ export function renderAdminView(root: HTMLElement): void {
       users
         .map((u) => {
           const badge = u.stripeLinked
-            ? '<span class="tag good">💳 Stripe Pro</span>'
+            ? '<span class="tag good">✓ Stripe Pro</span>'
             : u.premium
-              ? '<span class="tag good">🎁 Pro aktīvs</span>'
+              ? '<span class="tag good">✓ Pro aktīvs</span>'
               : '<span class="tag">Bezmaksas</span>';
           const expiry = u.premium ? formatLvDate(u.expiresAt) : '—';
           const revokeBtn =
@@ -202,8 +203,8 @@ export function renderAdminView(root: HTMLElement): void {
     }
 
     const untilText = formatLvDate(expiresAt);
-    msgEl.innerHTML = `<span class="ok">✔ Piešķirts Physix Pro kontam <b>${esc(grantedEmail)}</b> līdz <b>${esc(untilText)}</b>.</span>`;
-    toast(`💎 Physix Pro piešķirts: ${email}`, 'good');
+    msgEl.innerHTML = `<span class="ok">✓ Piešķirts Physix Pro kontam <b>${esc(grantedEmail)}</b> līdz <b>${esc(untilText)}</b>.</span>`;
+    toast(`Physix Pro piešķirts: ${email}`, 'good');
     void refreshPremiumStatus();
     void loadUsers();
   }

@@ -149,6 +149,7 @@ export interface SimDef<S = Record<string, any>> {
   calc?: (p: any) => any;
   acc?: (p: any) => number;
   isIdle?: (st: S, p: any) => boolean;
+  customMount?: (box: HTMLElement) => CleanupFn;
 }
 
 export type SimEqFn = (p: any, st: any) => [string, string, string][];
@@ -158,11 +159,14 @@ export interface LessonStep {
   render: (root: HTMLElement) => CleanupFn | void;
 }
 
+export type SchoolClass = '8. klase' | '9. klase' | '10.–12. klase';
+
 export interface TopicDef {
   id: string;
   no: number;
   icon: string;
   title: string;
+  klase: SchoolClass;
   grade: string;
   desc: string;
   freeSteps?: number[];

@@ -1,3 +1,4 @@
+import { icon } from '../core/icons';
 import { $, esc, fmt, store } from '../core/store';
 import { extraTutorEntries } from '../lessons/catalogLessons';
 import { lesson2TutorEntries } from '../lessons/lesson2';
@@ -354,10 +355,10 @@ export function renderTutorView(root: HTMLElement): void {
   let lastF: string | null = null;
 
   root.innerHTML =
-    '<div class="page-head"><h1>🤖 Fizikas skolotājs</h1><p>Uzdod jautājumu par fiziku saviem vārdiem vai ieraksti uzdevumu ar skaitļiem (piem., „Auto brauc 20 m/s 10 s. Cik liels ir ceļš?”). Skolotājs palīdzēs soli pa solim.</p></div>' +
-    '<div class="card"><div class="row between"><div class="chips" id="lv"></div><button class="btn sm" id="tr">🎯 Treniņuzdevums</button></div><div class="chat"><div class="msgs" id="ms"></div>' +
+    '<div class="page-head"><h1>Fizikas skolotājs</h1><p>Uzdod jautājumu par fiziku saviem vārdiem vai ieraksti uzdevumu ar skaitļiem (piem., „Auto brauc 20 m/s 10 s. Cik liels ir ceļš?”). Skolotājs palīdzēs soli pa solim.</p></div>' +
+    `<div class="card"><div class="row between"><div class="chips" id="lv"></div><button class="btn sm" id="tr">${icon('target', 15)} Treniņuzdevums</button></div><div class="chat"><div class="msgs" id="ms"></div>` +
     '<div class="chips" id="sg"></div><div class="chat-in"><input type="text" id="in" placeholder="Raksti jautājumu vai uzdevumu…" autocomplete="off"><button class="btn primary" id="go">Sūtīt</button></div></div></div>' +
-    '<p class="muted mt">ℹ️ Skolotājs darbojas bez interneta, atpazīst dažādus jautājumu formulējumus un risina teksta uzdevumus ar formulām.</p>';
+    '<p class="muted mt">Skolotājs darbojas bez interneta, atpazīst dažādus jautājumu formulējumus un risina teksta uzdevumus ar formulām.</p>';
 
   const ms = $<HTMLElement>('#ms', root)!;
   const inp = $<HTMLInputElement>('#in', root)!;
@@ -461,7 +462,7 @@ export function renderTutorView(root: HTMLElement): void {
         hints++;
         if (hints === 1) {
           const fname = calc.formulas.find((x) => x.id === pending?.formula)?.name || 'formulām';
-          add('bot', `💡 Sāc ar to, ko meklē, un pieraksti formulu. Šis uzdevums ir par tēmu: <b>${esc(fname)}</b>. Pārbaudi mērvienības!`);
+          add('bot', `Padoms: sāc ar to, ko meklē, un pieraksti formulu. Šis uzdevums ir par tēmu: <b>${esc(fname)}</b>. Pārbaudi mērvienības!`);
         } else {
           add('bot', `Lūk, risinājums: <b>${esc(pending.explain)}</b>`);
           pending = null;
@@ -471,7 +472,7 @@ export function renderTutorView(root: HTMLElement): void {
       const r = tasks.check(pending, text);
       if (!r.bad) {
         if (r.ok) {
-          add('bot', `✅ Pareizi! ${esc(pending.explain)}`);
+          add('bot', `<span class="ok">✓ Pareizi!</span> ${esc(pending.explain)}`);
           const st = store.get();
           st.solved++;
           store.addXP(3, 'uzdevums');
@@ -480,10 +481,10 @@ export function renderTutorView(root: HTMLElement): void {
         } else {
           attempts++;
           if (attempts >= 2) {
-            add('bot', `❌ Vēl ne. Apskatīsim kopā: <b>${esc(pending.explain)}</b>`);
+            add('bot', `<span class="no">× Vēl ne.</span> Apskatīsim kopā: <b>${esc(pending.explain)}</b>`);
             pending = null;
           } else {
-            add('bot', `❌ Nav gluži. ${esc(tasks.hint(pending, r.x))} Mēģini vēlreiz!`);
+            add('bot', `<span class="no">× Nav gluži.</span> ${esc(tasks.hint(pending, r.x))} Mēģini vēlreiz!`);
           }
         }
         return;
@@ -493,7 +494,7 @@ export function renderTutorView(root: HTMLElement): void {
     const norm = calc.strip(text);
 
     if (/^(sveik|cau|labrit|labdien|labvakar|hi|hello)\b/.test(norm)) {
-      add('bot', 'Sveiks! 👋 Pajautā man jebko par fiziku (piem., ātrums, spēks, spiediens, elektrība, enerģija, gaisma) vai ieraksti uzdevumu ar skaitļiem.');
+      add('bot', 'Sveiks! Pajautā man jebko par fiziku (piem., ātrums, spēks, spiediens, elektrība, enerģija, gaisma) vai ieraksti uzdevumu ar skaitļiem.');
       return;
     }
     if (/^(paldies|super|for|labi|ok)\b/.test(norm)) {
@@ -581,7 +582,7 @@ export function renderTutorView(root: HTMLElement): void {
     ];
     const el = add(
       'bot',
-      'Šo formulējumu vēl neatpazinu 🤔. Vari pārfrāzēt īsāk, ierakstīt uzdevumu ar skaitļiem (piem., <code>10 kg 2 m/s²</code>) vai izvēlēties tēmu:' +
+      'Šo formulējumu vēl neatpazinu. Vari pārfrāzēt īsāk, ierakstīt uzdevumu ar skaitļiem (piem., <code>10 kg 2 m/s²</code>) vai izvēlēties tēmu:' +
         `<div class="chips mt">${quickTopics
           .map((t) => `<button class="chip" data-topic="${esc(t)}">${esc(t)}</button>`)
           .join('')}</div>`
@@ -599,5 +600,5 @@ export function renderTutorView(root: HTMLElement): void {
     if (e.key === 'Enter') send();
   });
   $<HTMLButtonElement>('#tr', root)!.onclick = newTask;
-  add('bot', 'Sveiks! 👋 Es esmu tavs fizikas skolotājs. Pajautā par jebkuru tēmu saviem vārdiem vai ieraksti uzdevumu ar skaitļiem!');
+  add('bot', 'Sveiks! Es esmu tavs fizikas skolotājs. Pajautā par jebkuru tēmu saviem vārdiem vai ieraksti uzdevumu ar skaitļiem!');
 }

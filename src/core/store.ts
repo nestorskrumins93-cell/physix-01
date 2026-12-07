@@ -121,7 +121,7 @@ export const store = {
       if (!state.ach.includes(a.id) && a.test(state)) {
         state.ach.push(a.id);
         changed = true;
-        toast(`🏅 Sasniegums: ${a.title}`, 'good');
+        toast(`Sasniegums: ${a.title}`, 'good');
       }
     }
     if (changed && !deferSave) writeStorage();
@@ -134,7 +134,7 @@ export const store = {
     state.xpLog[today] = (state.xpLog[today] || 0) + n;
     store.touchDay();
     toast(`+${n} XP${why ? ` · ${why}` : ''}`);
-    if (store.level() > before) toast(`🎉 Jauns līmenis: ${store.level()}`, 'good');
+    if (store.level() > before) toast(`Jauns līmenis: ${store.level()}`, 'good');
     store.checkAch(true);
     writeStorage();
     refreshSideHook?.();

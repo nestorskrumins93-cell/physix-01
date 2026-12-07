@@ -1,4 +1,8 @@
+import { createElement } from 'react';
+import { createRoot } from 'react-dom/client';
+import { icon } from '../core/icons';
 import { $, esc, fmt, getPalette, parseNum, store } from '../core/store';
+import MainstravaSim from './MainstravaSim';
 import { isSimLocked, renderPaywallGate } from './paywall';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
 
@@ -75,7 +79,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Brīvā krišana ---------- */
   {
     id: 'freefall',
-    icon: '🍎',
+    icon: icon('drop', 24),
     title: 'Brīvā krišana',
     desc: 'Maini augstumu un gravitācijas paātrinājumu — vēro, kā mainās krišanas laiks.',
     theory: 'h = g·t²/2 · v = g·t',
@@ -146,7 +150,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Vienmērīga kustība ---------- */
   {
     id: 'motion',
-    icon: '🚗',
+    icon: icon('rocket', 24),
     title: 'Vienmērīga kustība',
     desc: 'Maini ātrumu un vēro, kā ceļš aug līdzmērīgi ar laiku.',
     theory: 's = v·t',
@@ -198,7 +202,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Ņūtona likumi ---------- */
   {
     id: 'newton',
-    icon: '🧱',
+    icon: icon('force', 24),
     title: 'Ņūtona likumi',
     desc: 'Maini masu un spēkus — redzi, kā rodas paātrinājums (F = m·a).',
     theory: 'a = (F − Fberzes) / m',
@@ -252,7 +256,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Slīpā plakne ---------- */
   {
     id: 'incline',
-    icon: '📐',
+    icon: icon('scale', 24),
     title: 'Slīpā plakne',
     desc: 'Maini slīpuma leņķi un berzi — vai kluči slīdēs?',
     theory: 'a = g·(sin α − μ·cos α)',
@@ -329,7 +333,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Svārsts ---------- */
   {
     id: 'pendulum',
-    icon: '⏱️',
+    icon: icon('clock', 24),
     title: 'Svārsts',
     desc: 'Maini auklas garumu un gravitāciju — kā mainās svārstību periods?',
     theory: 'T = 2π·√(L / g)',
@@ -373,7 +377,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Gaismas laušana ---------- */
   {
     id: 'refraction',
-    icon: '🔦',
+    icon: icon('eye', 24),
     title: 'Gaismas laušana',
     desc: 'Maini vides un krišanas leņķi — atrodi pilnīgo iekšējo atstarošanos.',
     theory: 'n₁·sin α = n₂·sin β',
@@ -431,7 +435,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Viļņi ---------- */
   {
     id: 'waves',
-    icon: '🌊',
+    icon: icon('wave', 24),
     title: 'Viļņi',
     desc: 'Maini frekvenci, amplitūdu un ātrumu — redzi viļņa garumu un periodu.',
     theory: 'λ = v / f · T = 1 / f',
@@ -481,102 +485,24 @@ export const sims: SimDef<any>[] = [
     ],
   },
 
-  /* ---------- Elektriskā ķēde ---------- */
+  /* ---------- Elektriskā ķēde (DC / AC + pievienojami moduļi) ---------- */
   {
     id: 'circuit',
-    icon: '🔌',
-    title: 'Elektriskā ķēde',
-    desc: 'Saslēdz rezistorus virknē vai paralēli un vēro strāvu (Oma likums).',
-    theory: 'I = U / R',
-    params: [
-      { id: 'U', label: 'Baterijas spriegums U', unit: 'V', min: 0.1, max: 100000, step: 1, value: 12 },
-      { id: 'R1', label: 'Rezistors R₁', unit: 'Ω', min: 0.1, max: 1000000, step: 1, value: 10 },
-      { id: 'R2', label: 'Rezistors R₂', unit: 'Ω', min: 0.1, max: 1000000, step: 1, value: 20 },
-      { id: 'mode', type: 'select', label: 'Slēgums', options: [['series', 'Virknē'], ['parallel', 'Paralēli']], value: 'series' },
-    ],
-    reset: () => ({ o1: 0, o2: 0 }),
-    calc(p) {
-      if (p.mode === 'series') {
-        const R = p.R1 + p.R2;
-        const I = p.U / R;
-        return { R, I, I1: I, I2: I, U1: I * p.R1, U2: I * p.R2 };
-      }
-      const R = (p.R1 * p.R2) / (p.R1 + p.R2);
-      const I1 = p.U / p.R1;
-      const I2 = p.U / p.R2;
-      return { R, I: I1 + I2, I1, I2, U1: p.U, U2: p.U };
-    },
-    step(st, p, dt) {
-      const r = this.calc!(p);
-      st.o1 += Math.min(300, 25 + 35 * r.I1) * dt;
-      st.o2 += Math.min(300, 25 + 35 * r.I2) * dt;
-    },
-    draw(ctx, W, H, p, st, c: Palette) {
-      const xl = 70;
-      const yt = 70;
-      const yb = H - 70;
-      const wire = (a: [number, number], b: [number, number]) => line(ctx, a[0], a[1], b[0], b[1], c.muted, 3);
-      const resistor = (x: number, y: number, w: number, h: number, lab: string) => {
-        ctx.fillStyle = 'rgba(255,255,255,.06)';
-        ctx.fillRect(x - w / 2, y - h / 2, w, h);
-        ctx.strokeStyle = c.accent2;
-        ctx.lineWidth = 3;
-        ctx.strokeRect(x - w / 2, y - h / 2, w, h);
-        text(ctx, lab, x, y + 5, c.text, 13, 'center');
-      };
-      const battery = () => {
-        const my = H / 2;
-        ctx.clearRect(xl - 30, my - 18, 60, 36);
-        line(ctx, xl - 18, my - 8, xl + 18, my - 8, c.good, 4);
-        line(ctx, xl - 9, my + 8, xl + 9, my + 8, c.bad, 4);
-        text(ctx, '+', xl + 26, my - 4, c.good, 14);
-        text(ctx, `${p.U} V`, xl + 26, my + 18, c.text, 13);
-      };
-      const drawDots = (path: ReturnType<typeof pathOf>, off: number) => {
-        ctx.fillStyle = c.warn;
-        ctx.beginPath();
-        for (let s = 0; s < path.total; s += 28) {
-          const q = path.at(s + off);
-          ctx.moveTo(q[0] + 3.5, q[1]);
-          ctx.arc(q[0], q[1], 3.5, 0, PI * 2);
-        }
-        ctx.fill();
-      };
-
-      if (p.mode === 'series') {
-        const xr = W - 70;
-        const segs: [[number, number], [number, number]][] = [
-          [[xl, yb], [xl, yt]], [[xl, yt], [xr, yt]], [[xr, yt], [xr, yb]], [[xr, yb], [xl, yb]],
-        ];
-        segs.forEach((w) => wire(w[0], w[1]));
-        resistor(xl + (xr - xl) * 0.35, yt, 80, 34, `R₁ ${p.R1} Ω`);
-        resistor(xl + (xr - xl) * 0.7, yt, 80, 34, `R₂ ${p.R2} Ω`);
-        battery();
-        drawDots(pathOf([[xl, yb], [xl, yt], [xr, yt], [xr, yb], [xl, yb]]), st.o1);
-      } else {
-        const x1 = W * 0.5;
-        const x2 = W - 70;
-        const segs: [[number, number], [number, number]][] = [
-          [[xl, yb], [xl, yt]], [[xl, yt], [x2, yt]], [[xl, yb], [x2, yb]],
-          [[x1, yt], [x1, yb]], [[x2, yt], [x2, yb]],
-        ];
-        segs.forEach((w) => wire(w[0], w[1]));
-        resistor(x1, H / 2, 40, 80, `R₁ ${p.R1} Ω`);
-        resistor(x2, H / 2, 40, 80, `R₂ ${p.R2} Ω`);
-        battery();
-        drawDots(pathOf([[xl, yb], [xl, yt], [x1, yt], [x1, yb], [xl, yb]]), st.o1);
-        drawDots(pathOf([[xl, yb], [xl, yt], [x2, yt], [x2, yb], [xl, yb]]), st.o2);
-      }
-    },
-    read(p) {
-      const r = this.calc!(p);
-      return [
-        ['Kopējā pretestība', `${fmt(r.R)} Ω`],
-        ['Kopējā strāva I', `${fmt(r.I)} A`],
-        ['I₁ / U₁', `${fmt(r.I1)} A / ${fmt(r.U1)} V`],
-        ['I₂ / U₂', `${fmt(r.I2)} A / ${fmt(r.U2)} V`],
-        ['Jauda P = U·I', `${fmt(p.U * r.I)} W`],
-      ];
+    icon: icon('circuit', 24),
+    title: 'Elektriskā ķēde (DC / AC)',
+    desc: 'Pievieno rezistorus, spuldzes, slēdžus, drošinātāju, kondensatoru, spoli vai diodi — virknē vai paralēli, līdzstrāvā un maiņstrāvā.',
+    theory: 'I = U / Z · P = U·I',
+    free: true,
+    bezLaika: true,
+    params: [],
+    reset: () => ({}),
+    step() {},
+    draw() {},
+    read: () => [],
+    customMount(box) {
+      const sakne = createRoot(box);
+      sakne.render(createElement(MainstravaSim, { sakumaRezims: 'ac' }));
+      return () => sakne.unmount();
     },
   },
 ];
@@ -640,22 +566,6 @@ export const simEQ: Record<string, SimEqFn> = {
     ['Viļņa garums', 'λ = v / f', `λ = ${qfmt(p.v)} / ${qfmt(p.f)} = ${qfmt(p.v / p.f)} m`],
     ['Viļņa ātrums', 'v = λ·f', `v = ${qfmt(p.v / p.f)} · ${qfmt(p.f)} = ${qfmt(p.v)} m/s`],
   ],
-  circuit: (p) => {
-    const circ = sims.find((x) => x.id === 'circuit')!;
-    const r = circ.calc!(p);
-    if (p.mode === 'series') {
-      return [
-        ['Kopējā pretestība', 'R = R₁ + R₂', `R = ${qfmt(p.R1)} + ${qfmt(p.R2)} = ${qfmt(r.R)} Ω`],
-        ['Strāva (visur vienāda)', 'I = U / R', `I = ${qfmt(p.U)} / ${qfmt(r.R)} = ${qfmt(r.I)} A`],
-        ['Spriegumi uz rezistoriem', 'U₁ = I·R₁ ; U₂ = I·R₂', `U₁ = ${qfmt(r.U1)} V ; U₂ = ${qfmt(r.U2)} V`],
-      ];
-    }
-    return [
-      ['Kopējā pretestība', 'R = R₁·R₂ / (R₁ + R₂)', `R = ${qfmt(p.R1)} · ${qfmt(p.R2)} / (${qfmt(p.R1)} + ${qfmt(p.R2)}) = ${qfmt(r.R)} Ω`],
-      ['Strāvas zaros', 'I₁ = U / R₁ ; I₂ = U / R₂', `I₁ = ${qfmt(r.I1)} A ; I₂ = ${qfmt(r.I2)} A`],
-      ['Kopējā strāva', 'I = I₁ + I₂', `I = ${qfmt(r.I1)} + ${qfmt(r.I2)} = ${qfmt(r.I)} A`],
-    ];
-  },
 };
 
 export function registerSim(sim: SimDef<any>, eqFn?: SimEqFn): void {
@@ -664,6 +574,7 @@ export function registerSim(sim: SimDef<any>, eqFn?: SimEqFn): void {
 }
 
 export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
+  if (sim.customMount) return sim.customMount(box);
   const p: Record<string, any> = {};
   sim.params.forEach((q) => {
     p[q.id] = q.value;
@@ -672,14 +583,14 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
   box.innerHTML =
     '<div class="sim-wrap"><div class="sim-side"><div class="card simcalc" id="simcalc"></div></div>' +
     '<div class="sim-main"><canvas class="sim"></canvas><div class="row mt">' +
-    (sim.isStatic ? '' : '<button class="btn" id="pp">⏸ Pauze</button>') +
-    '<button class="btn" id="rs">↺ No sākuma</button></div></div></div>';
+    (sim.isStatic ? '' : '<button class="btn" id="pp">Pauze</button>') +
+    '<button class="btn" id="rs">↻ No sākuma</button></div></div></div>';
 
   const cv = $<HTMLCanvasElement>('canvas', box)!;
   const ctx = cv.getContext('2d')!;
   const calcBox = $<HTMLElement>('#simcalc', box)!;
   calcBox.innerHTML =
-    '<h2 style="margin:0 0 6px">🧮 Kalkulators</h2><p class="muted" style="margin:0 0 10px">Maini lielumus — simulācija atjaunosies automātiski.</p>' +
+    '<h2 style="margin:0 0 6px">Kalkulators</h2><p class="muted" style="margin:0 0 10px">Maini lielumus — simulācija atjaunosies automātiski.</p>' +
     '<div class="simcalc-fields" id="simcalc-fields"></div><div id="simcalc-result" class="mt"></div>';
 
   const calcFields = $<HTMLElement>('#simcalc-fields', calcBox)!;
@@ -779,7 +690,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
       values.map((v) => `<div><small>${esc(v[0])}</small><b>${esc(v[1])}</b></div>`).join('') +
       '</div><div class="eqs simcalc-equations">' +
       (eqs.length
-        ? "<h3 style='margin:0 0 8px'>📐 Formulas un aprēķins</h3>" +
+        ? "<h3 style='margin:0 0 8px'>Formulas un aprēķins</h3>" +
           eqs
             .map((r) => `<div class="eq"><small>${esc(r[0])}</small><div class="formula">${esc(r[1])}</div><div class="eqnum">${esc(r[2])}</div></div>`)
             .join('')
@@ -854,7 +765,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
   function setRunning(on: boolean): void {
     running = on && !sim.isStatic;
     const pp = $<HTMLButtonElement>('#pp', box);
-    if (pp) pp.textContent = running ? '⏸ Pauze' : '▶ Atsākt';
+    if (pp) pp.textContent = running ? 'Pauze' : 'Atsākt';
     if (running) startLoop();
     else stopLoop();
   }
@@ -957,20 +868,21 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
 }
 
 export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | void {
-  const id = rest[0];
+  const rawId = rest[0];
+  const id = rawId === 'mainstrava' ? 'circuit' : rawId;
   const sim = sims.find((s) => s.id === id);
   if (!sim) {
     store.visit({ route: 'simulacijas', title: 'Simulācijas' });
     const flags = store.get().flags;
     root.innerHTML =
-      '<div class="page-head"><h1>🧪 Simulācijas</h1><p>Eksperimentē ar fizikas likumiem: maini parametrus un redzi rezultātu uzreiz.</p></div>' +
+      '<div class="page-head"><h1>Simulācijas</h1><p>Eksperimentē ar fizikas likumiem: maini parametrus un redzi rezultātu uzreiz.</p></div>' +
       `<div class="grid auto">${sims
         .map((s) => {
           const locked = isSimLocked(s);
           const status = locked
-            ? '<span>🔒 Pro</span>'
+            ? `<span>${icon('lock', 13)} Pro</span>`
             : flags[`sim:${s.id}`]
-              ? '<span class="ok">✔ Izmēģināts</span>'
+              ? '<span class="ok">✓ Izmēģināts</span>'
               : '<span>Bezmaksas</span>';
           return (
             `<a class="card link sim-card${locked ? ' locked' : ''}" href="#/simulacijas/${s.id}"><div class="icon-lg">${s.icon}</div><h3>${esc(s.title)}</h3>` +
@@ -985,7 +897,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
   if (isSimLocked(sim)) {
     root.innerHTML =
       `<div class="crumbs"><a href="#/simulacijas">← Visas simulācijas</a></div>` +
-      `<div class="page-head"><h1>${sim.icon} ${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div>` +
+      `<div class="page-head"><h1>${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div>` +
       `<div class="card">${renderPaywallGate({
         title: `Simulācija „${sim.title}”`,
         subtitle: 'Pirmās trīs simulācijas ir pieejamas bez maksas. Šī interaktīvā simulācija ar tiešsaistes formulām ir pieejama ar Physix Pro.',
@@ -996,6 +908,6 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
   store.flag(`sim:${id}`, 5, 'simulācija');
   root.innerHTML =
     `<div class="crumbs"><a href="#/simulacijas">← Visas simulācijas</a></div>` +
-    `<div class="page-head"><h1>${sim.icon} ${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div><div id="simbox"></div>`;
+    `<div class="page-head"><h1>${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div><div id="simbox"></div>`;
   return mountSim(sim, $<HTMLElement>('#simbox', root)!);
 }

@@ -1,4 +1,6 @@
+import { icon } from '../core/icons';
 import { $, $$, esc, fmt, parseNum, store, toast } from '../core/store';
+import { mountIdealGasLab } from '../modules/gasSim';
 import { mountSim, registerSim } from '../modules/sims';
 import { quiz, tasks, type QuizResultItem } from '../modules/tests';
 import type { LessonStep, MCQuestion, NumQuestion, Palette, Question, SimDef, TopicDef, TutorEntry } from '../types';
@@ -74,11 +76,12 @@ interface GasState {
 
 const gazesSimulacija: SimDef<GasState> = {
   id: 'gaze',
-  icon: '🎈',
+  icon: icon('gas', 24),
   title: 'Ideālā gāze',
   desc: 'Maini temperatūru, tilpumu un gāzes daudzumu — redzi, kā mainās spiediens un iekšējā enerģija.',
   theory: 'pV = νRT · U = (i/2)·νRT',
   bezLaika: true,
+  customMount: mountIdealGasLab,
   params: [
     {
       id: 'veids',
@@ -251,14 +254,14 @@ function uzdevumuBloks(konteiners: HTMLElement, generators: () => GasTask, karog
       meginajumi++;
       if (r.ok) {
         atbilde.innerHTML =
-          `<div class="card glow"><span class="ok">✅ Pareizi!</span> ${esc(sk(uzd.answer))} ${esc(uzd.unit)}` +
+          `<div class="card glow"><span class="ok">✓ Pareizi!</span> ${esc(sk(uzd.answer))} ${esc(uzd.unit)}` +
           `<ol class="muted" style="margin:8px 0 0 18px">${uzd.risinajums.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` +
           '<button class="btn sm uzd-nakamais" style="margin-top:10px">Nākamais uzdevums →</button></div>';
         if (karogs) store.flag(karogs, 5, 'gāzes uzdevums');
         $<HTMLButtonElement>('.uzd-nakamais', konteiners)!.onclick = jauns;
       } else {
         atbilde.innerHTML =
-          `<span class="no">❌ Vēl nē.</span> <span class="muted">${esc(tasks.hint({ answer: uzd.answer }, r.x))}</span>` +
+          `<span class="no">× Vēl nē.</span> <span class="muted">${esc(tasks.hint({ answer: uzd.answer }, r.x))}</span>` +
           (meginajumi >= 2 ? '<div class="mt"><button class="btn sm uzd-risinajums">Parādīt risinājumu</button></div>' : '');
         const b = $<HTMLButtonElement>('.uzd-risinajums', konteiners);
         if (b) {
@@ -380,16 +383,16 @@ const soli: LessonStep[] = [
     title: 'Gāzes modelis',
     render(r) {
       const kartinas = [
-        ['⚪', 'Ideāla gāze', 'Izdomāts modelis: molekulas ir sīki punkti, kas viena otru nepievelk, tikai atsitas.'],
-        ['🌀', 'Haotiska kustība', 'Molekulas skrien visos virzienos un ar dažādu ātrumu.'],
-        ['🏓', 'Elastīga sadursme', 'Pēc sadursmes enerģija nepazūd.'],
-        ['🥁', 'Spiediens p', 'Molekulu sitieni pret trauka sieniņām (mēra paskālos, Pa).'],
-        ['📦', 'Koncentrācija n', 'Cik molekulu ir vienā tilpuma vienībā: n = N / V.'],
+        [icon('gas', 24), 'Ideāla gāze', 'Izdomāts modelis: molekulas ir sīki punkti, kas viena otru nepievelk, tikai atsitas.'],
+        [icon('wave', 24), 'Haotiska kustība', 'Molekulas skrien visos virzienos un ar dažādu ātrumu.'],
+        [icon('force', 24), 'Elastīga sadursme', 'Pēc sadursmes enerģija nepazūd.'],
+        [icon('sliders', 24), 'Spiediens p', 'Molekulu sitieni pret trauka sieniņām (mēra paskālos, Pa).'],
+        [icon('target', 24), 'Koncentrācija n', 'Cik molekulu ir vienā tilpuma vienībā: n = N / V.'],
       ];
       r.innerHTML =
         "<h2>Gāzes modelis</h2><p class='muted'>Reālas gāzes ir sarežģītas, tāpēc fiziķi izmanto vienkāršotu modeli — <b>ideālo gāzi</b>.</p><div class='grid cols-3'>" +
         kartinas.map((k) => `<div class="card"><div class="icon-lg">${k[0]}</div><h3>${esc(k[1])}</h3><p class="muted">${esc(k[2])}</p></div>`).join('') +
-        '</div><h3 class="mt">🎮 Kad gāze ir kā ideāla?</h3><div class="card"><p class="muted">Izvēlies gāzes stāvokli un paskaties, vai modelis der.</p>' +
+        '</div><h3 class="mt">Kad gāze ir kā ideāla?</h3><div class="card"><p class="muted">Izvēlies gāzes stāvokli un paskaties, vai modelis der.</p>' +
         '<div class="row"><span>Spiediens:</span><span class="chips" id="g-p"><button class="chip on" data-v="zems">zems (reta)</button><button class="chip" data-v="augsts">augsts (blīva)</button></span>' +
         '<span>Temperatūra:</span><span class="chips" id="g-t"><button class="chip on" data-v="karsta">karsta</button><button class="chip" data-v="auksta">auksta</button></span></div><div id="g-rez" class="mt"></div></div>';
       let spiediens = 'zems';
@@ -397,8 +400,8 @@ const soli: LessonStep[] = [
       function atjaunot(): void {
         const ideala = spiediens === 'zems' && temp === 'karsta';
         $<HTMLElement>('#g-rez', r)!.innerHTML = ideala
-          ? '<span class="ok">✅ Gāze ir reta un karsta — molekulas atrodas tālu viena no otras un pievilkšanās ir niecīga. <b>Ideālās gāzes modelis der.</b></span>'
-          : `<span class="no">⚠️ ${spiediens === 'augsts' ? 'Gāze ir blīva — molekulas ir tuvu un jūtami pievelkas. ' : ''}${temp === 'auksta' ? 'Gāze ir auksta — molekulas kustas lēni, un pievilkšanās kļūst svarīga. ' : ''}<b>Modelis der sliktāk.</b></span>`;
+          ? '<span class="ok">✓ Gāze ir reta un karsta — molekulas atrodas tālu viena no otras un pievilkšanās ir niecīga. <b>Ideālās gāzes modelis der.</b></span>'
+          : `<span class="no">× ${spiediens === 'augsts' ? 'Gāze ir blīva — molekulas ir tuvu un jūtami pievelkas. ' : ''}${temp === 'auksta' ? 'Gāze ir auksta — molekulas kustas lēni, un pievilkšanās kļūst svarīga. ' : ''}<b>Modelis der sliktāk.</b></span>`;
       }
       $<HTMLElement>('#g-p', r)!.onclick = (e) => {
         const b = (e.target as Element).closest<HTMLElement>('[data-v]');
@@ -436,7 +439,7 @@ const soli: LessonStep[] = [
         `<h2>Lielumi un konstantes</h2><table><tr><th>Lielums</th><th>Simbols</th><th>Nozīme</th></tr>${rindas
           .map((x) => `<tr><td>${esc(x[0])}</td><td><b>${esc(x[1])}</b></td><td>${esc(x[2])}</td></tr>`)
           .join('')}</table>` +
-        '<h3 class="mt">🧮 Vielas daudzuma kalkulators</h3><div class="card"><p class="muted">Izvēlies gāzi un ieraksti masu — kalkulators atrod ν, molekulu skaitu N un vienas molekulas masu m₀.</p>' +
+        '<h3 class="mt">Vielas daudzuma kalkulators</h3><div class="card"><p class="muted">Izvēlies gāzi un ieraksti masu — kalkulators atrod ν, molekulu skaitu N un vienas molekulas masu m₀.</p>' +
         '<div class="row"><label class="f">Gāze<select id="k-gaze"><option value="2">H₂ (2 g/mol)</option><option value="4">He (4 g/mol)</option><option value="28">N₂ (28 g/mol)</option><option value="32" selected>O₂ (32 g/mol)</option><option value="44">CO₂ (44 g/mol)</option></select></label>' +
         '<label class="f">Masa m (g)<input type="number" id="k-masa" value="64" min="0" step="any"></label></div><div class="readout mt" id="k-rez"></div></div>';
       function rekinat(): void {
@@ -484,7 +487,7 @@ const soli: LessonStep[] = [
               `<div class="card"><h3>${esc(p[0])}</h3><p class="muted">${esc(p[4])}</p><div class="row" style="flex-wrap:nowrap"><input type="number" step="any" data-k="${k}" value="${p[5]}" style="max-width:110px"><span>${esc(p[1])}</span></div><div class="big-word" style="font-size:1.3rem" id="p-${k}"></div></div>`
           )
           .join('') +
-        '</div><p class="muted mt">💡 Temperatūras <b>izmaiņa</b> ΔT ir vienāda kelvinos un °C: ja gāze sasilst par 50 °C, tā sasilst par 50 K.</p>';
+        '</div><p class="muted mt">Padoms: temperatūras <b>izmaiņa</b> ΔT ir vienāda kelvinos un °C: ja gāze sasilst par 50 °C, tā sasilst par 50 K.</p>';
       const zinatniski2 = (v: number) => (Math.abs(v) < 0.01 && v !== 0 ? zinatniski(v) : sk(v));
       function atjaunot(k: number): void {
         const ievade = $<HTMLInputElement>(`[data-k="${k}"]`, r)!;
@@ -506,8 +509,8 @@ const soli: LessonStep[] = [
         '<h2>Stāvokļa vienādojums</h2><p><b>Stāvokļa vienādojums</b> parāda, kā gāzes spiediens, tilpums, temperatūra un daudzums ir saistīti. Stāvokļa lielumi ir <b>p</b>, <b>V</b> un <b>T</b>.</p>' +
         '<div class="card glow center"><div class="formula" style="font-size:1.3rem">pV = νRT = (m/M)·RT = N·k·T</div></div>' +
         "<p class='muted mt'>Ja temperatūra augstāka, molekulas sit pret sieniņām biežāk un stiprāk — spiediens aug. Ja tilpums mazāks, molekulas atsitas biežāk — spiediens arī aug.</p>" +
-        '<h3 class="mt">🧪 Izmēģini simulācijā</h3><p class="muted">Maini T, V un ν kreisajā kalkulatorā un vēro spiedienu p. Piemēram: <b>dubulto T</b>, tad <b>samazini V uz pusi</b>.</p><div id="g-sim3"></div>' +
-        '<h3 class="mt">📝 Uzdevums</h3><div class="card" id="g-uzd3"></div>';
+        '<h3 class="mt">Izmēģini simulācijā</h3><p class="muted">Maini T, V un ν kreisajā kalkulatorā un vēro spiedienu p. Piemēram: <b>dubulto T</b>, tad <b>samazini V uz pusi</b>.</p><div id="g-sim3"></div>' +
+        '<h3 class="mt">Uzdevums</h3><div class="card" id="g-uzd3"></div>';
       uzdevumuBloks($<HTMLElement>('#g-uzd3', r)!, generatorsSpiediens, 'gaze:p');
       return ievietotSimulaciju(r, 'g-sim3');
     },
@@ -524,22 +527,22 @@ const soli: LessonStep[] = [
       r.innerHTML =
         "<h2>Enerģija</h2><div class='grid cols-3'>" +
         [
-          ['🔋', 'Iekšējā enerģija U', 'visu molekulu kustības enerģijas un mijiedarbības enerģijas summa.'],
-          ['⚡', 'Ideālas gāzes U', 'tikai kustības (kinētiskā) enerģija, jo molekulas nemijiedarbojas. Atkarīga no temperatūras un gāzes daudzuma, nevis no tilpuma.'],
-          ['🌡️', 'Vidējā kin. enerģija Ē_k', 'vienas molekulas vidējā translācijas kustības enerģija: Ē_k = (3/2)·k·T. Vienāda visām gāzēm pie vienas temperatūras.'],
+          [icon('bolt', 24), 'Iekšējā enerģija U', 'visu molekulu kustības enerģijas un mijiedarbības enerģijas summa.'],
+          [icon('gas', 24), 'Ideālas gāzes U', 'tikai kustības (kinētiskā) enerģija, jo molekulas nemijiedarbojas. Atkarīga no temperatūras un gāzes daudzuma, nevis no tilpuma.'],
+          [icon('flame', 24), 'Vidējā kin. enerģija Ē_k', 'vienas molekulas vidējā translācijas kustības enerģija: Ē_k = (3/2)·k·T. Vienāda visām gāzēm pie vienas temperatūras.'],
         ]
           .map((x) => `<div class="card"><div class="icon-lg">${x[0]}</div><h3>${esc(x[1])}</h3><p class="muted">${esc(x[2])}</p></div>`)
           .join('') +
         "</div><div class='grid cols-3 mt'>" +
         [
-          ['🔥', 'Siltums Q', 'enerģija, ko pārnes siltuma apmaiņā.'],
-          ['🔧', 'Darbs A', 'enerģijas izmaiņa, kad spēks kaut ko pārvieto (piemēram, saspiež gāzi).'],
-          ['🌡️', 'Temperatūra', 'rāda molekulu vidējo kustības enerģiju.'],
+          [icon('flame', 24), 'Siltums Q', 'enerģija, ko pārnes siltuma apmaiņā.'],
+          [icon('cog', 24), 'Darbs A', 'enerģijas izmaiņa, kad spēks kaut ko pārvieto (piemēram, saspiež gāzi).'],
+          [icon('sliders', 24), 'Temperatūra', 'rāda molekulu vidējo kustības enerģiju.'],
         ]
           .map((x) => `<div class="card"><div class="icon-lg">${x[0]}</div><h3>${esc(x[1])}</h3><p class="muted">${esc(x[2])}</p></div>`)
           .join('') +
         '</div><p class="mt"><b>Izotermisks process:</b> temperatūra nemainās, tāpēc ideālas gāzes U arī nemainās.</p>' +
-        '<h3 class="mt">🎮 Patiesi vai aplami?</h3><div id="g-ap"></div>';
+        '<h3 class="mt">Patiesi vai aplami?</h3><div id="g-ap"></div>';
       const kaste = $<HTMLElement>('#g-ap', r)!;
       kaste.innerHTML = apgalvojumi
         .map(
@@ -552,7 +555,7 @@ const soli: LessonStep[] = [
         if (!b || !b.dataset.k) return;
         const k = Number(b.dataset.k);
         const ok = (b.dataset.a === '1') === apgalvojumi[k][1];
-        $<HTMLElement>(`#ap-${k}`, kaste)!.innerHTML = `${ok ? '<span class="ok">✅ Pareizi!</span> ' : '<span class="no">❌ Nē.</span> '}${esc(apgalvojumi[k][2])}`;
+        $<HTMLElement>(`#ap-${k}`, kaste)!.innerHTML = `${ok ? '<span class="ok">✓ Pareizi!</span> ' : '<span class="no">× Nē.</span> '}${esc(apgalvojumi[k][2])}`;
       };
     },
   },
@@ -565,7 +568,7 @@ const soli: LessonStep[] = [
         '<tr><td>Vienatomu</td><td>He, Ne, Ar</td><td><b>3</b></td><td>tikai uz priekšu</td></tr>' +
         '<tr><td>Divatomu</td><td>H₂, N₂, O₂, gaiss</td><td><b>5</b></td><td>uz priekšu un griežas</td></tr>' +
         '<tr><td>Daudzatomu</td><td>CO₂, H₂O, CH₄</td><td><b>6</b></td><td>uz priekšu un griežas (vairāk)</td></tr></table>' +
-        '<h3 class="mt">🧪 Salīdzini gāzes</h3><p class="muted">Kreisajā kalkulatorā maini <b>gāzes veidu</b>, bet T, V un ν atstāj tos pašus. Kā mainās U? Kā mainās Ē? Pievērs uzmanību arī tam, cik ātri kustas vieglais hēlijs.</p><div id="g-sim5"></div>';
+        '<h3 class="mt">Salīdzini gāzes</h3><p class="muted">Kreisajā kalkulatorā maini <b>gāzes veidu</b>, bet T, V un ν atstāj tos pašus. Kā mainās U? Kā mainās Ē? Pievērs uzmanību arī tam, cik ātri kustas vieglais hēlijs.</p><div id="g-sim5"></div>';
       return ievietotSimulaciju(r, 'g-sim5');
     },
   },
@@ -575,7 +578,7 @@ const soli: LessonStep[] = [
       r.innerHTML =
         "<h2>Iekšējās enerģijas formulas</h2><p>Vispārīgi:</p><div class='card glow center'><div class='formula' style='font-size:1.2rem'>U = (i/2)·ν·R·T = (i/2)·p·V</div></div>" +
         "<div class='grid cols-3 mt'><div class='card'><h3>Vienatomu (i = 3)</h3><div class='formula'>U = (3/2)·νRT</div></div><div class='card'><h3>Divatomu (i = 5)</h3><div class='formula'>U = (5/2)·νRT</div></div><div class='card'><h3>Izmaiņa</h3><div class='formula'>ΔU = (i/2)·ν·R·ΔT</div><p class='muted'>ΔT ir vienāda kelvinos un °C.</p></div></div>" +
-        '<h3 class="mt">📝 Uzdevumi — iekšējā enerģija</h3><div class="card" id="g-uzd6a"></div><h3 class="mt">📝 Uzdevumi — enerģijas izmaiņa</h3><div class="card" id="g-uzd6b"></div>';
+        '<h3 class="mt">Uzdevumi — iekšējā enerģija</h3><div class="card" id="g-uzd6a"></div><h3 class="mt">Uzdevumi — enerģijas izmaiņa</h3><div class="card" id="g-uzd6b"></div>';
       uzdevumuBloks($<HTMLElement>('#g-uzd6a', r)!, generatorsEnergija, 'gaze:u');
       uzdevumuBloks($<HTMLElement>('#g-uzd6b', r)!, generatorsIzmaina, 'gaze:du');
     },
@@ -592,7 +595,7 @@ const soli: LessonStep[] = [
       ];
       r.innerHTML =
         "<h2>Eksperimentē ar simulāciju</h2><p class='muted'>Izmēģini katru izaicinājumu un tikai tad atver atbildi. Vispirms pieraksti savu prognozi!</p>" +
-        '<div id="g-sim7"></div><h3 class="mt">🎯 Izaicinājumi</h3>' +
+        '<div id="g-sim7"></div><h3 class="mt">Izaicinājumi</h3>' +
         uzdevumi
           .map(
             (u, k) =>
@@ -645,8 +648,8 @@ const soli: LessonStep[] = [
           .map((x) => `<div class="st">${esc(x)}</div>`)
           .join('') +
         '</div><p class="muted mt">Nākamajā tēmā: <b>gāzu procesi (izotermisks, izobārs, izohors)</b></p><div class="row mt">' +
-        (pabeigta ? '<span class="tag good">✔ Tēma pabeigta</span>' : '<button class="btn primary" id="beigt">✅ Pabeigt tēmu</button>') +
-        '<a class="btn" href="#/uzdevumi">📝 Uz testiem</a><a class="btn" href="#/simulacijas/gaze">🧪 Atvērt gāzes simulāciju</a></div>';
+        (pabeigta ? '<span class="tag good">✓ Tēma pabeigta</span>' : '<button class="btn primary" id="beigt">✓ Pabeigt tēmu</button>') +
+        '<a class="btn" href="#/uzdevumi">Uz testiem</a><a class="btn" href="#/simulacijas/gaze">Atvērt gāzes simulāciju</a></div>';
       const poga = $<HTMLButtonElement>('#beigt', r);
       if (poga) {
         poga.onclick = () => {
@@ -661,9 +664,10 @@ const soli: LessonStep[] = [
 
 export const lesson2Topic: TopicDef = {
   id: TEMAS_ID,
-  no: 2,
-  icon: '🎈',
+  no: 8,
+  icon: icon('gas', 24),
   title: 'Ideāla gāze un iekšējā enerģija',
+  klase: '10.–12. klase',
   grade: 'Siltumfizika',
   desc: 'Gāzes modelis, stāvokļa vienādojums, brīvības pakāpes un iekšējā enerģija ar interaktīvu simulāciju.',
   freeSteps: [0, 1],

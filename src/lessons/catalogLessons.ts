@@ -1,5 +1,6 @@
+import { icon } from '../core/icons';
 import { $, $$, esc, shuffle, store } from '../core/store';
-import type { LessonStep, TopicDef, TutorEntry } from '../types';
+import type { LessonStep, SchoolClass, TopicDef, TutorEntry } from '../types';
 
 interface SlideData {
   virsraksts: string;
@@ -32,6 +33,7 @@ interface StandardLessonDef {
   no: number;
   icon: string;
   title: string;
+  klase: SchoolClass;
   grade: string;
   desc: string;
   freeSteps?: number[];
@@ -41,16 +43,17 @@ interface StandardLessonDef {
 const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'kinematika',
-    no: 3,
-    icon: '🚀',
+    no: 5,
+    icon: icon('rocket', 24),
     title: 'Kinemātika',
+    klase: '9. klase',
     grade: 'Kinemātika',
     desc: 'Ātrums, paātrinājums un brīvā krišana.',
     freeSteps: [0],
     dalas: [
       {
         nosaukums: '1. Kustība un ātrums',
-        sim: { id: 'motion', label: '🧪 Atvērt ātruma simulāciju' },
+        sim: { id: 'motion', label: 'Atvērt ātruma simulāciju' },
         slaidi: [
           {
             virsraksts: 'Kas ir mehāniskā kustība?',
@@ -156,7 +159,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '3. Brīvā krišana un grafiki',
-        sim: { id: 'freefall', label: '🍎 Atvērt brīvās krišanas simulāciju' },
+        sim: { id: 'freefall', label: 'Atvērt brīvās krišanas simulāciju' },
         slaidi: [
           {
             virsraksts: 'Brīvā krišana',
@@ -214,9 +217,10 @@ const LESSONS_DATA: StandardLessonDef[] = [
 
   {
     id: 'newtons',
-    no: 4,
-    icon: '🍎',
+    no: 6,
+    icon: icon('force', 24),
     title: 'Ņūtona likumi',
+    klase: '9. klase',
     grade: 'Spēki un Ņūtona likumi',
     desc: 'Inerce, F = m·a, darbība un pretdarbība.',
     freeSteps: [0],
@@ -276,7 +280,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '2. Ņūtona 2. likums',
-        sim: { id: 'newton', label: '🍎 Atvērt Ņūtona 2. likuma simulāciju' },
+        sim: { id: 'newton', label: 'Atvērt Ņūtona 2. likuma simulāciju' },
         slaidi: [
           {
             virsraksts: 'Spēks un paātrinājums',
@@ -330,7 +334,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '3. Ņūtona 3. likums',
-        sim: { id: 'incline', label: '⛰️ Atvērt slīpās plaknes simulāciju' },
+        sim: { id: 'incline', label: 'Atvērt slīpās plaknes simulāciju' },
         slaidi: [
           {
             virsraksts: 'Darbība un pretdarbība',
@@ -387,9 +391,10 @@ const LESSONS_DATA: StandardLessonDef[] = [
 
   {
     id: 'darbs',
-    no: 5,
-    icon: '⚙️',
+    no: 7,
+    icon: icon('cog', 24),
     title: 'Darbs, enerģija, jauda',
+    klase: '9. klase',
     grade: 'Darbs, enerģija un jauda',
     desc: 'Mehāniskais darbs, kinētiskā un potenciālā enerģija, jauda.',
     freeSteps: [0],
@@ -502,7 +507,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '3. Jauda un lietderība',
-        sim: { id: 'incline', label: '⛰️ Salīdzināt spēku un darbu slīpajā plaknē' },
+        sim: { id: 'incline', label: 'Salīdzināt spēku un darbu slīpajā plaknē' },
         slaidi: [
           {
             virsraksts: 'Mehāniskā jauda',
@@ -559,9 +564,10 @@ const LESSONS_DATA: StandardLessonDef[] = [
 
   {
     id: 'siltums',
-    no: 6,
-    icon: '🔥',
+    no: 2,
+    icon: icon('flame', 24),
     title: 'Siltums un termodinamika',
+    klase: '8. klase',
     grade: 'Siltumfizika',
     desc: 'Temperatūra, siltuma daudzums, agregātstāvokļi un termodinamika.',
     freeSteps: [0],
@@ -673,7 +679,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '3. Termodinamikas pamati',
-        sim: { id: 'gaze', label: '🎈 Atvērt ideālās gāzes simulāciju' },
+        sim: { id: 'gaze', label: 'Atvērt ideālās gāzes simulāciju' },
         slaidi: [
           {
             virsraksts: 'Iekšējā enerģija',
@@ -730,9 +736,10 @@ const LESSONS_DATA: StandardLessonDef[] = [
 
   {
     id: 'elektriba',
-    no: 7,
-    icon: '⚡',
+    no: 3,
+    icon: icon('bolt', 24),
     title: 'Elektrība (Oma likums)',
+    klase: '8. klase',
     grade: 'Elektrība',
     desc: 'Strāva, spriegums, Oma likums, virknes un paralēlais slēgums.',
     freeSteps: [0],
@@ -844,7 +851,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '3. Slēgumi un jauda',
-        sim: { id: 'circuit', label: '⚡ Atvērt elektriskās ķēdes simulāciju' },
+        sim: { id: 'circuit', label: 'Atvērt elektriskās ķēdes simulāciju' },
         slaidi: [
           {
             virsraksts: 'Virknes slēgums',
@@ -901,16 +908,17 @@ const LESSONS_DATA: StandardLessonDef[] = [
 
   {
     id: 'vilni',
-    no: 8,
-    icon: '🌊',
+    no: 9,
+    icon: icon('wave', 24),
     title: 'Viļņi un skaņa',
+    klase: '10.–12. klase',
     grade: 'Svārstības un viļņi',
     desc: 'Svārstības, mehāniskie viļņi un skaņa.',
     freeSteps: [0],
     dalas: [
       {
         nosaukums: '1. Mehāniskās svārstības',
-        sim: { id: 'pendulum', label: '🕰️ Atvērt svārsta simulāciju' },
+        sim: { id: 'pendulum', label: 'Atvērt svārsta simulāciju' },
         slaidi: [
           {
             virsraksts: 'Kas ir svārstības?',
@@ -964,7 +972,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '2. Mehāniskie viļņi',
-        sim: { id: 'waves', label: '🌊 Atvērt viļņu simulāciju' },
+        sim: { id: 'waves', label: 'Atvērt viļņu simulāciju' },
         slaidi: [
           {
             virsraksts: 'Kas ir vilnis?',
@@ -1074,9 +1082,10 @@ const LESSONS_DATA: StandardLessonDef[] = [
 
   {
     id: 'optika',
-    no: 9,
-    icon: '🔍',
+    no: 4,
+    icon: icon('eye', 24),
     title: 'Optika',
+    klase: '8. klase',
     grade: 'Optika',
     desc: 'Atstarošanās, laušana un lēcas.',
     freeSteps: [0],
@@ -1136,7 +1145,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '2. Gaismas laušana',
-        sim: { id: 'refraction', label: '🔦 Atvērt gaismas laušanas simulāciju' },
+        sim: { id: 'refraction', label: 'Atvērt gaismas laušanas simulāciju' },
         slaidi: [
           {
             virsraksts: 'Kas ir laušana?',
@@ -1247,8 +1256,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'magnetisms',
     no: 10,
-    icon: '🧲',
+    icon: icon('magnet', 24),
     title: 'Magnētisms un elektromagnētisms',
+    klase: '10.–12. klase',
     grade: 'Elektrība un magnētisms',
     desc: 'Magnētiskais lauks, spēki laukā un elektromagnētiskā indukcija.',
     freeSteps: [0],
@@ -1361,6 +1371,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '3. Elektromagnētiskā indukcija',
+        sim: { id: 'mainstrava', label: 'Atvērt maiņstrāvas ķēdes simulāciju' },
         slaidi: [
           {
             virsraksts: 'Magnētiskā plūsma',
@@ -1448,10 +1459,10 @@ function renderPart(
 
   const practiceHtml =
     '<div class="card mt">' +
-    '<h3>📝 Treniņuzdevums</h3>' +
+    '<h3>Treniņuzdevums</h3>' +
     `<p>${esc(part.uzdevums.teksts)}</p>` +
     '<div class="row"><button class="btn sm primary" id="uzd-show">Rādīt atbildi</button></div>' +
-    `<div class="fb mt" id="uzd-ans" style="display:none"><div class="box"><div class="ok" style="margin-bottom:4px">✔ Risinājums</div>${formattedAns}</div></div>` +
+    `<div class="fb mt" id="uzd-ans" style="display:none"><div class="box"><div class="ok" style="margin-bottom:4px">✓ Risinājums</div>${formattedAns}</div></div>` +
     '</div>';
 
   const done = store.get().completed.includes(topic.id);
@@ -1460,9 +1471,9 @@ function renderPart(
       `<div><b>Tēmas „${esc(topic.title)}” noslēgums</b><p class="muted" style="margin:2px 0 0">Atzīmē tēmu kā pabeigtu, lai saņemtu +50 XP!</p></div>` +
       '<div class="row">' +
       (done
-        ? '<span class="tag good">✔ Tēma pabeigta</span>'
-        : '<button class="btn primary" id="fin-topic">✅ Pabeigt tēmu</button>') +
-      '<a class="btn" href="#/uzdevumi">📝 Uz testiem</a>' +
+        ? '<span class="tag good">✓ Tēma pabeigta</span>'
+        : '<button class="btn primary" id="fin-topic">✓ Pabeigt tēmu</button>') +
+      '<a class="btn" href="#/uzdevumi">Uz testiem</a>' +
       '</div></div>'
     : '';
 
@@ -1492,7 +1503,7 @@ function renderPart(
     let score = 0;
 
     quizBox.innerHTML =
-      '<div class="row between"><h2 style="margin:0">✅ Pārbaudi sevi</h2><span class="tag" id="mq-score">0 / ' +
+      '<div class="row between"><h2 style="margin:0">Pārbaudi sevi</h2><span class="tag" id="mq-score">0 / ' +
       order.length +
       '</span></div>' +
       order
@@ -1531,7 +1542,7 @@ function renderPart(
       store.recordTag(topic.grade, isRight);
 
       $<HTMLElement>(`#mq-fb-${qi}`, quizBox)!.innerHTML =
-        `<div class="box">${isRight ? '<span class="ok">✅ Pareizi!</span>' : '<span class="no">❌ Nepareizi.</span>'} ` +
+        `<div class="box">${isRight ? '<span class="ok">✓ Pareizi!</span>' : '<span class="no">× Nepareizi.</span>'} ` +
         `<span class="muted">${esc(order[qi].skaidrojums)}</span></div>`;
 
       $<HTMLElement>('#mq-score', quizBox)!.textContent = `${score} / ${order.length}`;
@@ -1573,6 +1584,7 @@ export const standardTopics: TopicDef[] = LESSONS_DATA.map((t) => {
     no: t.no,
     icon: t.icon,
     title: t.title,
+    klase: t.klase,
     grade: t.grade,
     desc: t.desc,
     freeSteps: t.freeSteps,

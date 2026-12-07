@@ -64,6 +64,10 @@ export function isAdmin(): boolean {
   return !!(lietotajs?.email && lietotajs.email.trim().toLowerCase() === ADMIN_EMAIL);
 }
 
+export function getUserEmail(): string {
+  return lietotajs?.email || '';
+}
+
 export async function getAccessToken(forceRefresh = false): Promise<string | null> {
   const client = await loadSupabase();
   if (!client) return null;
@@ -428,7 +432,7 @@ export function initAccountSyncBackground(): void {
 
 export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean }): void {
   const galva = (n: string) =>
-    opts?.embedded ? `<h2 style="margin-bottom:12px">🔐 ${n}</h2>` : `<div class="page-head"><h1>🔐 ${n}</h1></div>`;
+    opts?.embedded ? `<h2 style="margin-bottom:12px">${n}</h2>` : `<div class="page-head"><h1>${n}</h1></div>`;
 
   if (!sb) {
     root.innerHTML = `${galva('Konts')}<div class="card"><p class="muted">Pieslēdzas konta servisam…</p></div>`;
