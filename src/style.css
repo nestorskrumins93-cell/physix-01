@@ -325,6 +325,37 @@ html[data-theme="light"] .footer-ja-logo {
   height: 72%; width: auto; opacity: .42; pointer-events: none;
 }
 
+/* Sākumlapas pilnais fons */
+body.is-start-page .main-col {
+  background-image:
+    linear-gradient(180deg, rgba(4, 8, 34, .44), rgba(4, 8, 34, .62)),
+    url('/assets/aistudio/wallpaper_3a24f2df.png');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+html[data-theme="light"] body.is-start-page .main-col {
+  background-image:
+    linear-gradient(180deg, rgba(246, 244, 255, .82), rgba(246, 244, 255, .88)),
+    url('/assets/aistudio/wallpaper_3a24f2df.png');
+}
+body.is-start-page .start-hero {
+  background: rgba(6, 10, 38, .48);
+  backdrop-filter: blur(8px);
+}
+body.is-start-page .start-card,
+body.is-start-page .start-step,
+body.is-start-page .start-cta-band {
+  background: rgba(8, 13, 44, .76);
+  backdrop-filter: blur(10px);
+}
+html[data-theme="light"] body.is-start-page .start-hero,
+html[data-theme="light"] body.is-start-page .start-card,
+html[data-theme="light"] body.is-start-page .start-step,
+html[data-theme="light"] body.is-start-page .start-cta-band {
+  background: rgba(255, 255, 255, .84);
+}
+
 /* Google-inspired clean Start / Intro page */
 .start-hero {
   padding: clamp(28px, 5vw, 56px) clamp(20px, 4vw, 48px);

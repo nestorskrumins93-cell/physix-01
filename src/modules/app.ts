@@ -557,6 +557,7 @@ export function route(): void {
   const viewFn =
     name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderStartView : routes[name] || renderStartView;
 
+  document.body.classList.toggle('is-start-page', viewFn === renderStartView);
   syncAdminNav();
 
   $$<HTMLAnchorElement>('#nav a').forEach((a) => {
