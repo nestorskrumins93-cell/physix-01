@@ -9,6 +9,7 @@ export type ModulaTips =
   | 'kondensators'
   | 'spole'
   | 'diode'
+  | 'tilts'
   | 'ampermetrs';
 
 export interface KedesModulis {
@@ -93,8 +94,18 @@ const MODULU_KATALOGS: Record<ModulaTips, ModulaApraksts> = {
   },
   diode: {
     nosaukums: 'Diode',
-    apraksts: 'Vada tikai vienā virzienā',
+    apraksts: 'Pusperioda taisngriezis: vada vienā virzienā',
     simbolsSvg: '<path d="M3 12h5m8 0h5M8 7l8 5-8 5zM16 7v10"/>',
+    noklVertiba: 0,
+    min: 0,
+    max: 1,
+    solis: 1,
+    vieniba: '',
+  },
+  tilts: {
+    nosaukums: 'Diožu tilts',
+    apraksts: '4 diožu tilts: pārvērš AC par vienvirziena DC',
+    simbolsSvg: '<path d="M12 3l8 9-8 9-8-9z"/><path d="M10.5 6.5l3 1.5-3 1.5zm0 8l3 1.5-3 1.5z"/>',
     noklVertiba: 0,
     min: 0,
     max: 1,
@@ -177,7 +188,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
     zaruNobide: {} as Record<string, number>,
     kondensatoraSpriegums: 0,
     spolesStrava: 0,
-    vesture: [] as { t: number; u: number; i: number }[],
+    vesture: [] as { t: number; u: number; uDc?: number; i: number }[],
     moduluZonas: [] as ModulaZona[],
     vietas: [] as IevietosanasVieta[],
     nakId: 20,
@@ -259,7 +270,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
     stavoklisRef.current.kondensatoraSpriegums = 0;
   };
 
-  const iestatitParaugu = (veids: 'ac-pamata' | 'drosinatajs' | 'diode' | 'rlc' | 'paraleli') => {
+  const iestatitParaugu = (veids: 'ac-pamata' | 'drosinatajs' | 'diode' | 'ac-dc' | 'rlc' | 'paraleli') => {
     stavoklisRef.current.laiks = 0;
     stavoklisRef.current.nobide = 0;
     stavoklisRef.current.zaruNobide = {};
@@ -299,6 +310,18 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         { id: 'p3', tips: 'ampermetrs', vertiba: 0 },
       ]);
       setIzveletaisId('p2');
+    } else if (veids === 'ac-dc') {
+      setRezims('ac');
+      setSlegums('virkne');
+      setAmplitudaU0(14);
+      setFrekvenceF(1);
+      setModuli([
+        { id: 'p1', tips: 'tilts', vertiba: 0 },
+        { id: 'p2', tips: 'kondensators', vertiba: 50 },
+        { id: 'p3', tips: 'spuldze', vertiba: 6 },
+        { id: 'p4', tips: 'ampermetrs', vertiba: 0 },
+      ]);
+      setIzveletaisId('p1');
     } else if (veids === 'rlc') {
       setRezims('ac');
       setSlegums('virkne');
@@ -622,6 +645,28 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         konteksts.moveTo(10, -10);
         konteksts.lineTo(10, 10);
         konteksts.stroke();
+      } else if (m.tips === 'tilts') {
+        const pozPusvilnis = spriegumsAvots >= 0;
+        const aktivs = Math.abs(stravaModuli) > 0.01;
+        konteksts.strokeStyle = '#64748b';
+        konteksts.lineWidth = 1.6;
+        konteksts.beginPath();
+        konteksts.moveTo(0, -13);
+        konteksts.lineTo(16, 0);
+        konteksts.lineTo(0, 13);
+        konteksts.lineTo(-16, 0);
+        konteksts.closePath();
+        konteksts.stroke();
+        const zimetTiltaDiodi = (x: number, y: number, deg: boolean) => {
+          konteksts.fillStyle = deg ? '#22c55e' : '#475569';
+          konteksts.beginPath();
+          konteksts.arc(x, y, 3.2, 0, Math.PI * 2);
+          konteksts.fill();
+        };
+        zimetTiltaDiodi(8, -6.5, aktivs && pozPusvilnis);
+        zimetTiltaDiodi(-8, 6.5, aktivs && pozPusvilnis);
+        zimetTiltaDiodi(-8, -6.5, aktivs && !pozPusvilnis);
+        zimetTiltaDiodi(8, 6.5, aktivs && !pozPusvilnis);
       } else if (m.tips === 'ampermetrs') {
         konteksts.fillStyle = '#0f172a';
         konteksts.beginPath();
@@ -647,6 +692,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       else if (m.tips === 'kondensators') uzraksts = `${m.vertiba} mF`;
       else if (m.tips === 'spole') uzraksts = `${m.vertiba} H`;
       else if (m.tips === 'sledzis') uzraksts = m.atverts ? 'Atvērts' : 'Aizvērts';
+      else if (m.tips === 'tilts') uzraksts = 'AC → DC';
       else if (m.tips === 'ampermetrs') uzraksts = `${Math.abs(stravaModuli).toFixed(2)} A`;
 
       const ly = virziens === 'h' ? my + 24 : my + 4;
@@ -674,25 +720,52 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       let kopStrava = 0;
       let kopImpedance = 0;
       let aktivaJauda = 0;
+      let uSlodze = uAvots;
       const zaruStravas: Record<string, number> = {};
-      const slodzes = aktModuli.filter((m) => m.tips !== 'sledzis' && m.tips !== 'drosinatajs' && m.tips !== 'ampermetrs');
+      const slodzes = aktModuli.filter(
+        (m) => m.tips !== 'sledzis' && m.tips !== 'drosinatajs' && m.tips !== 'ampermetrs' && m.tips !== 'tilts'
+      );
+      const irTilts = aktModuli.some((m) => m.tips === 'tilts');
+      const irDiode = aktModuli.some((m) => m.tips === 'diode');
+      const irTaisngriezis = aktRez === 'ac' && (irTilts || (irDiode && (aktSleg === 'virkne' || slodzes.length <= 1)));
 
       if (aktSleg === 'virkne' || slodzes.length <= 1) {
         const Rsum = Math.max(0.5, aktModuli.reduce((s, m) => s + (m.tips === 'rezistors' || m.tips === 'spuldze' ? m.vertiba : 0), 0));
         const Lsum = aktModuli.reduce((s, m) => s + (m.tips === 'spole' ? m.vertiba : 0), 0);
         const invC = aktModuli.reduce((s, m) => s + (m.tips === 'kondensators' ? 1 / (m.vertiba * 1e-3) : 0), 0);
         const Csum = invC > 0 ? 1 / invC : 0;
-        const irDiode = aktModuli.some((m) => m.tips === 'diode');
 
         if (aktRez === 'ac') {
-          const XL = omega * Lsum;
-          const XC = Csum > 0 ? 1 / (omega * Csum) : 0;
-          kopImpedance = Math.sqrt(Rsum * Rsum + (XL - XC) * (XL - XC));
-          if (!partraukums) {
-            const faze = Math.atan2(XL - XC, Rsum);
-            kopStrava = (U0 / kopImpedance) * Math.sin(omega * st.laiks - faze);
-            if (irDiode && kopStrava < 0) kopStrava = 0;
-            st.kondensatoraSpriegums = Csum > 0 ? -((U0 * XC) / kopImpedance) * Math.cos(omega * st.laiks - faze) : 0;
+          if (irTaisngriezis) {
+            const uTaisng = irTilts ? Math.abs(uAvots) : Math.max(0, uAvots);
+            kopImpedance = Rsum;
+            if (!partraukums) {
+              if (Csum > 0) {
+                // Kondensators darbojas kā DC izlīdzināšanas filtrs pēc diodēm
+                if (aktiva) {
+                  if (uTaisng > st.kondensatoraSpriegums) {
+                    st.kondensatoraSpriegums += (uTaisng - st.kondensatoraSpriegums) * Math.min(1, dt * 35);
+                  } else {
+                    st.kondensatoraSpriegums *= Math.exp(-dt / Math.max(0.15, Rsum * Csum));
+                  }
+                }
+                uSlodze = st.kondensatoraSpriegums;
+              } else {
+                uSlodze = uTaisng;
+              }
+              kopStrava = uSlodze / Rsum;
+            } else {
+              uSlodze = 0;
+            }
+          } else {
+            const XL = omega * Lsum;
+            const XC = Csum > 0 ? 1 / (omega * Csum) : 0;
+            kopImpedance = Math.sqrt(Rsum * Rsum + (XL - XC) * (XL - XC));
+            if (!partraukums) {
+              const faze = Math.atan2(XL - XC, Rsum);
+              kopStrava = (U0 / kopImpedance) * Math.sin(omega * st.laiks - faze);
+              st.kondensatoraSpriegums = Csum > 0 ? -((U0 * XC) / kopImpedance) * Math.cos(omega * st.laiks - faze) : 0;
+            }
           }
         } else {
           kopImpedance = Rsum;
@@ -718,32 +791,52 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         aktivaJauda = kopStrava * kopStrava * Rsum;
         for (const m of aktModuli) zaruStravas[m.id] = kopStrava;
       } else {
+        let uBarosana = uAvots;
+        if (irTilts && aktRez === 'ac') {
+          const uTaisng = Math.abs(uAvots);
+          const parC = slodzes.reduce((s, m) => s + (m.tips === 'kondensators' ? m.vertiba * 1e-3 : 0), 0);
+          const parInvR = slodzes.reduce((s, m) => s + (m.tips === 'rezistors' || m.tips === 'spuldze' ? 1 / m.vertiba : 0), 0);
+          const parR = parInvR > 0 ? 1 / parInvR : 10;
+          if (parC > 0) {
+            if (aktiva && !partraukums) {
+              if (uTaisng > st.kondensatoraSpriegums) {
+                st.kondensatoraSpriegums += (uTaisng - st.kondensatoraSpriegums) * Math.min(1, dt * 35);
+              } else {
+                st.kondensatoraSpriegums *= Math.exp(-dt / Math.max(0.15, parR * parC));
+              }
+            }
+            uBarosana = st.kondensatoraSpriegums;
+          } else {
+            uBarosana = uTaisng;
+          }
+          uSlodze = partraukums ? 0 : uBarosana;
+        }
         let kopVad = 0;
         if (!partraukums && slodzes.length > 0) {
           for (const m of slodzes) {
             let iz = 0;
             if (m.tips === 'rezistors' || m.tips === 'spuldze') {
-              iz = uAvots / m.vertiba;
+              iz = uBarosana / m.vertiba;
               kopVad += 1 / m.vertiba;
               aktivaJauda += iz * iz * m.vertiba;
             } else if (m.tips === 'kondensators') {
               const C = m.vertiba * 1e-3;
-              if (aktRez === 'ac') {
+              if (aktRez === 'ac' && !irTilts) {
                 const XC = 1 / (omega * C);
                 iz = (U0 / XC) * Math.cos(omega * st.laiks);
                 kopVad += 1 / XC;
               }
             } else if (m.tips === 'spole') {
-              if (aktRez === 'ac') {
+              if (aktRez === 'ac' && !irTilts) {
                 const XL = omega * m.vertiba;
                 iz = -(U0 / XL) * Math.cos(omega * st.laiks);
                 kopVad += 1 / XL;
               } else {
-                iz = uAvots / 2;
+                iz = uBarosana / 2;
                 kopVad += 0.5;
               }
             } else if (m.tips === 'diode') {
-              iz = uAvots > 0 ? uAvots / 8 : 0;
+              iz = uBarosana > 0 ? uBarosana / 8 : 0;
               kopVad += 1 / 8;
             }
             zaruStravas[m.id] = iz;
@@ -766,12 +859,12 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         for (const m of slodzes) {
           st.zaruNobide[m.id] = (st.zaruNobide[m.id] || 0) + (zaruStravas[m.id] || 0) * dt * 36;
         }
-        st.vesture.push({ t: st.laiks, u: uAvots, i: kopStrava });
+        st.vesture.push({ t: st.laiks, u: uAvots, uDc: irTaisngriezis ? uSlodze : undefined, i: kopStrava });
         while (st.vesture.length > 0 && st.laiks - st.vesture[0].t > 2.5) st.vesture.shift();
       }
 
       if (laiksTxtRef.current) laiksTxtRef.current.textContent = `${st.laiks.toFixed(2)} s`;
-      if (spriegumsTxtRef.current) spriegumsTxtRef.current.textContent = `${uAvots.toFixed(1)} V`;
+      if (spriegumsTxtRef.current) spriegumsTxtRef.current.textContent = irTaisngriezis ? `${uSlodze.toFixed(1)} V (DC)` : `${uAvots.toFixed(1)} V`;
       if (stravaTxtRef.current) stravaTxtRef.current.textContent = `${kopStrava.toFixed(2)} A`;
       if (jaudaTxtRef.current) jaudaTxtRef.current.textContent = `${aktivaJauda.toFixed(1)} W`;
       if (impedanceTxtRef.current) impedanceTxtRef.current.textContent = kopImpedance > 0 ? `${kopImpedance.toFixed(2)} Ω` : '∞ Ω';
@@ -818,7 +911,9 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
           zimetModuli(m, idx, poz.x, poz.y, poz.virz, kopStrava, uAvots, kondDala, m.id === aktIzv, tiekVilkts, moduluZonas);
         });
       } else {
-        const magistralesMod = aktModuli.filter((m) => m.tips === 'sledzis' || m.tips === 'drosinatajs' || m.tips === 'ampermetrs');
+        const magistralesMod = aktModuli.filter(
+          (m) => m.tips === 'sledzis' || m.tips === 'drosinatajs' || m.tips === 'ampermetrs' || m.tips === 'tilts'
+        );
         const pirmaisZarsX = xK + kw * 0.34;
         const pedejaisZarsX = xL;
         const zaruSkaits = slodzes.length;
@@ -951,12 +1046,16 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       konteksts.textAlign = 'left';
       konteksts.fillText('0', gx0 - 14, gVidus + 4);
       konteksts.fillStyle = '#38bdf8';
-      konteksts.fillText('— u(t) (V)', gx0 + 8, gy0 + 14);
+      konteksts.fillText(irTaisngriezis ? '--- u_ac (V)' : '— u(t) (V)', gx0 + 8, gy0 + 14);
+      if (irTaisngriezis) {
+        konteksts.fillStyle = '#22c55e';
+        konteksts.fillText('— u_dc (V)', gx0 + 88, gy0 + 14);
+      }
       konteksts.fillStyle = '#fb923c';
-      konteksts.fillText('— i(t) (A)', gx0 + 86, gy0 + 14);
+      konteksts.fillText('— i(t) (A)', gx0 + (irTaisngriezis ? 166 : 86), gy0 + 14);
       if (partraukums) {
         konteksts.fillStyle = '#ef4444';
-        konteksts.fillText(irPargajisDrosinatajs ? 'Ķēde pārtraukta: drošinātājs pārgājis' : 'Ķēde atvērta (slēdzis)', gx0 + 170, gy0 + 14);
+        konteksts.fillText(irPargajisDrosinatajs ? 'Ķēde pārtraukta: drošinātājs pārgājis' : 'Ķēde atvērta (slēdzis)', gx0 + (irTaisngriezis ? 240 : 170), gy0 + 14);
       }
 
       const punkti = st.vesture;
@@ -964,8 +1063,13 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         const maksU = Math.max(24, U0);
         const maksI = Math.max(4, ...punkti.map((p) => Math.abs(p.i)));
 
+        konteksts.save();
         konteksts.strokeStyle = '#38bdf8';
-        konteksts.lineWidth = 2.2;
+        konteksts.lineWidth = irTaisngriezis ? 1.5 : 2.2;
+        if (irTaisngriezis) {
+          konteksts.globalAlpha = 0.5;
+          konteksts.setLineDash([4, 4]);
+        }
         konteksts.beginPath();
         punkti.forEach((p, idx) => {
           const px = gx0 + ((2.5 - (st.laiks - p.t)) / 2.5) * gw;
@@ -974,6 +1078,20 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
           else konteksts.lineTo(px, py);
         });
         konteksts.stroke();
+        konteksts.restore();
+
+        if (irTaisngriezis) {
+          konteksts.strokeStyle = '#22c55e';
+          konteksts.lineWidth = 2.3;
+          konteksts.beginPath();
+          punkti.forEach((p, idx) => {
+            const px = gx0 + ((2.5 - (st.laiks - p.t)) / 2.5) * gw;
+            const py = gVidus - ((p.uDc ?? 0) / maksU) * (gh * 0.42);
+            if (idx === 0) konteksts.moveTo(px, py);
+            else konteksts.lineTo(px, py);
+          });
+          konteksts.stroke();
+        }
 
         konteksts.strokeStyle = '#fb923c';
         konteksts.lineWidth = 2;
@@ -1150,8 +1268,9 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
 
           <div className="ms-paraugi">
             <button type="button" className="ms-poga" onClick={() => iestatitParaugu('ac-pamata')}>AC pamats</button>
+            <button type="button" className="ms-poga" onClick={() => iestatitParaugu('diode')}>Diode (½)</button>
+            <button type="button" className="ms-poga" onClick={() => iestatitParaugu('ac-dc')}>AC → DC (tilts)</button>
             <button type="button" className="ms-poga" onClick={() => iestatitParaugu('drosinatajs')}>Drošinātājs</button>
-            <button type="button" className="ms-poga" onClick={() => iestatitParaugu('diode')}>Diode</button>
             <button type="button" className="ms-poga" onClick={() => iestatitParaugu('rlc')}>RLC ķēde</button>
             <button type="button" className="ms-poga" onClick={() => iestatitParaugu('paraleli')}>Paralēli</button>
           </div>
@@ -1253,7 +1372,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
           </div>
         </div>
         <p className="muted" style={{ margin: '10px 0 0', fontSize: '.85rem' }}>
-          Novērojums: ievelkot dažādus moduļus savā ķēdē, redzi, kā katrs elements maina strāvu i(t) un spuldzes spožumu — spuldzes virknē sadala spriegumu, bet paralēli katra saņem pilnu spriegumu.
+          Novērojums: viena diode no AC atlaiž tikai vienu pusvilni, bet 4 diožu tilts pārvērš abus pusviļņus vienvirziena strāvā; pievienojot kondensatoru, pulsējošais spriegums izlīdzinās par vienmērīgu DC.
         </p>
       </div>
 
