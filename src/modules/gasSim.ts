@@ -37,7 +37,7 @@ const SUP: Record<string, string> = {
   '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻',
 };
 
-const sk = (x: number): string => fmt(+Number(x).toPrecision(4));
+const sk = (x: number): string => fmt(+Number(x).toPrecision(5));
 
 function sci(x: number): string {
   if (!x || !isFinite(x)) return '0';
@@ -64,11 +64,14 @@ interface SimParticle {
 }
 
 const CHAMBER_H_UNITS = 10;
-const V_MIN = 2;
-const V_MAX = 40;
+const V_MIN = 1;
+const V_MAX = 200;
+const V_INPUT_MAX = 10000;
 const T_MIN = 50;
-const T_MAX = 1200;
-const NU_MAX = 5;
+const T_MAX = 5000;
+const T_INPUT_MAX = 50000;
+const NU_MAX = 100;
+const NU_INPUT_MAX = 10000;
 
 function rmsPhysical(T: number, M: number): number {
   return Math.sqrt((3 * R * T) / M);
@@ -95,18 +98,18 @@ function spawnParticle(kind: 'A' | 'B', V: number, T: number, M: number): SimPar
 
 function visualParticleCount(moles: number): number {
   if (moles <= 0.001) return 0;
-  return Math.max(2, Math.min(80, Math.round(moles * 24)));
+  return Math.max(2, Math.min(120, Math.round(10 + Math.sqrt(moles) * 11)));
 }
 
 export function mountIdealGasLab(box: HTMLElement): CleanupFn {
   const state = {
     gasB: 'o2' as GasBKey,
-    nuA: 0.5,
-    nuB: 0.5,
+    nuA: 2,
+    nuB: 2,
     T: 300,
-    V: 20,
+    V: 50,
     lock: 'none' as LockMode,
-    lockedP_kPa: 124.71,
+    lockedP_kPa: 199.54,
     running: true,
     showSpeedChart: true,
     thermalFlash: 0, // >0 heating, <0 cooling
@@ -188,11 +191,11 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     if (rawV < V_MIN) {
       state.V = V_MIN;
       state.limitWarning = `Virzulis sasniedza minimālo tilpumu (${V_MIN} L) — spiediens vairs nevar palikt konstants.`;
-    } else if (rawV > V_MAX) {
-      state.V = V_MAX;
-      state.limitWarning = `Virzulis sasniedza maksimālo tilpumu (${V_MAX} L) — spiediens vairs nevar palikt konstants.`;
+    } else if (rawV > V_INPUT_MAX) {
+      state.V = V_INPUT_MAX;
+      state.limitWarning = `Virzulis sasniedza maksimālo tilpumu (${V_INPUT_MAX} L) — spiediens vairs nevar palikt konstants.`;
     } else {
-      state.V = +rawV.toFixed(2);
+      state.V = Math.round(rawV * 10) / 10;
       state.limitWarning = '';
     }
   }
@@ -242,12 +245,12 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     '          <button type="button" class="btn sm" data-preset="o2">Tikai O₂ (i = 5)</button>' +
     '        </div>' +
     '        <div class="gas-ctrl-block">' +
-    '          <div class="gas-ctrl-head"><span class="gas-dot-label"><i class="dot-a"></i><b>Gāze A: Hēlijs (He)</b></span><span class="gas-val" id="val-nua">0,5 mol</span></div>' +
+    '          <div class="gas-ctrl-head"><span class="gas-dot-label"><i class="dot-a"></i><b>Gāze A: Hēlijs (He)</b></span><span class="gas-val" id="val-nua">2 mol</span></div>' +
     '          <div class="gas-pump-row">' +
-    '            <button type="button" class="btn sm" id="nua-dec">−0,2</button>' +
-    '            <input type="range" id="rng-nua" min="0" max="5" step="0.1" value="0.5" aria-label="Gāzes A daudzums molos">' +
-    '            <button type="button" class="btn sm" id="nua-inc">+0,2</button>' +
-    '            <input type="number" id="num-nua" min="0" max="5" step="0.1" value="0.5" aria-label="Gāze A mol">' +
+    '            <button type="button" class="btn sm" id="nua-dec">−5</button>' +
+    '            <input type="range" id="rng-nua" min="0" max="100" step="1" value="2" aria-label="Gāzes A daudzums molos">' +
+    '            <button type="button" class="btn sm" id="nua-inc">+5</button>' +
+    '            <input type="number" id="num-nua" min="0" max="10000" step="1" value="2" aria-label="Gāze A mol">' +
     '          </div>' +
     '        </div>' +
     '        <div class="gas-ctrl-block">' +
@@ -257,31 +260,31 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     '              <option value="n2">Gāze B: N₂ (i = 5)</option>' +
     '              <option value="co2">Gāze B: CO₂ (i = 6)</option>' +
     '            </select></span>' +
-    '            <span class="gas-val" id="val-nub">0,5 mol</span>' +
+    '            <span class="gas-val" id="val-nub">2 mol</span>' +
     '          </div>' +
     '          <div class="gas-pump-row">' +
-    '            <button type="button" class="btn sm" id="nub-dec">−0,2</button>' +
-    '            <input type="range" id="rng-nub" min="0" max="5" step="0.1" value="0.5" aria-label="Gāzes B daudzums molos">' +
-    '            <button type="button" class="btn sm" id="nub-inc">+0,2</button>' +
-    '            <input type="number" id="num-nub" min="0" max="5" step="0.1" value="0.5" aria-label="Gāze B mol">' +
+    '            <button type="button" class="btn sm" id="nub-dec">−5</button>' +
+    '            <input type="range" id="rng-nub" min="0" max="100" step="1" value="2" aria-label="Gāzes B daudzums molos">' +
+    '            <button type="button" class="btn sm" id="nub-inc">+5</button>' +
+    '            <input type="number" id="num-nub" min="0" max="10000" step="1" value="2" aria-label="Gāze B mol">' +
     '          </div>' +
     '        </div>' +
     '        <div class="gas-ctrl-block" id="blk-T">' +
     '          <div class="gas-ctrl-head"><span><b>Temperatūra T</b> <small class="muted" id="val-tc">(27 °C)</small></span><span class="gas-val" id="val-T">300 K</span></div>' +
     '          <div class="gas-pump-row">' +
-    '            <button type="button" class="btn sm" id="t-cool" title="Dzesēt par 50 K">−50 K</button>' +
-    '            <input type="range" id="rng-T" min="50" max="1200" step="5" value="300" aria-label="Temperatūra kelvinos">' +
-    '            <button type="button" class="btn sm" id="t-heat" title="Sildīt par 50 K">+50 K</button>' +
-    '            <input type="number" id="num-T" min="50" max="1200" step="5" value="300" aria-label="Temperatūra K">' +
+    '            <button type="button" class="btn sm" id="t-cool" title="Dzesēt par 100 K">−100 K</button>' +
+    '            <input type="range" id="rng-T" min="50" max="5000" step="10" value="300" aria-label="Temperatūra kelvinos">' +
+    '            <button type="button" class="btn sm" id="t-heat" title="Sildīt par 100 K">+100 K</button>' +
+    '            <input type="number" id="num-T" min="50" max="50000" step="10" value="300" aria-label="Temperatūra K">' +
     '          </div>' +
     '        </div>' +
     '        <div class="gas-ctrl-block" id="blk-V">' +
-    '          <div class="gas-ctrl-head"><span><b>Tilpums V</b> <small class="muted" id="v-lock-note"></small></span><span class="gas-val" id="val-V">20 L</span></div>' +
+    '          <div class="gas-ctrl-head"><span><b>Tilpums V</b> <small class="muted" id="v-lock-note"></small></span><span class="gas-val" id="val-V">50 L</span></div>' +
     '          <div class="gas-pump-row">' +
-    '            <button type="button" class="btn sm" id="v-dec">−2 L</button>' +
-    '            <input type="range" id="rng-V" min="2" max="40" step="0.5" value="20" aria-label="Tilpums litros">' +
-    '            <button type="button" class="btn sm" id="v-inc">+2 L</button>' +
-    '            <input type="number" id="num-V" min="2" max="40" step="0.5" value="20" aria-label="Tilpums L">' +
+    '            <button type="button" class="btn sm" id="v-dec">−10 L</button>' +
+    '            <input type="range" id="rng-V" min="1" max="200" step="1" value="50" aria-label="Tilpums litros">' +
+    '            <button type="button" class="btn sm" id="v-inc">+10 L</button>' +
+    '            <input type="number" id="num-V" min="1" max="10000" step="1" value="50" aria-label="Tilpums L">' +
     '          </div>' +
     '        </div>' +
     '      </div>' +
@@ -323,14 +326,19 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
   let eqNodes: { titleEl: HTMLElement; fEl: HTMLElement; numEl: HTMLElement; prevTitle: string; prevF: string; prevNum: string }[] = [];
   let skeletonBuilt = false;
 
+  function currentScaleVMax(): number {
+    return Math.max(V_MAX, Math.ceil(state.V / 50) * 50);
+  }
+
   // Chamber layout helper shared between draw() and pointer hit-testing
   function getLayout(w: number, h: number) {
     const x0 = 76;
     const y0 = 64;
     const maxW = Math.max(160, w - 134);
     const chH = h - 108;
-    const pistonX = x0 + Math.max(24, (state.V / V_MAX) * maxW);
-    return { x0, y0, maxW, chH, pistonX };
+    const scaleV = currentScaleVMax();
+    const pistonX = x0 + Math.max(24, (state.V / scaleV) * maxW);
+    return { x0, y0, maxW, chH, pistonX, scaleV };
   }
 
   function fit(): void {
@@ -354,22 +362,22 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
   }
 
   function syncControls(): void {
-    rngNuA.value = String(state.nuA);
+    rngNuA.value = String(Math.min(NU_MAX, state.nuA));
     numNuA.value = String(state.nuA);
     $<HTMLElement>('#val-nua', box)!.textContent = `${fmt(state.nuA)} mol`;
 
-    rngNuB.value = String(state.nuB);
+    rngNuB.value = String(Math.min(NU_MAX, state.nuB));
     numNuB.value = String(state.nuB);
     $<HTMLElement>('#val-nub', box)!.textContent = `${fmt(state.nuB)} mol`;
     selGasB.value = state.gasB;
     $<HTMLElement>('#gas-b-leg', box)!.textContent = `${GAS_B_OPTIONS[state.gasB].name}, ${Math.round(GAS_B_OPTIONS[state.gasB].M * 1000)} g/mol, i = ${GAS_B_OPTIONS[state.gasB].i}`;
 
-    rngT.value = String(state.T);
+    rngT.value = String(Math.min(T_MAX, state.T));
     numT.value = String(state.T);
     $<HTMLElement>('#val-T', box)!.textContent = `${sk(state.T)} K`;
     $<HTMLElement>('#val-tc', box)!.textContent = `(${sk(state.T - 273)} °C)`;
 
-    rngV.value = String(state.V);
+    rngV.value = String(Math.min(V_MAX, state.V));
     numV.value = String(state.V);
     $<HTMLElement>('#val-V', box)!.textContent = `${sk(state.V)} L`;
 
@@ -572,7 +580,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
 
   function drawMainCanvas(c: Palette): void {
     ctx.clearRect(0, 0, W, H);
-    const { x0, y0, maxW, chH, pistonX } = getLayout(W, H);
+    const { x0, y0, maxW, chH, pistonX, scaleV } = getLayout(W, H);
     const platums = pistonX - x0;
     const sx = platums / state.V;
     const sy = chH / CHAMBER_H_UNITS;
@@ -594,7 +602,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     ctx.stroke();
 
     const fillH = Math.max(6, tNorm * (thH - 4));
-    const thermCol = state.T >= 500 ? c.bad : state.T >= 273 ? c.warn : c.accent;
+    const thermCol = state.T >= 1500 ? c.bad : state.T >= 273 ? c.warn : c.accent;
     ctx.fillStyle = thermCol;
     ctx.beginPath();
     ctx.roundRect(thX - 4, thBot - fillH, 8, fillH + 4, 4);
@@ -634,7 +642,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    const gaugeMax = pKPa <= 500 ? 500 : pKPa <= 2000 ? 2000 : 10000;
+    const gaugeMax = pKPa <= 500 ? 500 : Math.pow(10, Math.ceil(Math.log10(pKPa)));
     const jitter = state.running && state.impactsPerSec > 0 ? (Math.sin(state.simTime * 37) * 0.015) : 0;
     const pRatio = Math.min(1, Math.max(0, pKPa / gaugeMax + jitter));
     const ang = Math.PI * 0.75 + pRatio * Math.PI * 1.5;
@@ -722,13 +730,14 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     ctx.lineWidth = 1;
     ctx.font = '10px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    for (let vTick = 0; vTick <= V_MAX; vTick += 10) {
-      const tx = x0 + (vTick / V_MAX) * maxW;
+    const vStep = scaleV / 4;
+    for (let vTick = 0; vTick <= scaleV; vTick += vStep) {
+      const tx = x0 + (vTick / scaleV) * maxW;
       ctx.beginPath();
       ctx.moveTo(tx, y0 + chH);
       ctx.lineTo(tx, y0 + chH + 5);
       ctx.stroke();
-      ctx.fillText(`${vTick} L`, tx, y0 + chH + 17);
+      ctx.fillText(`${Math.round(vTick)} L`, tx, y0 + chH + 17);
     }
 
     // 4. Particles (batched by species for crisp 60fps performance)
@@ -961,20 +970,20 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
 
   // Controls binding
   function setNuA(val: number, flash = false): void {
-    state.nuA = Math.min(NU_MAX, Math.max(0, Math.round(val * 10) / 10));
-    if (state.nuA === 0 && state.nuB === 0) state.nuA = 0.1;
+    state.nuA = Math.min(NU_INPUT_MAX, Math.max(0, Math.round(val * 10) / 10));
+    if (state.nuA === 0 && state.nuB === 0) state.nuA = 1;
     applyStateChange(flash ? { resetFlash: 'pumpA' } : undefined);
   }
 
   function setNuB(val: number, flash = false): void {
-    state.nuB = Math.min(NU_MAX, Math.max(0, Math.round(val * 10) / 10));
-    if (state.nuA === 0 && state.nuB === 0) state.nuB = 0.1;
+    state.nuB = Math.min(NU_INPUT_MAX, Math.max(0, Math.round(val * 10) / 10));
+    if (state.nuA === 0 && state.nuB === 0) state.nuB = 1;
     applyStateChange(flash ? { resetFlash: 'pumpB' } : undefined);
   }
 
   function setTemp(val: number): void {
     if (state.lock === 'T') return;
-    const clamped = Math.min(T_MAX, Math.max(T_MIN, Math.round(val)));
+    const clamped = Math.min(T_INPUT_MAX, Math.max(T_MIN, Math.round(val)));
     const flash = clamped > state.T ? 'heat' : clamped < state.T ? 'cool' : undefined;
     state.T = clamped;
     applyStateChange(flash ? { resetFlash: flash } : undefined);
@@ -982,7 +991,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
 
   function setVol(val: number): void {
     if (state.lock === 'V' || state.lock === 'p') return;
-    state.V = Math.min(V_MAX, Math.max(V_MIN, Math.round(val * 10) / 10));
+    state.V = Math.min(V_INPUT_MAX, Math.max(V_MIN, Math.round(val * 10) / 10));
     applyStateChange();
   }
 
@@ -992,8 +1001,8 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     if (isFinite(v)) setNuA(v, v > state.nuA);
     else syncControls();
   };
-  $<HTMLButtonElement>('#nua-dec', box)!.onclick = () => setNuA(state.nuA - 0.2);
-  $<HTMLButtonElement>('#nua-inc', box)!.onclick = () => setNuA(state.nuA + 0.2, true);
+  $<HTMLButtonElement>('#nua-dec', box)!.onclick = () => setNuA(state.nuA - 5);
+  $<HTMLButtonElement>('#nua-inc', box)!.onclick = () => setNuA(state.nuA + 5, true);
 
   rngNuB.oninput = () => setNuB(parseFloat(rngNuB.value), parseFloat(rngNuB.value) > state.nuB);
   numNuB.onchange = () => {
@@ -1001,8 +1010,8 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     if (isFinite(v)) setNuB(v, v > state.nuB);
     else syncControls();
   };
-  $<HTMLButtonElement>('#nub-dec', box)!.onclick = () => setNuB(state.nuB - 0.2);
-  $<HTMLButtonElement>('#nub-inc', box)!.onclick = () => setNuB(state.nuB + 0.2, true);
+  $<HTMLButtonElement>('#nub-dec', box)!.onclick = () => setNuB(state.nuB - 5);
+  $<HTMLButtonElement>('#nub-inc', box)!.onclick = () => setNuB(state.nuB + 5, true);
 
   selGasB.onchange = () => {
     state.gasB = selGasB.value as GasBKey;
@@ -1015,8 +1024,8 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     if (isFinite(v)) setTemp(v);
     else syncControls();
   };
-  $<HTMLButtonElement>('#t-cool', box)!.onclick = () => setTemp(state.T - 50);
-  $<HTMLButtonElement>('#t-heat', box)!.onclick = () => setTemp(state.T + 50);
+  $<HTMLButtonElement>('#t-cool', box)!.onclick = () => setTemp(state.T - 100);
+  $<HTMLButtonElement>('#t-heat', box)!.onclick = () => setTemp(state.T + 100);
 
   rngV.oninput = () => setVol(parseFloat(rngV.value));
   numV.onchange = () => {
@@ -1024,8 +1033,8 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     if (isFinite(v)) setVol(v);
     else syncControls();
   };
-  $<HTMLButtonElement>('#v-dec', box)!.onclick = () => setVol(state.V - 2);
-  $<HTMLButtonElement>('#v-inc', box)!.onclick = () => setVol(state.V + 2);
+  $<HTMLButtonElement>('#v-dec', box)!.onclick = () => setVol(state.V - 10);
+  $<HTMLButtonElement>('#v-inc', box)!.onclick = () => setVol(state.V + 10);
 
   // Lock mode selector
   $$<HTMLButtonElement>('[data-lock]', box).forEach((btn) => {
@@ -1049,36 +1058,36 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     if (preset === 'stp') {
       state.lock = 'none';
       state.nuA = 0;
-      state.nuB = 1.0;
+      state.nuB = 1;
       state.gasB = 'n2';
       state.T = 273;
-      state.V = 22.4;
+      state.V = 22;
     } else if (preset === 'boyle') {
       state.lock = 'T';
       state.T = 300;
-      state.V = 20;
-      state.nuA = 0.5;
-      state.nuB = 0.5;
+      state.V = 50;
+      state.nuA = 2;
+      state.nuB = 2;
     } else if (preset === 'charles') {
       state.nuA = 0;
-      state.nuB = 1.0;
+      state.nuB = 5;
       state.T = 300;
-      state.V = 15;
+      state.V = 40;
       state.lock = 'p';
       state.lockedP_kPa = currentPressureKPa();
     } else if (preset === 'he') {
       state.lock = 'none';
-      state.nuA = 1.0;
+      state.nuA = 5;
       state.nuB = 0;
       state.T = 300;
-      state.V = 20;
+      state.V = 50;
     } else if (preset === 'o2') {
       state.lock = 'none';
       state.gasB = 'o2';
       state.nuA = 0;
-      state.nuB = 1.0;
+      state.nuB = 5;
       state.T = 300;
-      state.V = 20;
+      state.V = 50;
     }
     resetParticles();
     syncControls();
@@ -1097,10 +1106,10 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
 
   $<HTMLButtonElement>('#gas-rs', box)!.onclick = () => {
     state.gasB = 'o2';
-    state.nuA = 0.5;
-    state.nuB = 0.5;
+    state.nuA = 2;
+    state.nuB = 2;
     state.T = 300;
-    state.V = 20;
+    state.V = 50;
     state.lock = 'none';
     state.limitWarning = '';
     state.running = true;
@@ -1127,15 +1136,17 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     return ev.clientX - rect.left;
   }
 
-  function isNearPiston(cx: number): boolean {
+  function isNearPiston(cx: number, extraTouch = false): boolean {
     const { pistonX } = getLayout(W, H);
-    return cx >= pistonX - 18 && cx <= pistonX + 52;
+    const pad = extraTouch ? 34 : 20;
+    return cx >= pistonX - pad && cx <= pistonX + 56 + (extraTouch ? 14 : 0);
   }
 
   const onPointerDown = (ev: PointerEvent) => {
     if (state.lock === 'V' || state.lock === 'p') return;
     const cx = canvasX(ev);
-    if (isNearPiston(cx)) {
+    if (isNearPiston(cx, ev.pointerType === 'touch')) {
+      ev.preventDefault();
       state.draggingPiston = true;
       cv.setPointerCapture(ev.pointerId);
       cv.style.cursor = 'ew-resize';
@@ -1146,9 +1157,9 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
   const onPointerMove = (ev: PointerEvent) => {
     const cx = canvasX(ev);
     if (state.draggingPiston) {
-      const { x0, maxW } = getLayout(W, H);
-      const nextV = ((cx - x0) / maxW) * V_MAX;
-      state.V = Math.min(V_MAX, Math.max(V_MIN, Math.round(nextV * 2) / 2));
+      const { x0, maxW, scaleV } = getLayout(W, H);
+      const nextV = ((cx - x0) / maxW) * scaleV;
+      state.V = Math.min(scaleV, Math.max(V_MIN, Math.round(nextV)));
       applyStateChange();
       return;
     }

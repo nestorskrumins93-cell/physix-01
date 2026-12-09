@@ -358,7 +358,8 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       const taisnst = audekls.getBoundingClientRect();
       const cx = x - taisnst.left;
       const cy = y - taisnst.top;
-      const virs = cx >= -12 && cx <= taisnst.width + 12 && cy >= -12 && cy <= 232;
+      const maxKedesY = taisnst.width < 480 ? 190 : 232;
+      const virs = cx >= -12 && cx <= taisnst.width + 12 && cy >= -12 && cy <= maxKedesY;
 
       if (!virs) {
         return { ...v, x, y, virsAudekla: false, merkaIndekss: null };
@@ -482,12 +483,13 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
     let animacijaId = 0;
     let ieprieksejaisLaiks = performance.now();
     let platums = 640;
-    const augstums = 415;
+    let augstums = 415;
 
     const pielagotIzmeru = () => {
       const vecakaPlatums = audekls.parentElement?.clientWidth || 640;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      platums = Math.max(290, vecakaPlatums);
+      platums = Math.max(260, vecakaPlatums);
+      augstums = platums < 480 ? 340 : 415;
       audekls.width = Math.round(platums * dpr);
       audekls.height = Math.round(augstums * dpr);
       audekls.style.height = `${augstums}px`;
@@ -875,11 +877,12 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       const kondDala = U0 > 0 ? st.kondensatoraSpriegums / U0 : 0;
       const aktivaVilksana = vilksanaRef.current?.aktiva ? vilksanaRef.current : null;
 
-      const x0 = Math.max(44, platums * 0.1);
+      const siaurs = platums < 480;
+      const x0 = Math.max(siaurs ? 48 : 44, platums * 0.11);
       const kw = Math.min(platums - 2 * x0, 500);
       const xK = (platums - kw) / 2;
-      const y0 = 32;
-      const kh = 166;
+      const y0 = siaurs ? 26 : 32;
+      const kh = siaurs ? 132 : 166;
       const xL = xK + kw;
 
       if (aktSleg === 'virkne' || slodzes.length <= 1) {
@@ -1021,16 +1024,16 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       }
       konteksts.fillStyle = '#94a3b8';
       konteksts.font = '600 10px system-ui, sans-serif';
-      konteksts.fillText(aktRez === 'ac' ? `~ ${U0}V` : `= ${U0}V`, xK - 28, avotsY + 4);
+      konteksts.fillText(aktRez === 'ac' ? `~ ${U0}V` : `= ${U0}V`, Math.max(24, xK - 28), avotsY + 4);
 
       st.moduluZonas = moduluZonas;
       st.vietas = vietas;
 
       // 2. Reāllaika grafiks u(t) un i(t)
-      const gx0 = 42;
-      const gy0 = 248;
-      const gw = platums - 60;
-      const gh = 142;
+      const gx0 = siaurs ? 28 : 42;
+      const gy0 = siaurs ? 196 : 248;
+      const gw = platums - (siaurs ? 40 : 60);
+      const gh = siaurs ? 124 : 142;
       const gVidus = gy0 + gh / 2;
 
       konteksts.strokeStyle = '#334155';
@@ -1042,20 +1045,22 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       konteksts.stroke();
 
       konteksts.fillStyle = '#94a3b8';
-      konteksts.font = '11px system-ui, sans-serif';
+      konteksts.font = siaurs ? '10px system-ui, sans-serif' : '11px system-ui, sans-serif';
       konteksts.textAlign = 'left';
-      konteksts.fillText('0', gx0 - 14, gVidus + 4);
+      konteksts.fillText('0', gx0 - 12, gVidus + 4);
       konteksts.fillStyle = '#38bdf8';
-      konteksts.fillText(irTaisngriezis ? '--- u_ac (V)' : '— u(t) (V)', gx0 + 8, gy0 + 14);
+      konteksts.fillText(irTaisngriezis ? '--- u_ac' : '— u(t) (V)', gx0 + 8, gy0 + 14);
       if (irTaisngriezis) {
         konteksts.fillStyle = '#22c55e';
-        konteksts.fillText('— u_dc (V)', gx0 + 88, gy0 + 14);
+        konteksts.fillText('— u_dc', gx0 + (siaurs ? 64 : 84), gy0 + 14);
       }
       konteksts.fillStyle = '#fb923c';
-      konteksts.fillText('— i(t) (A)', gx0 + (irTaisngriezis ? 166 : 86), gy0 + 14);
+      konteksts.fillText(siaurs ? '— i(t)' : '— i(t) (A)', gx0 + (irTaisngriezis ? (siaurs ? 116 : 156) : 84), gy0 + 14);
       if (partraukums) {
         konteksts.fillStyle = '#ef4444';
-        konteksts.fillText(irPargajisDrosinatajs ? 'Ķēde pārtraukta: drošinātājs pārgājis' : 'Ķēde atvērta (slēdzis)', gx0 + (irTaisngriezis ? 240 : 170), gy0 + 14);
+        konteksts.textAlign = 'right';
+        konteksts.fillText(irPargajisDrosinatajs ? 'Drošinātājs pārgājis' : 'Slēdzis atvērts', gx0 + gw - 6, gy0 + 14);
+        konteksts.textAlign = 'left';
       }
 
       const punkti = st.vesture;
@@ -1190,6 +1195,19 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         .ms-spoks.dzest { border-color: var(--bad, #ef4444); color: var(--bad, #ef4444); }
         .ms-spoks svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; }
         @media (max-width: 960px) { .ms-augseja { grid-template-columns: 1fr; } }
+        @media (max-width: 640px) {
+          .ms-sim { gap: 10px; }
+          .ms-palete-bloks, .ms-bloks { padding: 10px; border-radius: 12px; }
+          .ms-palete { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+          .ms-mod-poga { padding: 7px 4px; font-size: .74rem; gap: 3px; }
+          .ms-mod-poga svg { width: 21px; height: 21px; }
+          .ms-seg { width: 100%; justify-content: space-between; }
+          .ms-seg button { flex: 1; padding: 8px 6px; font-size: .78rem; min-height: 38px; }
+          .ms-pogas { width: 100%; }
+          .ms-poga { flex: 1; min-height: 40px; font-size: .8rem; padding: 6px 8px; }
+          .ms-formulas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+          .ms-spoks { transform: translate(-50%, -140%); }
+        }
       `}</style>
 
       {/* Velkamo moduļu palete */}

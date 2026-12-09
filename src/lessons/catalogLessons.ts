@@ -53,7 +53,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
     dalas: [
       {
         nosaukums: '1. Kustība un ātrums',
-        sim: { id: 'motion', label: 'Atvērt ātruma simulāciju' },
+        sim: { id: 'motion', label: 'Atvērt kustības simulāciju' },
         slaidi: [
           {
             virsraksts: 'Kas ir mehāniskā kustība?',
@@ -107,6 +107,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
       },
       {
         nosaukums: '2. Paātrinājums',
+        sim: { id: 'motion', label: 'Atvērt kustības un paātrinājuma simulāciju' },
         slaidi: [
           {
             virsraksts: 'Kas ir paātrinājums?',

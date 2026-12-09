@@ -147,56 +147,173 @@ export const sims: SimDef<any>[] = [
     },
   },
 
-  /* ---------- Vienmērīga kustība ---------- */
+  /* ---------- Vienmērīga un paātrināta kustība ---------- */
   {
     id: 'motion',
     icon: icon('rocket', 24),
-    title: 'Vienmērīga kustība',
-    desc: 'Maini ātrumu un vēro, kā ceļš aug līdzmērīgi ar laiku.',
-    theory: 's = v·t',
+    title: 'Vienmērīga un paātrināta kustība',
+    desc: 'Pēti un salīdzini vienmērīgu kustību (a = 0) ar paātrinātu kustību (a > 0) ceļa s(t) un ātruma v(t) grafikos.',
+    theory: 'v = v₀ + a·t · s = v₀·t + a·t² / 2',
     free: true,
-    params: [{ id: 'v', label: 'Ātrums', unit: 'm/s', min: 0.1, max: 100000, step: 1, value: 10 }],
+    params: [
+      {
+        id: 'rezims',
+        type: 'select',
+        label: 'Kustības veids',
+        options: [
+          ['salidzinat', 'Salīdzināt abas (a = 0 pret a > 0)'],
+          ['vienmeriga', 'Vienmērīga kustība (a = 0)'],
+          ['paatrinata', 'Paātrināta kustība (a > 0)'],
+        ],
+        value: 'salidzinat',
+      },
+      { id: 'v', label: 'Sākuma ātrums v₀', unit: 'm/s', min: 0, max: 100000, step: 1, value: 10 },
+      { id: 'a', label: 'Paātrinājums a', unit: 'm/s²', min: 0, max: 10000, step: 0.5, value: 2 },
+    ],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
       st.t = Math.min(3600, st.t + dt);
     },
     isIdle: (st) => st.t >= 3600,
     draw(ctx, W, H, p, st, c: Palette) {
-      const gw = Math.min(W - 120, 360);
-      const gx = 60;
-      const gy0 = 150;
-      const gh = 120;
-      const tSpan = st.t > 60 ? Math.ceil(st.t / 60) * 60 : 60;
+      const rez = p.rezims || 'salidzinat';
+      const aEff = rez === 'vienmeriga' ? 0 : p.a;
+      const tSpan = st.t > 20 ? Math.ceil(st.t / 20) * 20 : 20;
       const k = Math.min(1, st.t / tSpan);
-      line(ctx, gx, gy0, gx + gw, gy0, c.muted, 1);
-      line(ctx, gx, gy0, gx, gy0 - gh, c.muted, 1);
-      line(ctx, gx, gy0, gx + gw, gy0 - gh, c.accent2, 2);
-      dot(ctx, gx + gw * k, gy0 - gh * k, 6, c.warn);
-      text(ctx, 't (s)', gx + gw - 26, gy0 + 16, c.muted);
-      text(ctx, 's (m)', gx - 40, gy0 - gh + 4, c.muted);
-      text(ctx, 's–t grafiks', gx + gw + 10, gy0 - gh / 2, c.muted);
-      const ry = H - 70;
-      const x0 = 60;
-      const rw = W - 120;
-      line(ctx, x0, ry + 20, x0 + rw, ry + 20, c.border, 3);
-      for (let idx = 0; idx <= 5; idx++) {
-        const ti = (tSpan * idx) / 5;
-        const xx = x0 + (rw * idx) / 5;
-        line(ctx, xx, ry + 20, xx, ry + 28, c.muted, 1);
-        text(ctx, `${fmt(ti * p.v)} m`, xx, ry + 44, c.muted, 11, 'center');
+
+      const sMax = Math.max(1, p.v * tSpan + 0.5 * aEff * tSpan * tSpan);
+      const vMax = Math.max(1, p.v + aEff * tSpan);
+
+      // Divi grafiki augšpusē: s(t) pa kreisi un v(t) pa labi
+      const padL = 38;
+      const padR = 14;
+      const gap = W < 440 ? 28 : 42;
+      const gw = Math.max(85, (W - padL - padR - gap) / 2);
+      const gy0 = 122;
+      const gh = 92;
+      const gx1 = padL;
+      const gx2 = padL + gw + gap;
+
+      // 1) s–t grafiks
+      line(ctx, gx1, gy0, gx1 + gw, gy0, c.muted, 1);
+      line(ctx, gx1, gy0, gx1, gy0 - gh, c.muted, 1);
+      text(ctx, 's (m)', gx1 - 4, gy0 - gh - 8, c.muted, 11);
+      text(ctx, `${tSpan} s`, gx1 + gw - 16, gy0 + 13, c.muted, 10);
+
+      if (rez === 'salidzinat' || rez === 'vienmeriga') {
+        const s1End = p.v * tSpan;
+        line(ctx, gx1, gy0, gx1 + gw, gy0 - (s1End / sMax) * gh, c.accent, 2.2);
+        const s1Now = p.v * st.t;
+        dot(ctx, gx1 + gw * k, gy0 - (s1Now / sMax) * gh, 5, c.accent);
       }
-      const cx = x0 + rw * k;
-      ctx.fillStyle = c.accent;
-      ctx.fillRect(cx - 22, ry - 2, 44, 18);
-      ctx.fillRect(cx - 12, ry - 14, 24, 14);
-      dot(ctx, cx - 12, ry + 18, 5, c.text);
-      dot(ctx, cx + 12, ry + 18, 5, c.text);
+      if (rez === 'salidzinat' || rez === 'paatrinata') {
+        ctx.strokeStyle = c.accent2;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 28; i++) {
+          const ti = (tSpan * i) / 28;
+          const si = p.v * ti + 0.5 * aEff * ti * ti;
+          const px = gx1 + (gw * i) / 28;
+          const py = gy0 - (si / sMax) * gh;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        const s2Now = p.v * st.t + 0.5 * aEff * st.t * st.t;
+        dot(ctx, gx1 + gw * k, gy0 - (s2Now / sMax) * gh, 5, c.warn);
+      }
+
+      // 2) v–t grafiks
+      line(ctx, gx2, gy0, gx2 + gw, gy0, c.muted, 1);
+      line(ctx, gx2, gy0, gx2, gy0 - gh, c.muted, 1);
+      text(ctx, 'v (m/s)', gx2 - 4, gy0 - gh - 8, c.muted, 11);
+      text(ctx, `${tSpan} s`, gx2 + gw - 16, gy0 + 13, c.muted, 10);
+
+      if (rez === 'salidzinat' || rez === 'vienmeriga') {
+        const py = gy0 - (p.v / vMax) * gh;
+        line(ctx, gx2, py, gx2 + gw, py, c.accent, 2.2);
+        dot(ctx, gx2 + gw * k, py, 5, c.accent);
+      }
+      if (rez === 'salidzinat' || rez === 'paatrinata') {
+        const yStart = gy0 - (p.v / vMax) * gh;
+        const yEnd = gy0 - ((p.v + aEff * tSpan) / vMax) * gh;
+        line(ctx, gx2, yStart, gx2 + gw, yEnd, c.accent2, 2.4);
+        const v2Now = p.v + aEff * st.t;
+        dot(ctx, gx2 + gw * k, gy0 - (v2Now / vMax) * gh, 5, c.warn);
+      }
+
+      // Leģenda augšpusē pa labi
+      if (rez === 'salidzinat') {
+        text(ctx, '— Vienmērīga (a=0)', gx1 + 36, 16, c.accent, 10);
+        text(ctx, '— Paātrināta', gx2 + 46, 16, c.accent2, 10);
+      } else {
+        text(ctx, rez === 'vienmeriga' ? 'Vienmērīga kustība (a = 0)' : `Paātrināta kustība (a = ${fmt(aEff)} m/s²)`, gx1 + 38, 16, rez === 'vienmeriga' ? c.accent : c.accent2, 11);
+      }
+
+      // 3) Ceļa josla ar auto
+      const ry = H - 38;
+      const x0 = 38;
+      const rw = Math.max(120, W - 76);
+      line(ctx, x0, ry + 14, x0 + rw, ry + 14, c.border, 3);
+      const tickCount = W < 440 ? 3 : 4;
+      for (let idx = 0; idx <= tickCount; idx++) {
+        const dTick = (sMax * idx) / tickCount;
+        const xx = x0 + (rw * idx) / tickCount;
+        line(ctx, xx, ry + 14, xx, ry + 20, c.muted, 1);
+        text(ctx, `${fmt(dTick)} m`, xx, ry + 32, c.muted, 10, 'center');
+      }
+
+      const zimetAuto = (sxPos: number, yBase: number, krasa: string, irPaatrinajums: boolean) => {
+        const cx = x0 + rw * Math.min(1, Math.max(0, sxPos / sMax));
+        ctx.fillStyle = krasa;
+        ctx.fillRect(cx - 18, yBase - 14, 36, 12);
+        ctx.fillRect(cx - 10, yBase - 23, 20, 9);
+        dot(ctx, cx - 10, yBase - 2, 4, c.text);
+        dot(ctx, cx + 10, yBase - 2, 4, c.text);
+        if (irPaatrinajums && aEff > 0) {
+          arrow(ctx, cx + 20, yBase - 10, cx + 38, yBase - 10, c.warn, 2);
+        }
+      };
+
+      const s1 = p.v * st.t;
+      const s2 = p.v * st.t + 0.5 * aEff * st.t * st.t;
+      if (rez === 'salidzinat') {
+        zimetAuto(s1, ry - 26, c.accent, false);
+        zimetAuto(s2, ry + 10, c.accent2, true);
+      } else if (rez === 'vienmeriga') {
+        zimetAuto(s1, ry + 10, c.accent, false);
+      } else {
+        zimetAuto(s2, ry + 10, c.accent2, true);
+      }
     },
-    read: (p, st) => [
-      ['Laiks', `${fmt(st.t)} s`],
-      ['Ātrums', `${fmt(p.v)} m/s`],
-      ['Nobrauktais ceļš', `${fmt(p.v * st.t)} m`],
-    ],
+    read: (p, st) => {
+      const rez = p.rezims || 'salidzinat';
+      const aEff = rez === 'vienmeriga' ? 0 : p.a;
+      const s1 = p.v * st.t;
+      const v2 = p.v + aEff * st.t;
+      const s2 = p.v * st.t + 0.5 * aEff * st.t * st.t;
+      if (rez === 'vienmeriga') {
+        return [
+          ['Laiks t', `${fmt(st.t)} s`],
+          ['Ātrums v (nemainīgs)', `${fmt(p.v)} m/s`],
+          ['Ceļš s = v₀·t', `${fmt(s1)} m`],
+        ];
+      }
+      if (rez === 'paatrinata') {
+        return [
+          ['Laiks t', `${fmt(st.t)} s`],
+          ['Ātrums v(t)', `${fmt(v2)} m/s`],
+          ['Paātrinājums a', `${fmt(aEff)} m/s²`],
+          ['Ceļš s(t)', `${fmt(s2)} m`],
+        ];
+      }
+      return [
+        ['Vienmērīgi: s₁', `${fmt(s1)} m (${fmt(p.v)} m/s)`],
+        ['Paātrināti: s₂', `${fmt(s2)} m (${fmt(v2)} m/s)`],
+        ['Starpība Δs', `${fmt(s2 - s1)} m`],
+        ['Laiks t', `${fmt(st.t)} s`],
+      ];
+    },
   },
 
   /* ---------- Ņūtona likumi ---------- */
@@ -517,10 +634,25 @@ export const simEQ: Record<string, SimEqFn> = {
       ['Nokrītošais ceļš tagad', 's = g·t² / 2', `s = ${qfmt(p.g)} · ${qfmt(t)}² / 2 = ${qfmt((p.g * t * t) / 2)} m`],
     ];
   },
-  motion: (p, st) => [
-    ['Ceļš', 's = v·t', `s = ${qfmt(p.v)} · ${qfmt(st.t)} = ${qfmt(p.v * st.t)} m`],
-    ['Ātrums (nemainīgs)', 'v = s / t', `v = ${qfmt(p.v * st.t)} / ${qfmt(st.t || 1)} = ${qfmt(p.v)} m/s`],
-  ],
+  motion: (p, st) => {
+    const rez = p.rezims || 'salidzinat';
+    const aEff = rez === 'vienmeriga' ? 0 : p.a;
+    const t = st.t;
+    const vNow = p.v + aEff * t;
+    const s1 = p.v * t;
+    const s2 = p.v * t + 0.5 * aEff * t * t;
+    if (rez === 'vienmeriga') {
+      return [
+        ['Ceļš (vienmērīga kustība)', 's = v₀·t', `s = ${qfmt(p.v)} · ${qfmt(t)} = ${qfmt(s1)} m`],
+        ['Ātrums (nemainīgs)', 'v = s / t', `v = ${qfmt(s1)} / ${qfmt(t || 1)} = ${qfmt(p.v)} m/s`],
+      ];
+    }
+    return [
+      ['Ātrums paātrinātā kustībā', 'v = v₀ + a·t', `v = ${qfmt(p.v)} + ${qfmt(aEff)} · ${qfmt(t)} = ${qfmt(vNow)} m/s`],
+      ['Ceļš paātrinātā kustībā', 's = v₀·t + a·t² / 2', `s = ${qfmt(p.v)}·${qfmt(t)} + ${qfmt(aEff)}·${qfmt(t)}² / 2 = ${qfmt(s2)} m`],
+      ['Ceļš vienmērīgā kustībā (a = 0)', 's₁ = v₀·t', `s₁ = ${qfmt(p.v)} · ${qfmt(t)} = ${qfmt(s1)} m`],
+    ];
+  },
   newton: (p, st) => {
     const Fr = Math.max(0, p.F - p.Fb);
     const a = Fr / p.m;
