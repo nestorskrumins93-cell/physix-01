@@ -85,14 +85,14 @@ async function html(md: string, atbildes = true): Promise<string> {
   else h = h.replace(/^<p>.*?<\/p>/, (p) => p.replace(/ · /g, '<i class="sep"></i>'));
   // PhET saite -> poga, kas atver simulāciju turpat lapā
   h = h.replace(
-    /<a href="https:\/\/phet\.colorado\.edu\/en\/simulations\/([a-z-]+)">([^<]+)<\/a>/g,
+    /<a href="https:\/\/phet\.colorado\.edu\/en\/simulations\/([a-z-]+)">(?:<span[^>]*>)?([^<]+)(?:<\/span>)?<\/a>/g,
     '<button type="button" class="btn sm phet" data-sim="$1">Atvērt: $2</button>'
   );
   return h.replace(/<a href="http/g, '<a target="_blank" rel="noopener" href="http');
 }
 
 /* ---------- Interaktivitāte nodarbībā ---------- */
-function interaktivs(el: HTMLElement): void {
+function interaktivs(el: HTMLElement, pool: string[], teksts: string): void {
   // 1) Sadaļas (#### Teorija, Paškontrole …) kā cilnes
   const h4 = [...el.querySelectorAll('h4')];
   if (h4.length > 1) {
@@ -121,44 +121,16 @@ function interaktivs(el: HTMLElement): void {
     radi(0);
   }
 
-  // 2) Saraksta jautājumi ar atbildi -> pašpārbaudes kartītes
-  const rezultats = document.createElement('p');
-  rezultats.className = 'pasparb';
-  let zin = 0,
-    atb = 0;
-  const jaut = [...el.querySelectorAll('li')].filter((li) => li.querySelector('.atb'));
-  const skaits = () =>
-    (rezultats.innerHTML = `Pašpārbaude: <b>${zin}</b> no ${jaut.length} zināji${atb < jaut.length ? `<i class="sep"></i>atlikuši ${jaut.length - atb}` : ''}`);
-  jaut.forEach((li) => {
-    li.classList.add('jaut');
-    const pogas = document.createElement('div');
-    pogas.className = 'jaut-pogas';
-    pogas.innerHTML = '<button type="button" class="btn sm">Rādīt atbildi</button>';
-    li.appendChild(pogas);
-    pogas.firstElementChild!.addEventListener('click', () => {
-      li.querySelectorAll('.atb').forEach((a) => a.classList.add('vala'));
-      pogas.innerHTML =
-        '<button type="button" class="btn sm ok-b">Zināju</button><button type="button" class="btn sm">Vēl jāmācās</button>';
-      pogas.querySelectorAll('button').forEach((b, k) =>
-        b.addEventListener('click', () => {
-          atb++;
-          if (k === 0) zin++;
-          li.classList.add(k === 0 ? 'zinu' : 'nezinu');
-          pogas.remove();
-          skaits();
-        })
-      );
-    });
-  });
-  if (jaut.length) {
-    skaits();
-    el.appendChild(rezultats);
-  }
+  // 2) Galvenais izcelts, teorijas rindkopu pirmais teikums treknrakstā
+  galvenais(el);
 
-  // 3) Pārējās atbildes atver ar pieskārienu
-  el.querySelectorAll<HTMLElement>('.atb').forEach((a) => (a.onclick = () => a.classList.toggle('vala')));
+  // 3) Jautājumi kā viktorīna
+  viktorina(el, pool);
 
-  // 4) PhET simulācija lapā
+  // 4) Simulācija ar piemēru, ja nodarbībā tādas vēl nav
+  if (!el.querySelector('.phet')) simulacija(el, teksts);
+
+  // 5) PhET simulācija lapā
   el.querySelectorAll<HTMLButtonElement>('.phet').forEach((b) => {
     b.onclick = () => {
       const s = b.dataset.sim;
@@ -168,6 +140,175 @@ function interaktivs(el: HTMLElement): void {
       b.replaceWith(f);
     };
   });
+}
+
+/* ---------- Galvenais ---------- */
+function galvenais(el: HTMLElement): void {
+  const merkis = [...el.querySelectorAll('p')].find((p) => p.textContent?.startsWith('Mērķis.'));
+  const cilnes = [...(el.querySelector('.seg-tabs')?.children || [])];
+  const kops = el.querySelectorAll(':scope > section')[cilnes.findIndex((c) => c.textContent === 'Kopsavilkums')];
+  if (merkis) {
+    const box = document.createElement('div');
+    box.className = 'galvenais';
+    box.innerHTML =
+      `<b>Galvenais:</b> ${esc(merkis.textContent!.replace('Mērķis.', '').trim())}` +
+      (kops?.querySelector('ul') ? `<ul>${kops.querySelector('ul')!.innerHTML}</ul>` : '');
+    merkis.replaceWith(box);
+    el.prepend(box);
+  }
+  // teorijas rindkopām bez treknraksta: pirmais teikums treknrakstā
+  el.querySelectorAll<HTMLParagraphElement>(':scope > p, :scope > section > p').forEach((p) => {
+    if (p.children.length || (p.textContent || '').length < 60) return;
+    p.innerHTML = p.innerHTML.replace(/^(.+?[.!?])(?=\s+[A-ZĀČĒĢĪĶĻŅŠŪŽ]|$)/, '<strong>$1</strong>');
+  });
+}
+
+/* ---------- Viktorīna ---------- */
+const skaitlis = (t: string): number | null => {
+  const m = t.match(/-?\d+(?:[.,]\d+)?/g);
+  return m && m.length === 1 && !/[⁰¹²³⁴⁵⁶⁷⁸⁹]|·\s?10/.test(t) ? parseFloat(m[0].replace(',', '.')) : null;
+};
+const jaukt = <T,>(a: T[]): T[] => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+
+function viktorina(el: HTMLElement, pool: string[]): void {
+  // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
+  el.querySelectorAll('p').forEach((p) => {
+    if (!/^Pārbaudi sevi\./.test(p.textContent || '') || !p.querySelector('.atb')) return;
+    const dalas = p.innerHTML.replace(/<strong>Pārbaudi sevi\.<\/strong>/, '').split(/\(\d+\)\s*/).filter((x) => x.trim());
+    const ol = document.createElement('ol');
+    ol.innerHTML = dalas.map((d) => `<li>${d}</li>`).join('');
+    const h = document.createElement('p');
+    h.innerHTML = '<strong>Pārbaudi sevi</strong>';
+    p.replaceWith(h, ol);
+  });
+
+  // "Uzdevumi ar atbildēm" / "Piemēri": risinājums aiz pogas
+  el.querySelectorAll('ol').forEach((ol) => {
+    const prev = ol.previousElementSibling;
+    if (!prev?.classList.contains('galvenais') && !/^(Uzdevumi ar atbildēm|Pārbaudes darba paraugs|Piemēri)/.test(prev?.textContent || '')) return;
+    ol.querySelectorAll('li').forEach((li) => {
+      if (li.querySelector('.atb')) return;
+      const m = li.innerHTML.match(/^([\s\S]+?:)\s([\s\S]+)$/);
+      if (!m) return;
+      li.innerHTML = `${m[1]} <button type="button" class="btn sm">Rādīt risinājumu</button><span class="risin" hidden>${m[2]}</span>`;
+      const b = li.querySelector('button')!;
+      b.onclick = () => {
+        b.remove();
+        li.querySelector<HTMLElement>('.risin')!.hidden = false;
+      };
+    });
+  });
+
+  const jaut = [...el.querySelectorAll('li')].filter((li) => li.querySelector('.atb'));
+  if (!jaut.length) return;
+  const rez = document.createElement('p');
+  rez.className = 'pasparb';
+  let pareizi = 0,
+    atbildeti = 0;
+  const skaits = () =>
+    (rez.innerHTML =
+      `Pareizi: <b>${pareizi}</b> no ${jaut.length}` +
+      (atbildeti === jaut.length ? `<i class="sep"></i>${pareizi === jaut.length ? 'Lieliski!' : 'Atkārto sarkanos jautājumus'}` : ''));
+
+  jaut.forEach((li) => {
+    const atbEl = li.querySelector('.atb')!;
+    const pilna = atbEl.textContent!.replace(/^\(|\.\)$/g, '');
+    atbEl.remove();
+    li.classList.add('jaut');
+    const box = document.createElement('div');
+    box.className = 'jaut-pogas';
+    li.appendChild(box);
+    const beigt = (ok: boolean) => {
+      atbildeti++;
+      if (ok) pareizi++;
+      li.classList.add(ok ? 'zinu' : 'nezinu');
+      box.innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? 'Pareizi!' : 'Nepareizi.'}</span> Atbilde: <strong>${esc(pilna)}</strong>`;
+      skaits();
+    };
+
+    const sk = skaitlis(pilna);
+    const jaNe = /^(Jā|Nē)(?=[,.\s]|$)/.exec(pilna);
+    if (sk !== null && pilna.length < 50) {
+      // skaitliska atbilde
+      box.innerHTML = '<input type="text" inputmode="decimal" placeholder="Tava atbilde"><button type="button" class="btn sm">Pārbaudīt</button>';
+      const inp = box.querySelector('input')!;
+      let meginajumi = 0;
+      const parbaudit = () => {
+        const v = parseFloat(inp.value.replace(',', '.'));
+        if (isNaN(v)) return;
+        const ok = Math.abs(v - sk) <= Math.max(0.03 * Math.abs(sk), 0.01);
+        if (ok || ++meginajumi >= 2) beigt(ok);
+        else {
+          inp.value = '';
+          inp.placeholder = 'Mēģini vēlreiz';
+        }
+      };
+      box.querySelector('button')!.onclick = parbaudit;
+      inp.onkeydown = (e) => e.key === 'Enter' && parbaudit();
+    } else {
+      // izvēles varianti: Jā/Nē vai pareizā + 2 citas atbildes no tēmas
+      const pareiza = jaNe ? jaNe[1] : pilna;
+      const varianti = jaNe ? ['Jā', 'Nē'] : jaukt([pareiza, ...jaukt(pool.filter((x) => x !== pilna)).slice(0, 2)]);
+      box.innerHTML = varianti.map((v) => `<button type="button" class="btn sm variants">${esc(v)}</button>`).join('');
+      if (varianti.length > 1) box.querySelectorAll('button').forEach((b) => (b.onclick = () => beigt(b.textContent === pareiza)));
+      else {
+        box.innerHTML = '<button type="button" class="btn sm">Rādīt atbildi</button>';
+        box.querySelector('button')!.onclick = () => {
+          box.innerHTML = `Atbilde: <strong>${esc(pilna)}</strong> <button type="button" class="btn sm ok-b">Zināju</button><button type="button" class="btn sm">Nezināju</button>`;
+          box.querySelectorAll('button').forEach((b, k) => (b.onclick = () => beigt(k === 0)));
+        };
+      }
+    }
+  });
+  skaits();
+  el.appendChild(rez);
+}
+
+/* ---------- Simulācija ar piemēru ---------- */
+// [atslēgvārdi, 'app' | PhET nosaukums, id, piemērs]
+const SIM: [RegExp, string, string, string][] = [
+  [/brīv\S* kriš|sviedien/i, 'app', 'freefall', 'Iestati h = 45 m un g = 9,81 m/s². Vispirms aprēķini t = √(2h/g) ≈ 3,0 s, tad palaid simulāciju un pārbaudi.'],
+  [/slīp\S* plakn/i, 'app', 'incline', 'Iestati α = 30° un μ = 0,2. Aprēķini a = g(sin α − μ cos α) ≈ 3,2 m/s² un salīdzini ar simulāciju.'],
+  [/svārst(s|a|u)\b|svārstību periods|matemātisk/i, 'app', 'pendulum', 'Iestati L = 1 m. Pēc T = 2π√(L/g) periods ≈ 2,0 s. Palielini L četras reizes: kā mainās T? (Divkāršojas.)'],
+  [/Keplera/i, 'keplers-laws', '', 'Novēro, kur planēta kustas ātrāk: perihēlijā vai afēlijā? Salīdzini ar otro Keplera likumu.'],
+  [/sadurs|impuls/i, 'collision-lab', '', 'Saduri 1 kg bumbu ar 2 m/s pret 1 kg bumbu mierā. Pārbaudi, ka kopējais impulss pirms un pēc ir 2 kg·m/s.'],
+  [/huka|elastīb/i, 'hookes-law', '', 'Iestati atsperes stingumu k = 200 N/m un spēku 10 N. Pēc Huka likuma pagarinājums Δl = F/k = 5 cm. Pārbaudi.'],
+  [/arhimēd|peld/i, 'buoyancy', '', 'Iegremdē 1 L tilpuma bloku ūdenī. Arhimēda spēks F = ρgV ≈ 10 N. Pārbaudi ar dinamometru simulācijā.'],
+  [/lielu ātrumu|elementārdaļ|fundamentāl|pauli/i, '', '', ''],
+  [/elektrizāc|lādēt|lādiņ|elektrostat|elektriskais lauks/i, 'balloons-and-static-electricity', '', 'Paberzē balonu pret džemperi un pietuvini sienai. Kāpēc balons pielīp? (Lādiņi sadalās, pretēji lādiņi pievelkas.)'],
+  [/siltumstarojum|luminisc/i, 'blackbody-spectrum', '', 'Iestati Saules temperatūru 5800 K: maksimums ap 500 nm. Samazini līdz 3000 K: kur pārvietojas maksimums? (Uz IS pusi.)'],
+  [/radioakt|pussabrukš|kodol|izotop|nuklon/i, 'build-a-nucleus', '', 'Uzbūvē kodolu ar 2 protoniem un 2 neitroniem (hēlijs). Pievieno vēl neitronus: kad kodols kļūst nestabils?'],
+  [/atom|spektr|Bora (teorij|model|postul)|fotoefekt|kvant|lāzer|rentgen|elektron/i, 'models-of-the-hydrogen-atom', '', 'Izvēlies Bora modeli un apstaro atomu. Kura pāreja dod sarkano līniju 656 nm? (3 → 2.)'],
+  [/interferenc|difrakc|polariz|hologr/i, 'wave-interference', '', 'Ieslēdz divas spraugas ar gaismu. Samazini attālumu starp spraugām: kā mainās joslu platums? (Pieaug.)'],
+  [/lēc|spoguļ|attēls\b|acs\b|teleskop|mikroskop|lupa/i, 'geometric-optics', '', 'Novieto priekšmetu 2F attālumā no lēcas. Attēls ir tikpat liels un apgriezts. Pārbaudi ar lēcas formulu.'],
+  [/lauš|atstaroš|gaism|dispersij|prizm/i, 'app', 'refraction', 'Iestati n₁ = 1, n₂ = 1,5 un α = 30°. Pēc Snella likuma β ≈ 19,5°. Pārbaudi simulācijā.'],
+  [/maiņstrāv|kontūr/i, 'circuit-construction-kit-ac', '', 'Saslēdz spuldzīti ar maiņsprieguma avotu un novēro strāvas grafiku: tā mainās kā sinusoīda.'],
+  [/magnēt|indukc|ģenerator|transformator|motor/i, 'faradays-electromagnetic-lab', '', 'Kustini magnētu caur spoli un novēro spuldzīti. Kad strāva rodas un kad ne? (Tikai kustoties.)'],
+  [/elektr|strāv|spriegum|pretestīb|slēgum|lādiņ/i, 'app', 'circuit', 'Saslēdz 6 V avotu un 12 Ω rezistoru. Pēc Oma likuma I = U/R = 0,5 A. Pārbaudi ar ampērmetru.'],
+  [/gravitāc|pavadoņ|orbīt|kosmisk|ķermeņa svar|bezsvar/i, 'gravity-and-orbits', '', 'Izslēdz gravitāciju un novēro, kā Zeme aiziet taisni. Ieslēdz atpakaļ: gravitācija ir centrtieces spēks.'],
+  [/enerģij|mehānisk\S* darb|jauda|lietderīb/i, 'energy-skate-park-basics', '', 'Palaid skeitbordistu no 5 m augstuma. Pēc v = √(2gh) apakšā ātrums ≈ 10 m/s. Pārbaudi ar ātruma mērītāju.'],
+  [/ņūton\S* likum|spēk(s|a|i|u)\b|berz|inerc/i, 'app', 'newton', 'Iestati F = 20 N, berzi 6 N, m = 4 kg. Aprēķini a = (F − Fb)/m = 3,5 m/s² un salīdzini.'],
+  [/paātrin|kustīb|ātrum|pārvietojum|ceļ/i, 'app', 'motion', 'Iestati v₀ = 0 un a = 2 m/s². Pēc 5 s ātrumam jābūt 10 m/s un ceļam 25 m. Pārbaudi.'],
+  [/skaņ|vil(ņ|n)|frekvenc|svārstīb/i, 'app', 'waves', 'Iestati f = 2 Hz un v = 4 m/s. Viļņa garums λ = v/f = 2 m. Pārbaudi simulācijā.'],
+  [/siltum|temperatūr|kušan|iztvaik|vārīš|kurināmais|izplešan|vielas uzbūv/i, 'states-of-matter-basics', '', 'Sildi ūdeni un novēro molekulas. Kas notiek ar to kustību, kad temperatūra pieaug? (Tā kļūst ātrāka.)'],
+  [/blīvum|masa|tilpum/i, 'density', '', 'Novieto 5 kg bloku ūdenī un nolasi tilpumu. Aprēķini ρ = m/V un pārbaudi, vai bloks peld.'],
+  [/zvaigzn|galakt|visum|planēt|Saule/i, 'gravity-and-orbits', '', 'Palielini Saules masu divreiz. Kā mainās Zemes orbīta? (Tā kļūst mazāka un ātrāka.)'],
+];
+
+function simulacija(el: HTMLElement, teksts: string): void {
+  const nos = teksts.split('\n')[0];
+  if (/kopsavilkums|pārbaudes darbs/i.test(nos)) return;
+  const s = SIM.find(([re]) => re.test(nos));
+  if (!s || !s[1]) return;
+  const [, kur, id, piemers] = s;
+  const box = document.createElement('div');
+  box.className = 'sim-piemers';
+  box.innerHTML =
+    `<h4>Simulācija ar piemēru</h4><p>${esc(piemers)}</p>` +
+    (kur === 'app'
+      ? `<a class="btn sm" href="#/simulacijas/${id}">Atvērt simulāciju</a>`
+      : `<button type="button" class="btn sm phet" data-sim="${kur}">Atvērt simulāciju</button>`);
+  el.appendChild(box);
 }
 
 /* ---------- Skati ---------- */
@@ -200,6 +341,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   root.innerHTML = '<p class="muted">Ielādē…</p>';
   ielade().then(async (md) => {
     const { ievads, nodarbibas } = sadali(md);
+    const pool = [...new Set([...md.matchAll(/\(([^()]{1,120})\.\)/g)].map((m) => m[1]).filter((x) => !/\d/.test(x)))];
     const prog = lasa();
     const i = nr === undefined ? -1 : +nr;
     const n = nodarbibas[i];
@@ -232,7 +374,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
       `<div class="lesson-nav">${atpakal}<button type="button" class="btn primary" id="pabeigt">${
         i < nodarbibas.length - 1 ? 'Pabeigt un turpināt' : 'Pabeigt tematu'
       }</button></div>`;
-    interaktivs(root.querySelector('.kurss-teksts')!);
+    interaktivs(root.querySelector('.kurss-teksts')!, pool, n.nos + '\n' + n.md);
     root.querySelector<HTMLButtonElement>('#pabeigt')!.onclick = () => {
       pabeigt(`${id}/${i}`);
       toast('Nodarbība pabeigta');
