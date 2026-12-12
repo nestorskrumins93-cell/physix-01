@@ -840,6 +840,3 @@ canvas.gas-dist-cv { height: 112px !important; }
 .soli-nav button:disabled { opacity: .55; cursor: not-allowed; }
 [hidden] { display: none !important; }
 .jaut-pogas textarea { flex: 1 1 260px; min-height: 44px; padding: 8px 10px; }
-.google-btn { width: 100%; justify-content: center; gap: 10px; background: #fff; color: #1f1f1f; border-color: #dadce0; font-weight: 600; }
-.google-btn:hover { background: #f2f2f2; }
-.or-line { text-align: center; margin: 12px 0 4px; }
