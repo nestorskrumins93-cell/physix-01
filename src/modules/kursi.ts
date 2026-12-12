@@ -405,6 +405,7 @@ const SIM: [RegExp, string, string, string][] = [
   [/atom|spektr|Bora (teorij|model|postul)|fotoefekt|kvant|lāzer|rentgen|elektron/i, 'models-of-the-hydrogen-atom', '', 'Izvēlies Bora modeli un apstaro atomu. Kura pāreja dod sarkano līniju 656 nm? (3 → 2.)'],
   [/interferenc|difrakc|polariz|hologr/i, 'wave-interference', '', 'Ieslēdz divas spraugas ar gaismu. Samazini attālumu starp spraugām: kā mainās joslu platums? (Pieaug.)'],
   [/lēc|spoguļ|attēls\b|acs\b|teleskop|mikroskop|lupa/i, 'geometric-optics', '', 'Novieto priekšmetu 2F attālumā no lēcas. Attēls ir tikpat liels un apgriezts. Pārbaudi ar lēcas formulu.'],
+  [/krās/i, 'app', 'krasas', 'Ieslēdz sarkano un zaļo lampu pa 100 %, zilo izslēdz. Kādu krāsu redz acs? (Dzeltenu.) Tad pieliec zilu filtru — kas notiek? (Kļūst tumšs.)'],
   [/lauš|atstaroš|gaism|dispersij|prizm/i, 'app', 'refraction', 'Iestati n₁ = 1, n₂ = 1,5 un α = 30°. Pēc Snella likuma β ≈ 19,5°. Pārbaudi simulācijā.'],
   [/maiņstrāv|kontūr/i, 'circuit-construction-kit-ac', '', 'Saslēdz spuldzīti ar maiņsprieguma avotu un novēro strāvas grafiku: tā mainās kā sinusoīda.'],
   [/magnēt|indukc|ģenerator|transformator|motor/i, 'faradays-electromagnetic-lab', '', 'Kustini magnētu caur spoli un novēro spuldzīti. Kad strāva rodas un kad ne? (Tikai kustoties.)'],
