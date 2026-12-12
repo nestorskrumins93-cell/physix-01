@@ -292,6 +292,23 @@ function atslegvardi(atbilde: string, pareiza: string): boolean {
   return trapi / svarigi.length >= 0.6;
 }
 
+// Skaitlis no ievades: "180", "180 kg", "m = 180 kg" vai izteiksme "0,2 · 900"
+function lasaSkaitli(t: string): number {
+  t = t.replace(/,/g, '.').replace(/[·×x]/g, '*').replace(/:/g, '/').trim();
+  t = t.replace(/(\d)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, d, p) => d + '**(' + [...p].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c) < 0 ? '-' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('') + ')');
+  const izt = t.split('=').pop()!.replace(/[a-zA-Zā-žĀ-Ž°³²%/]+$/u, '').trim();
+  if (/^[\d.\s*/+\-()]+$/.test(izt) && /\d/.test(izt)) {
+    try {
+      const v = Function(`"use strict";return (${izt})`)();
+      if (typeof v === 'number' && isFinite(v)) return v;
+    } catch {
+      // nav izteiksme
+    }
+  }
+  const m = t.match(/-?\d+(?:\.\d+)?/g);
+  return m ? parseFloat(m[m.length - 1]) : NaN;
+}
+
 function viktorina(el: HTMLElement, _pool: string[]): void {
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
   el.querySelectorAll('p').forEach((p) => {
@@ -358,8 +375,12 @@ function viktorina(el: HTMLElement, _pool: string[]): void {
       const inp = box.querySelector('input')!;
       let meginajumi = 0;
       const parbaudit = () => {
-        const v = parseFloat(inp.value.replace(',', '.'));
-        if (isNaN(v)) return;
+        const v = lasaSkaitli(inp.value);
+        if (isNaN(v)) {
+          inp.value = '';
+          inp.placeholder = 'Ieraksti skaitli, piem. 180';
+          return inp.focus();
+        }
         const ok = Math.abs(v - sk) <= Math.max(0.03 * Math.abs(sk), 0.01);
         if (ok || ++meginajumi >= 2) beigt(ok);
         else {
