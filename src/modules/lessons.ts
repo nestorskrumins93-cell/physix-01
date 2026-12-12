@@ -43,7 +43,7 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
   const t = topics.find((x) => x.id === rest[0]);
   const s = store.get();
   if (!t) {
-    root.innerHTML = '<p>Tēma nav atrasta. <a href="#/temas">← Atpakaļ uz tēmām</a></p>';
+    root.innerHTML = '<p>Tēma nav atrasta. <a href="#/temas">Atpakaļ uz tēmām</a></p>';
     return;
   }
 
@@ -72,7 +72,7 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
     root.innerHTML =
       `<div class="crumbs"><a href="#/temas">Mācību tēmas</a> › <a href="#/temas/${classSlug(t!.klase)}">${esc(t!.klase)}</a> › ${esc(t!.title)}</div>` +
       `<h1>${t!.no}. ${esc(t!.title)}</h1>` +
-      `<div class="meta-line"><span>${esc(t!.klase)}</span><span aria-hidden="true">·</span><span>${esc(t!.grade)}</span></div>` +
+      `<div class="meta-line"><span>${esc(t!.klase)}</span><i class="sep" aria-hidden="true"></i><span>${esc(t!.grade)}</span></div>` +
       `<div class="bar"><i style="width:${Math.round(topicProgress(t!) * 100)}%"></i></div>` +
       `<div class="steps">${t!.steps
         .map((x, k) => {
@@ -84,9 +84,9 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
         })
         .join('')}</div>` +
       '<div class="card lesson-body" id="lb"></div>' +
-      `<div class="lesson-nav"><button class="btn" id="pv"${i === 0 ? ' disabled' : ''}>← Atpakaļ</button>` +
+      `<div class="lesson-nav"><button class="btn" id="pv"${i === 0 ? ' disabled' : ''}>Atpakaļ</button>` +
       `<span class="muted">${i + 1} / ${t!.steps.length} · ${esc(t!.steps[i].title)}</span>` +
-      `<button class="btn primary" id="nx"${i === t!.steps.length - 1 ? ' disabled' : ''}>Tālāk →</button></div>`;
+      `<button class="btn primary" id="nx"${i === t!.steps.length - 1 ? ' disabled' : ''}>Tālāk</button></div>`;
 
     const lb = $<HTMLElement>('#lb', root)!;
     if (locked) {

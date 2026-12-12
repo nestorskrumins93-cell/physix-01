@@ -438,7 +438,7 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
     root.innerHTML = `${galva('Konts')}<div class="card"><p class="muted">Pieslēdzas konta servisam…</p></div>`;
     void loadSupabase().then((client) => {
       if (!client) {
-        root.innerHTML = `${galva('Konts')}<div class="card"><p>Konts nav pieejams bez interneta vai mākoņa savienojuma.</p><p class="mt"><a href="#/sakums">Turpināt lokāli →</a></p></div>`;
+        root.innerHTML = `${galva('Konts')}<div class="card"><p>Konts nav pieejams bez interneta vai mākoņa savienojuma.</p><p class="mt"><a href="#/sakums">Turpināt lokāli</a></p></div>`;
         return;
       }
       renderAccountView(root, opts);
@@ -496,7 +496,7 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
     '<div class="row mt"><button class="btn primary" id="pi">Pieteikties</button><button class="btn" id="re">Reģistrēties</button><button class="btn" id="ai">Aizmirsu paroli</button></div>' +
     '<div id="zin" class="mt"></div>' +
     '<p class="muted" style="font-size:.82rem;margin-top:12px">Izveidojot kontu, tu apliecini, ka tev ir vismaz 13 gadi (vai vecāku piekrišana) un piekrīti <a href="#/noteikumi">lietošanas noteikumiem</a> un <a href="#/privatums">privātuma politikai</a>.</p>' +
-    '<p class="mt"><a href="#/sakums">Turpināt kā viesis →</a></p></div>';
+    '<p class="mt"><a href="#/sakums">Turpināt kā viesis</a></p></div>';
 
   const dati = () => ({
     email: $<HTMLInputElement>('#ep', root)!.value.trim(),

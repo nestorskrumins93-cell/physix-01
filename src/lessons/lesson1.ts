@@ -94,7 +94,7 @@ const steps: LessonStep[] = [
             $$<HTMLButtonElement>('[data-c]', g).forEach((x) => { x.disabled = true; });
             $<HTMLElement>('.fb', g)!.innerHTML =
               (ok ? '<span class="ok">✓ Pareizi!</span>' : `<span class="no">× Nē — tas ir: ${order[k][1]}</span>`) +
-              '<br><button class="btn sm" id="nx" style="margin-top:8px">Tālāk →</button>';
+              '<br><button class="btn sm" id="nx" style="margin-top:8px">Tālāk</button>';
             $<HTMLButtonElement>('#nx', g)!.onclick = () => {
               k++;
               show();
@@ -318,7 +318,7 @@ const steps: LessonStep[] = [
         ctx.lineTo(W, fl);
         ctx.stroke();
         ctx.fillStyle = c.muted;
-        ctx.font = '12px system-ui';
+        ctx.font = '12px "Chakra Petch", sans-serif';
         ctx.textAlign = 'left';
         ctx.fillText('2 m', 8, fl - HH * sc - 4);
         const by = sim ? sim.book.y : HH;

@@ -619,7 +619,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         konteksts.stroke();
         if (Math.abs(kondUzladetsDala) > 0.05) {
           konteksts.fillStyle = kondUzladetsDala > 0 ? '#38bdf8' : '#fb923c';
-          konteksts.font = '700 10px system-ui, sans-serif';
+          konteksts.font = '700 10px "Chakra Petch", sans-serif';
           konteksts.textAlign = 'center';
           konteksts.fillText(kondUzladetsDala > 0 ? '+' : '−', -13, -7);
           konteksts.fillText(kondUzladetsDala > 0 ? '−' : '+', 13, -7);
@@ -678,7 +678,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         konteksts.lineWidth = 2.2;
         konteksts.stroke();
         konteksts.fillStyle = '#22c55e';
-        konteksts.font = '700 12px system-ui, sans-serif';
+        konteksts.font = '700 12px "Chakra Petch", sans-serif';
         konteksts.textAlign = 'center';
         konteksts.fillText('A', 0, 4);
       }
@@ -686,7 +686,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       konteksts.restore();
 
       konteksts.fillStyle = m.pargajis ? '#ef4444' : '#94a3b8';
-      konteksts.font = '600 10px system-ui, sans-serif';
+      konteksts.font = '600 10px "Chakra Petch", sans-serif';
       konteksts.textAlign = 'center';
       let uzraksts = MODULU_KATALOGS[m.tips].nosaukums;
       if (m.tips === 'rezistors' || m.tips === 'spuldze') uzraksts = `${m.vertiba} Ω`;
@@ -991,7 +991,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
           konteksts.stroke();
           konteksts.setLineDash([]);
           konteksts.fillStyle = irMerkis ? '#ffffff' : '#94a3b8';
-          konteksts.font = '700 13px system-ui, sans-serif';
+          konteksts.font = '700 13px "Chakra Petch", sans-serif';
           konteksts.textAlign = 'center';
           konteksts.fillText('+', v.x, v.y + 4.5);
           konteksts.restore();
@@ -1008,7 +1008,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       konteksts.lineWidth = 2.4;
       konteksts.stroke();
       konteksts.fillStyle = '#38bdf8';
-      konteksts.font = '700 13px system-ui, sans-serif';
+      konteksts.font = '700 13px "Chakra Petch", sans-serif';
       konteksts.textAlign = 'center';
       if (aktRez === 'ac') {
         konteksts.beginPath();
@@ -1023,7 +1023,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         konteksts.fillText('−', xK, avotsY + 11);
       }
       konteksts.fillStyle = '#94a3b8';
-      konteksts.font = '600 10px system-ui, sans-serif';
+      konteksts.font = '600 10px "Chakra Petch", sans-serif';
       konteksts.fillText(aktRez === 'ac' ? `~ ${U0}V` : `= ${U0}V`, Math.max(24, xK - 28), avotsY + 4);
 
       st.moduluZonas = moduluZonas;
@@ -1045,7 +1045,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       konteksts.stroke();
 
       konteksts.fillStyle = '#94a3b8';
-      konteksts.font = siaurs ? '10px system-ui, sans-serif' : '11px system-ui, sans-serif';
+      konteksts.font = siaurs ? '10px "Chakra Petch", sans-serif' : '11px "Chakra Petch", sans-serif';
       konteksts.textAlign = 'left';
       konteksts.fillText('0', gx0 - 12, gVidus + 4);
       konteksts.fillStyle = '#38bdf8';

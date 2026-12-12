@@ -162,7 +162,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
         '<p class="muted">Lai pēc pirkuma JA Latvia katalogā Physix Pro tiktu aktivizēts tavā kontā, vispirms piesakies vai izveido kontu. ' +
         'Vari arī doties uz katalogu uzreiz un pirkumā norādīt to pašu e-pastu, ar kuru reģistrēsies.</p>' +
         `<div class="row mt"><a class="btn primary" href="#/konts">${icon('user', 16)} Pieteikties kontā</a>` +
-        `<a class="btn" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Pirkt JA Latvia katalogā (${esc(planLabel)}) →</a>` +
+        `<a class="btn" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Pirkt JA Latvia katalogā (${esc(planLabel)})</a>` +
         '</div></div>';
       msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       return;
@@ -172,7 +172,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
       '<div class="card glow">' +
       `<h3>Pirkums: ${esc(planLabel)}</h3>` +
       `<p class="muted">Abonementa iegāde notiek JA Latvia katalogā (<code>jalatvia.lv/katalogs/physix</code>). Pirkuma brīdī norādi savu konta e-pastu (<b>${esc(accountEmail)}</b>) — pēc pasūtījuma apstiprināšanas Pro piekļuve tiks aktivizēta, un šeit varēsi nospiest „Pārbaudīt statusu”.</p>` +
-      `<div class="row mt"><a class="btn primary" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Atvērt JA Latvia katalogu →</a></div>` +
+      `<div class="row mt"><a class="btn primary" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Atvērt JA Latvia katalogu</a></div>` +
       '</div>';
 
     try {

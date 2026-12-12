@@ -614,7 +614,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     ctx.stroke();
 
     ctx.fillStyle = c.text;
-    ctx.font = '600 11px system-ui, sans-serif';
+    ctx.font = '600 11px "Chakra Petch", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`${Math.round(state.T)} K`, thX, thTop - 8);
     if (state.lock === 'T') {
@@ -658,11 +658,11 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     ctx.fill();
 
     ctx.fillStyle = c.text;
-    ctx.font = '700 12px "IBM Plex Mono", monospace';
+    ctx.font = '700 12px "Chakra Petch", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(`p = ${sk(pKPa)} kPa`, gx + gRad + 10, gy + 4);
     ctx.fillStyle = c.muted;
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = '11px "Chakra Petch", sans-serif';
     ctx.fillText(
       state.lock === 'p'
         ? `Fiksēts spiediens · Sitieni: ${state.impactsPerSec}/s`
@@ -683,7 +683,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
       ctx.globalAlpha = Math.min(0.85, Math.abs(state.thermalFlash));
       ctx.fillRect(x0 + 8, y0 + chH + 5, Math.max(24, platums - 16), 4);
       ctx.globalAlpha = 1;
-      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.font = '600 11px "Chakra Petch", sans-serif';
       ctx.textAlign = 'left';
       ctx.fillText(isHeat ? '▲ Sildīšana' : '▼ Dzesēšana', x0 + 8, y0 + chH + 20);
     }
@@ -728,7 +728,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     ctx.fillStyle = c.muted;
     ctx.strokeStyle = c.border;
     ctx.lineWidth = 1;
-    ctx.font = '10px system-ui, sans-serif';
+    ctx.font = '10px "Chakra Petch", sans-serif';
     ctx.textAlign = 'center';
     const vStep = scaleV / 4;
     for (let vTick = 0; vTick <= scaleV; vTick += vStep) {
@@ -792,20 +792,20 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     ctx.fill();
 
     ctx.fillStyle = c.text;
-    ctx.font = '600 11px system-ui, sans-serif';
+    ctx.font = '600 11px "Chakra Petch", sans-serif';
     ctx.textAlign = 'left';
     const vLabel = `V = ${sk(state.V)} L`;
     const labelX = Math.min(W - 56, pistonX + 8);
     ctx.fillText(vLabel, labelX, midY - 20);
     if (pistonLocked) {
       ctx.fillStyle = c.warn;
-      ctx.font = '10px system-ui, sans-serif';
+      ctx.font = '10px "Chakra Petch", sans-serif';
       ctx.fillText(state.lock === 'V' ? 'FIKSĒTS' : 'IZOBĀRS', labelX, midY + 26);
     }
 
     // Bottom status line
     ctx.fillStyle = c.muted;
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = '11px "Chakra Petch", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(
       `Kopā ν = ${fmt(state.nuA + state.nuB)} mol (He: ${fmt(state.nuA)} · ${gasB.formula}: ${fmt(state.nuB)}) · attēlotas ${state.particles.length} daļiņas`,
@@ -902,7 +902,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
       distCtx.restore();
 
       distCtx.fillStyle = strokeCol;
-      distCtx.font = '600 10px system-ui, sans-serif';
+      distCtx.font = '600 10px "Chakra Petch", sans-serif';
       distCtx.textAlign = rx > padL + plotW - 60 ? 'right' : 'left';
       distCtx.fillText(`${label}: ${Math.round(rms)} m/s`, rx + (rx > padL + plotW - 60 ? -4 : 4), padT + 12);
     }
@@ -912,7 +912,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
 
     // X-axis labels
     distCtx.fillStyle = c.muted;
-    distCtx.font = '10px system-ui, sans-serif';
+    distCtx.font = '10px "Chakra Petch", sans-serif';
     distCtx.textAlign = 'center';
     for (let k = 0; k <= 4; k++) {
       const v = Math.round((k / 4) * maxSpeed);

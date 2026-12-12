@@ -174,7 +174,7 @@ const gazesSimulacija: SimDef<GasState> = {
     ctx.lineTo(x0 + platums + 36, y0 + augstums / 2);
     ctx.stroke();
     ctx.fillStyle = c.muted;
-    ctx.font = '11px system-ui, sans-serif';
+    ctx.font = '11px "Chakra Petch", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('virzulis', x0 + platums + 8, y0 + augstums / 2 - 8);
 
@@ -190,8 +190,8 @@ const gazesSimulacija: SimDef<GasState> = {
     ctx.fill();
 
     ctx.fillStyle = c.text;
-    ctx.font = '12px system-ui, sans-serif';
-    ctx.fillText(`T = ${sk(p.T)} K  (${sk(p.T - 273)} °C)   ·   V = ${sk(p.V)} L   ·   ${GAZES[p.veids].nosaukums}`, x0, H - 28);
+    ctx.font = '12px "Chakra Petch", sans-serif';
+    ctx.fillText(`T = ${sk(p.T)} K  (${sk(p.T - 273)} °C)   |   V = ${sk(p.V)} L   |   ${GAZES[p.veids].nosaukums}`, x0, H - 28);
     ctx.fillStyle = c.muted;
     ctx.fillText(`Attēlotas ${st.dalinas.length} daļiņas (simbolisks skaits, ν = ${sk(p.nu)} mol)`, x0, H - 10);
   },
@@ -256,7 +256,7 @@ function uzdevumuBloks(konteiners: HTMLElement, generators: () => GasTask, karog
         atbilde.innerHTML =
           `<div class="card glow"><span class="ok">✓ Pareizi!</span> ${esc(sk(uzd.answer))} ${esc(uzd.unit)}` +
           `<ol class="muted" style="margin:8px 0 0 18px">${uzd.risinajums.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` +
-          '<button class="btn sm uzd-nakamais" style="margin-top:10px">Nākamais uzdevums →</button></div>';
+          '<button class="btn sm uzd-nakamais" style="margin-top:10px">Nākamais uzdevums</button></div>';
         if (karogs) store.flag(karogs, 5, 'gāzes uzdevums');
         $<HTMLButtonElement>('.uzd-nakamais', konteiners)!.onclick = jauns;
       } else {
@@ -269,7 +269,7 @@ function uzdevumuBloks(konteiners: HTMLElement, generators: () => GasTask, karog
             atbilde.innerHTML =
               `<div class="card"><b>Risinājums:</b><ol class="muted" style="margin:6px 0 0 18px">${uzd.risinajums
                 .map((x) => `<li>${esc(x)}</li>`)
-                .join('')}</ol>Atbilde: <b>${esc(sk(uzd.answer))} ${esc(uzd.unit)}</b><br><button class="btn sm uzd-nakamais" style="margin-top:10px">Nākamais uzdevums →</button></div>`;
+                .join('')}</ol>Atbilde: <b>${esc(sk(uzd.answer))} ${esc(uzd.unit)}</b><br><button class="btn sm uzd-nakamais" style="margin-top:10px">Nākamais uzdevums</button></div>`;
             $<HTMLButtonElement>('.uzd-nakamais', konteiners)!.onclick = jauns;
           };
         }

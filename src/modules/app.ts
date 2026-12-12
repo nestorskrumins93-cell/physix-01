@@ -150,23 +150,23 @@ function renderStartView(root: HTMLElement): void {
     '<a class="btn" href="#/simulacijas">Atvērt simulācijas</a>' +
     '</div>' +
     (resumeTopic
-      ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)} →</a></p>`
+      ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)}</a></p>`
       : '') +
     '</section>' +
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Četri savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-2">' +
-    `<a class="start-card" href="#/temas"><div>${icon('book', 22)}</div><h3>Tēmas</h3><p>10 mācību tēmas sadalītas pa klasēm (8.–12. klase) — no pamatiem un mehānikas līdz elektrībai un optikai.</p><span class="start-card-go">Skatīt tēmas →</span></a>` +
-    `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas →</span></a>` +
-    `<a class="start-card" href="#/uzdevumi"><div>${icon('checkSquare', 22)}</div><h3>Testi</h3><p>Trīs grūtības pakāpes ar tūlītēju pārbaudi, skaidrojumu un kļūdu analīzi.</p><span class="start-card-go">Pildīt testu →</span></a>` +
-    `<a class="start-card" href="#/skolotajs"><div>${icon('message', 22)}</div><h3>Skolotājs</h3><p>Skaidrojumi tavā klases līmenī, aprēķinu soļi un formulu palīgs jebkurā brīdī.</p><span class="start-card-go">Uzdot jautājumu →</span></a>` +
+    `<a class="start-card" href="#/temas"><div>${icon('book', 22)}</div><h3>Tēmas</h3><p>10 mācību tēmas sadalītas pa klasēm (8.–12. klase) — no pamatiem un mehānikas līdz elektrībai un optikai.</p><span class="start-card-go">Skatīt tēmas</span></a>` +
+    `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
+    `<a class="start-card" href="#/uzdevumi"><div>${icon('checkSquare', 22)}</div><h3>Testi</h3><p>Trīs grūtības pakāpes ar tūlītēju pārbaudi, skaidrojumu un kļūdu analīzi.</p><span class="start-card-go">Pildīt testu</span></a>` +
+    `<a class="start-card" href="#/skolotajs"><div>${icon('message', 22)}</div><h3>Skolotājs</h3><p>Skaidrojumi tavā klases līmenī, aprēķinu soļi un formulu palīgs jebkurā brīdī.</p><span class="start-card-go">Uzdot jautājumu</span></a>` +
     '</div></section>' +
     '<section class="start-section start-about">' +
     '<div class="start-about-copy">' +
     '<h2>Par Physix</h2>' +
     '<p>Mēs esam skolēnu mācību uzņēmums programmā Junior Achievement Latvia. Physix radās ar vienkāršu mērķi — aizstāt sausu formulu iegaumēšanu ar skaidriem piemēriem un vizuāliem eksperimentiem latviešu valodā.</p>' +
     '<p>Platforma strādā tieši pārlūkā bez liekiem iestatījumiem: vari sākt mācīties uzreiz kā viesis vai pieslēgties kontam, lai progress saglabātos visās ierīcēs.</p>' +
-    '<div class="start-meta"><span>8.–12. klase</span><span aria-hidden="true">·</span><span>Latviešu valodā</span><span aria-hidden="true">·</span><span>JA Latvia SMU</span></div>' +
+    '<div class="start-meta"><span>8.–12. klase</span><i class="sep" aria-hidden="true"></i><span>Latviešu valodā</span><i class="sep" aria-hidden="true"></i><span>JA Latvia SMU</span></div>' +
     '</div>' +
     '<div class="start-steps">' +
     '<div class="start-step"><b>01. Izvēlies tēmu vai laboratoriju</b><span>Atver vajadzīgo fizikas nodaļu vai palaid simulāciju.</span></div>' +
@@ -230,7 +230,7 @@ function renderTopicsView(root: HTMLElement, rest: string[] = []): void {
               return (
                 `<a class="card link glow" href="#/tema/${t.id}">` +
                 `<h2>${t.no}. ${esc(t.title)}</h2>` +
-                `<div class="meta-line"><span>${esc(t.grade)}</span><span aria-hidden="true">·</span>${access}</div>` +
+                `<div class="meta-line"><span>${esc(t.grade)}</span><i class="sep" aria-hidden="true"></i>${access}</div>` +
                 `<p class="muted">${esc(t.desc)}</p><div class="bar"><i style="width:${p}%"></i></div>` +
                 `<small class="muted">${p}% apgūts · ${t.steps.length} soļi${
                   s.completed.includes(t.id) ? ' · ✓ pabeigta' : ''
@@ -241,7 +241,7 @@ function renderTopicsView(root: HTMLElement, rest: string[] = []): void {
           (soonList.length
             ? `<div class="meta-line mt">${soonList
                 .map((x) => `<span>${icon('lock', 13)} Drīzumā: ${esc(x.title)}</span>`)
-                .join('<span aria-hidden="true">·</span>')}</div>`
+                .join('<i class="sep" aria-hidden="true"></i>')}</div>`
             : '') +
           '</section>'
         );

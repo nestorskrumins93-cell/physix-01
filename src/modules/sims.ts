@@ -37,7 +37,7 @@ function text(
   align: CanvasTextAlign = 'left'
 ): void {
   ctx.fillStyle = col;
-  ctx.font = `${size}px system-ui, sans-serif`;
+  ctx.font = `${size}px "Chakra Petch", sans-serif`;
   ctx.textAlign = align;
   ctx.fillText(t, x, y);
 }
@@ -1028,7 +1028,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
   store.visit({ route: `simulacijas/${id}`, title: `Simulācija: ${sim.title}` });
   if (isSimLocked(sim)) {
     root.innerHTML =
-      `<div class="crumbs"><a href="#/simulacijas">← Visas simulācijas</a></div>` +
+      `<div class="crumbs"><a href="#/simulacijas">Visas simulācijas</a></div>` +
       `<div class="page-head"><h1>${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div>` +
       `<div class="card">${renderPaywallGate({
         title: `Simulācija „${sim.title}”`,
@@ -1039,7 +1039,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
   }
   store.flag(`sim:${id}`, 5, 'simulācija');
   root.innerHTML =
-    `<div class="crumbs"><a href="#/simulacijas">← Visas simulācijas</a></div>` +
+    `<div class="crumbs"><a href="#/simulacijas">Visas simulācijas</a></div>` +
     `<div class="page-head"><h1>${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div><div id="simbox"></div>`;
   return mountSim(sim, $<HTMLElement>('#simbox', root)!);
 }

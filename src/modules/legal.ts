@@ -25,7 +25,7 @@ export function renderTermsView(root: HTMLElement): void {
     '<p>Visi mācību materiāli, simulācijas un platformas kods ir paredzēti personīgai mācīšanās vai skolotāju mācību darba lietošanai. Aizliegts automātiski kopēt, pārdot tālāk vai bojāt platformas darbību.</p>' +
     '<h2>6. Kontakti</h2>' +
     '<p>Jautājumos par noteikumiem, maksājumiem vai atbalstu raksti uz: <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</p>' +
-    '<p class="mt"><a href="#/privatums">Privātuma politika →</a> · <a href="#/sikdatnes">Sīkdatņu politika →</a></p>' +
+    '<p class="mt"><a href="#/privatums">Privātuma politika</a><i class="sep" aria-hidden="true"></i><a href="#/sikdatnes">Sīkdatņu politika</a></p>' +
     '</div>';
 }
 
@@ -48,7 +48,7 @@ export function renderPrivacyView(root: HTMLElement): void {
     '<p>Konta datus glabājam tik ilgi, kamēr konts ir aktīvs. Tev saskaņā ar VDAR ir tiesības piekļūt saviem datiem, tos labot, eksportēt vai pieprasīt dzēšanu. Lai dzēstu savu kontu un visus mākoņa datus, raksti uz <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a> no sava reģistrētā e-pasta.</p>' +
     '<h2>5. Bērnu privātums</h2>' +
     '<p>Konta izveide paredzēta lietotājiem no 13 gadu vecuma (vai ar vecāku/aizbildņu piekrišanu atbilstoši attiecīgās ES dalībvalsts likumiem).</p>' +
-    '<p class="mt"><a href="#/noteikumi">Lietošanas noteikumi →</a> · <a href="#/sikdatnes">Sīkdatņu politika →</a></p>' +
+    '<p class="mt"><a href="#/noteikumi">Lietošanas noteikumi</a><i class="sep" aria-hidden="true"></i><a href="#/sikdatnes">Sīkdatņu politika</a></p>' +
     '</div>';
 }
 
@@ -103,7 +103,7 @@ export function initCookieBanner(forceShow = false): void {
   banner.innerHTML =
     '<div class="cookie-text">' +
     '<b>Sīkdatnes un vietējā krātuve:</b> Physix izmanto tikai nepieciešamo pārlūka krātuvi progresa, iestatījumu un konta sesijas saglabāšanai — bez reklāmu vai izsekošanas sīkdatnēm. ' +
-    '<a href="#/sikdatnes">Uzzināt vairāk</a> · <a href="#/privatums">Privātums</a> · <a href="#/noteikumi">Noteikumi</a>' +
+    '<a href="#/sikdatnes">Uzzināt vairāk</a><i class="sep" aria-hidden="true"></i><a href="#/privatums">Privātums</a><i class="sep" aria-hidden="true"></i><a href="#/noteikumi">Noteikumi</a>' +
     '</div>' +
     '<div class="row" style="flex-wrap:nowrap">' +
     '<button type="button" class="btn sm" id="cookie-essential">Tikai nepieciešamās</button>' +

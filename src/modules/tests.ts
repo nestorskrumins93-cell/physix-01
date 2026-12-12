@@ -208,7 +208,7 @@ export const quiz = {
         `<div class="box">${ok ? '<span class="ok">✓ Pareizi!</span> ' : `<span class="no">× Nepareizi.</span> Pareizā atbilde: <b>${esc(right)}</b>. `}` +
         `${esc(q.explain || '')}${hint ? `<br><span class="muted">Padoms: ${esc(hint)}</span>` : ''}</div>`;
       const actions = $<HTMLElement>('.actions', root)!;
-      actions.innerHTML = `<button class="btn primary" id="nx">${i + 1 < qs.length ? 'Tālāk →' : 'Pabeigt'}</button>`;
+      actions.innerHTML = `<button class="btn primary" id="nx">${i + 1 < qs.length ? 'Tālāk' : 'Pabeigt'}</button>`;
       const nx = $<HTMLButtonElement>('#nx', root)!;
       nx.onclick = () => {
         i++;
@@ -359,8 +359,8 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
           const link =
             p < 70
               ? TAG_STEP[t]
-                ? `<a href="#/tema/ko-maca-fizika/${TAG_STEP[t]}">Atkārtot teoriju →</a>`
-                : '<a href="#/simulacijas">Atvērt simulācijas →</a>'
+                ? `<a href="#/tema/ko-maca-fizika/${TAG_STEP[t]}">Atkārtot teoriju</a>`
+                : '<a href="#/simulacijas">Atvērt simulācijas</a>'
               : '';
           return `<tr><td>${esc(t)}</td><td><span class="tag ${p >= 70 ? 'good' : 'bad'}">${p >= 70 ? 'Saprot' : 'Jāatkārto'}</span></td><td>${tg[t].ok} / ${tg[t].n}</td><td>${link}</td></tr>`;
         })
