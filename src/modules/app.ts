@@ -157,9 +157,9 @@ function renderStartView(root: HTMLElement): void {
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-3">' +
-    `<a class="start-card" href="#/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>26 temati un vairāk nekā 250 nodarbību 8., 9., 11. un 12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
+    `<a class="start-card" href="#/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>33 temati un vairāk nekā 300 nodarbību 8.–12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
     `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
-    `<a class="start-card" href="#/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8., 9., 11. un 12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
+    `<a class="start-card" href="#/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
     '<section class="start-section start-about">' +
     '<div class="start-about-copy">' +

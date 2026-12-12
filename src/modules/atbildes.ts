@@ -9,7 +9,8 @@ export function skaitli(t: string): number[] {
     .replace(/(\d) (?=\d{3}(?!\d))/g, '$1')
     .replace(/(\d),(\d)/g, '$1.$2')
     .replace(/\s?[·×*]\s?10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, p: string) => 'e' + [...p].map((c) => (c === '⁻' ? '-' : SUP.indexOf(c))).join(''))
-    .replace(/\s?[·×*]\s?10\^(-?\d+)/g, 'e$1');
+    .replace(/\s?[·×*]\s?10\^(-?\d+)/g, 'e$1')
+    .replace(/(^|[^\d.e])10([⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (_, p: string, x: string) => p + '1e' + [...x].map((c) => (c === '⁻' ? '-' : SUP.indexOf(c))).join(''));
   return (t.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g) || []).map(Number);
 }
 
