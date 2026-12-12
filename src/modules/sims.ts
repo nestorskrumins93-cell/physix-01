@@ -928,14 +928,8 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
   const ppBtn = $<HTMLButtonElement>('#pp', box);
   if (ppBtn) ppBtn.onclick = () => setRunning(!running);
 
-  $<HTMLButtonElement>('#rs', box)!.onclick = () => {
-    calcFields.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-cp]').forEach((field) => {
-      const q = sim.params.find((x) => x.id === field.dataset.cp);
-      if (q) field.value = String(q.value);
-      else if (field.dataset.cp === 'calcTime') field.value = '1';
-    });
-    updateFromCalculator();
-  };
+  // "No sākuma" palaiž simulāciju no jauna ar tiem pašiem kalkulatora lielumiem
+  $<HTMLButtonElement>('#rs', box)!.onclick = () => updateFromCalculator();
 
   const onVis = () => {
     if (document.hidden) stopLoop();
