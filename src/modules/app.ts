@@ -21,14 +21,14 @@ import {
   setRerouteHook,
 } from './account';
 import { renderAdminView } from './admin';
-import { CLASS_SECTIONS, comingSoon, renderLessonView, topicProgress, topics } from './lessons';
+import { renderLessonView, topicProgress, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { renderTestsView, tasks } from './tests';
 import { renderTutorView } from './tutor';
 import { renderKursiView } from './kursi';
-import type { CleanupFn, SchoolClass, ViewFn } from '../types';
+import type { CleanupFn, ViewFn } from '../types';
 
 const achievements = createAchievements(() => sims.length);
 setAchievementsProvider(achievements);
@@ -147,7 +147,7 @@ function renderStartView(root: HTMLElement): void {
     '<h1>Mācies fiziku vienkārši un uzskatāmi</h1>' +
     '<p class="start-lead">Physix ir Latvijas skolēnu mācību uzņēmuma veidota fizikas platforma 8.–12. klasei. Teorija soli pa solim, reāllaika simulācijas un testi vienā sakārtotā vidē.</p>' +
     '<div class="start-actions">' +
-    '<a class="btn primary" href="#/temas">Sākt mācīties</a>' +
+    '<a class="btn primary" href="#/kurss">Sākt mācīties</a>' +
     '<a class="btn" href="#/simulacijas">Atvērt simulācijas</a>' +
     '</div>' +
     (resumeTopic
@@ -157,7 +157,7 @@ function renderStartView(root: HTMLElement): void {
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Četri savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-2">' +
-    `<a class="start-card" href="#/temas"><div>${icon('book', 22)}</div><h3>Tēmas</h3><p>10 mācību tēmas sadalītas pa klasēm (8.–12. klase) — no pamatiem un mehānikas līdz elektrībai un optikai.</p><span class="start-card-go">Skatīt tēmas</span></a>` +
+    `<a class="start-card" href="#/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>26 temati un vairāk nekā 250 nodarbību 8., 9., 11. un 12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
     `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
     `<a class="start-card" href="#/uzdevumi"><div>${icon('checkSquare', 22)}</div><h3>Testi</h3><p>Trīs grūtības pakāpes ar tūlītēju pārbaudi, skaidrojumu un kļūdu analīzi.</p><span class="start-card-go">Pildīt testu</span></a>` +
     `<a class="start-card" href="#/skolotajs"><div>${icon('message', 22)}</div><h3>Skolotājs</h3><p>Skaidrojumi tavā klases līmenī, aprēķinu soļi un formulu palīgs jebkurā brīdī.</p><span class="start-card-go">Uzdot jautājumu</span></a>` +
@@ -182,97 +182,6 @@ function renderStartView(root: HTMLElement): void {
 }
 
 /* ---------- Tēmas (sadalītas pa klasēm) ---------- */
-type ClassFilter = 'all' | SchoolClass;
-
-function renderTopicsView(root: HTMLElement, rest: string[] = []): void {
-  const s = store.get();
-  store.visit({ route: 'temas', title: 'Mācību tēmas' });
-
-  const slugMatch = rest[0] ? CLASS_SECTIONS.find((c) => c.slug === rest[0]) : undefined;
-  let filter: ClassFilter = slugMatch ? slugMatch.id : 'all';
-
-  const filters: [ClassFilter, string][] = [
-    ['all', `Visas klases (${topics.length})`],
-    ...CLASS_SECTIONS.map((c): [ClassFilter, string] => [
-      c.id,
-      `${c.id} (${topics.filter((t) => t.klase === c.id).length})`,
-    ]),
-  ];
-
-  function draw(): void {
-    const pro = isPro();
-    const visibleSections =
-      filter === 'all' ? CLASS_SECTIONS : CLASS_SECTIONS.filter((c) => c.id === filter);
-
-    const sectionsHtml = visibleSections
-      .map((sec) => {
-        const list = topics.filter((t) => t.klase === sec.id);
-        const doneCount = list.filter((t) => s.completed.includes(t.id)).length;
-        const isUserClass = s.level === sec.id;
-        const soonList = comingSoon.filter((x) => x.klase === sec.id);
-
-        return (
-          '<section class="class-section">' +
-          '<div class="class-head">' +
-          `<div><h2>${esc(sec.id)}</h2><p class="muted">${esc(sec.desc)}</p></div>` +
-          `<div class="class-meta">${list.length} tēmas<i class="sep" aria-hidden="true"></i>${doneCount} pabeigtas${
-            isUserClass ? '<i class="sep" aria-hidden="true"></i>Tava klase' : ''
-          }</div>` +
-          '</div>' +
-          `<div class="grid auto">${list
-            .map((t) => {
-              const p = Math.round(topicProgress(t) * 100);
-              const access =
-                !t.freeSteps || pro
-                  ? '<span class="ok">✓ Pilna piekļuve</span>'
-                  : `<span>${icon('lock', 13)} ${
-                      t.freeSteps.length === 1 ? '1 solis bez maksas' : `${t.freeSteps.length} soļi bez maksas`
-                    }<i class="sep" aria-hidden="true"></i>Pro</span>`;
-              return (
-                `<a class="card link glow" href="#/tema/${t.id}">` +
-                `<h2>${t.no}. ${esc(t.title)}</h2>` +
-                `<div class="meta-line"><span>${esc(t.grade)}</span><i class="sep" aria-hidden="true"></i>${access}</div>` +
-                `<p class="muted">${esc(t.desc)}</p><div class="bar"><i style="width:${p}%"></i></div>` +
-                `<small class="muted">${p}% apgūts<i class="sep"></i>${t.steps.length} soļi${
-                  s.completed.includes(t.id) ? '<i class="sep"></i>✓ pabeigta' : ''
-                }</small></a>`
-              );
-            })
-            .join('')}</div>` +
-          (soonList.length
-            ? `<div class="meta-line mt">${soonList
-                .map((x) => `<span>${icon('lock', 13)} Drīzumā: ${esc(x.title)}</span>`)
-                .join('<i class="sep" aria-hidden="true"></i>')}</div>`
-            : '') +
-          '</section>'
-        );
-      })
-      .join('');
-
-    root.innerHTML =
-      '<div class="page-head"><h1>Mācību tēmas pa klasēm</h1><p>Izvēlies klasi vai pārlūko visu programmu. Katrā tēmā ir teorija, formulas, piemēri, uzdevumi un pašpārbaude.</p></div>' +
-      `<div class="seg-tabs" role="tablist" aria-label="Klases">${filters
-        .map(
-          ([key, label]) =>
-            `<button type="button" role="tab" aria-selected="${key === filter}" class="seg-tab${
-              key === filter ? ' on' : ''
-            }" data-filter="${esc(key)}">${esc(label)}</button>`
-        )
-        .join('')}</div>` +
-      sectionsHtml;
-
-    $$<HTMLButtonElement>('[data-filter]', root).forEach((btn) => {
-      btn.onclick = () => {
-        filter = (btn.dataset.filter as ClassFilter) || 'all';
-        const targetSlug = filter === 'all' ? '' : CLASS_SECTIONS.find((c) => c.id === filter)?.slug || '';
-        history.replaceState(null, '', targetSlug ? `#/temas/${targetSlug}` : '#/temas');
-        draw();
-      };
-    });
-  }
-
-  draw();
-}
 
 /* ---------- Apvienotā profila lapa (Profils + Konts + Physix Pro + Sasniegumi) ---------- */
 type ProfileTab = 'all' | 'profils' | 'konts' | 'pro' | 'sasniegumi';
@@ -521,7 +430,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
 
 const routes: Record<string, ViewFn> = {
   sakums: renderStartView,
-  temas: renderTopicsView,
+  temas: renderKursiView,
   kurss: renderKursiView,
   tema: renderLessonView,
   simulacijas: renderSimsView,
@@ -565,7 +474,7 @@ export function route(): void {
   $$<HTMLAnchorElement>('#nav a').forEach((a) => {
     const active =
       a.dataset.route === name ||
-      (name === 'tema' && a.dataset.route === 'temas') ||
+      ((name === 'tema' || name === 'temas') && a.dataset.route === 'kurss') ||
       ((name === 'abonements' || name === 'konts' || name === 'sasniegumi') && a.dataset.route === 'profils');
     a.classList.toggle('active', active);
     if (active) a.setAttribute('aria-current', 'page');

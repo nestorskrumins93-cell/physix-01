@@ -43,7 +43,7 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
   const t = topics.find((x) => x.id === rest[0]);
   const s = store.get();
   if (!t) {
-    root.innerHTML = '<p>Tēma nav atrasta. <a href="#/temas">Atpakaļ uz tēmām</a></p>';
+    root.innerHTML = '<p>Tēma nav atrasta. <a href="#/kurss">Uz nodarbībām</a></p>';
     return;
   }
 
@@ -70,7 +70,7 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
     refreshSide();
 
     root.innerHTML =
-      `<div class="crumbs"><a href="#/temas">Mācību tēmas</a> › <a href="#/temas/${classSlug(t!.klase)}">${esc(t!.klase)}</a> › ${esc(t!.title)}</div>` +
+      `<div class="crumbs"><a href="#/kurss">Nodarbības</a> / ${esc(t!.title)}</div>` +
       `<h1>${t!.no}. ${esc(t!.title)}</h1>` +
       `<div class="meta-line"><span>${esc(t!.klase)}</span><i class="sep" aria-hidden="true"></i><span>${esc(t!.grade)}</span></div>` +
       `<div class="bar"><i style="width:${Math.round(topicProgress(t!) * 100)}%"></i></div>` +

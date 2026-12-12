@@ -804,3 +804,15 @@ canvas.gas-dist-cv { height: 112px !important; }
 .formula-blk { overflow-x: auto; margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--accent); }
 .atb { filter: blur(5px); cursor: pointer; transition: filter .2s; }
 .atb.vala { filter: none; }
+.kurss-teksts .seg-tabs { margin-bottom: 14px; }
+.nod-list a.gatavs { border-color: var(--good); }
+.nod-list a.gatavs::after { content: " ✓"; color: var(--good); }
+.jaut { padding: 10px 12px; margin: 8px 0; border: 1px solid var(--border); border-radius: 12px; list-style-position: inside; }
+.jaut.zinu { border-color: var(--good); }
+.jaut.nezinu { border-color: var(--bad); }
+.jaut-pogas { display: flex; gap: 8px; margin-top: 8px; }
+.ok-b { border-color: var(--good); }
+.pasparb { margin-top: 16px; font-size: 1.05rem; }
+.phet-ramis { position: relative; aspect-ratio: 16 / 10; margin: 10px 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+.phet-ramis iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.jaut > p:first-child { display: inline; }
