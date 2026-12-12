@@ -824,6 +824,8 @@ canvas.gas-dist-cv { height: 112px !important; }
 .variants { text-align: left; white-space: normal; }
 .sim-piemers { margin-top: 18px; padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--border-strong); }
 .sim-piemers h4 { margin: 0 0 6px; }
+.nod-sim:not(:empty) { margin-top: 14px; }
+#simnod { margin-top: 18px; }
 .risin { color: var(--accent); font-weight: 600; }
 .tagad { display: block; margin-bottom: 14px; }
 .tagad h2 { margin: 4px 0 12px; }

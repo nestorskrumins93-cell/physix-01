@@ -664,11 +664,11 @@ export function registerSim(sim: SimDef<any>, eqFn?: SimEqFn): void {
   if (eqFn) simEQ[sim.id] = eqFn;
 }
 
-export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
+export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any> = {}): CleanupFn {
   if (sim.customMount) return sim.customMount(box);
   const p: Record<string, any> = {};
   sim.params.forEach((q) => {
-    p[q.id] = q.value;
+    p[q.id] = sakums[q.id] ?? q.value;
   });
 
   box.innerHTML =
@@ -692,9 +692,9 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement): CleanupFn {
       .map((q) =>
         q.type === 'select'
           ? `<label class="f">${esc(q.label)}<select data-cp="${q.id}">${q.options
-              .map((o) => `<option value="${esc(o[0])}"${o[0] === q.value ? ' selected' : ''}>${esc(o[1])}</option>`)
+              .map((o) => `<option value="${esc(o[0])}"${o[0] === p[q.id] ? ' selected' : ''}>${esc(o[1])}</option>`)
               .join('')}</select></label>`
-          : `<label class="f">${esc(q.label)} (${esc(q.unit || 'bez mērvienības')})<input type="number" data-cp="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"></label>`
+          : `<label class="f">${esc(q.label)} (${esc(q.unit || 'bez mērvienības')})<input type="number" data-cp="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.id]}"></label>`
       )
       .join('') +
     (sim.bezLaika ? '' : '<label class="f">Laiks t (s)<input type="number" data-cp="calcTime" min="0" max="3600" step="0.1" value="1"></label>');
@@ -999,7 +999,18 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
   store.flag(`sim:${id}`, 5, 'simulācija');
   root.innerHTML =
     `<div class="crumbs"><a href="#/simulacijas">Visas simulācijas</a></div>` +
-    `<div class="page-head"><h1>${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div><div id="simbox"></div>`;
+    `<div class="page-head"><h1>${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div><div id="simbox"></div>` +
+    '<details class="card nod-drop" id="simnod"><summary>Nodarbības ar šo simulāciju</summary><p class="muted">Ielādē…</p></details>';
+  // nodarbību sarakstu ielādē tikai, kad to atver (jāielādē visi temati)
+  $<HTMLDetailsElement>('#simnod', root)!.addEventListener('toggle', async (e) => {
+    const d = e.currentTarget as HTMLDetailsElement;
+    if (!d.open || d.dataset.ok) return;
+    d.dataset.ok = '1';
+    const saraksts = await (await import('./kursi')).nodarbibasArSim(sim.id);
+    d.querySelector('p')!.outerHTML = saraksts.length
+      ? `<ol class="nod-list">${saraksts.map(([h, t]) => `<li><a class="card link" href="${h}">${esc(t)}</a></li>`).join('')}</ol>`
+      : '<p class="muted">Šī simulācija vēl nav piesaistīta nodarbībām.</p>';
+  });
   return mountSim(sim, $<HTMLElement>('#simbox', root)!);
 }
 

@@ -1,6 +1,8 @@
 // Nodarbības no Claude Docs dokumentiem (src/kursi/*.md)
 import { esc, store, toast } from '../core/store';
-import type { ViewFn } from '../types';
+import type { CleanupFn, ViewFn } from '../types';
+import { isSimLocked } from './paywall';
+import { mountSim, sims } from './sims';
 import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
 
 export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<
@@ -445,9 +447,53 @@ function simulacija(el: HTMLElement, teksts: string): void {
   box.innerHTML =
     `<h4>Simulācija ar piemēru</h4><p>${esc(piemers)}</p>` +
     (kur === 'app'
-      ? `<a class="btn sm" href="#/simulacijas/${id}">Atvērt simulāciju</a>`
+      ? `<button type="button" class="btn sm">Atvērt simulāciju</button> <a class="btn sm" href="#/simulacijas/${id}">Pilnā ekrānā</a><div class="nod-sim"></div>`
       : `<button type="button" class="btn sm phet" data-sim="${kur}">Atvērt simulāciju</button>`);
   el.appendChild(box);
+  const sim = sims.find((x) => x.id === id);
+  if (kur !== 'app' || !sim) return;
+  // simulācija atveras turpat nodarbībā; maksas simulācijām paliek tikai saite uz to lapu (tur ir Pro aicinājums)
+  const poga = box.querySelector('button')!;
+  if (isSimLocked(sim)) return poga.remove();
+  poga.onclick = () => {
+    poga.remove();
+    tirit.push(mountSim(sim, box.querySelector<HTMLElement>('.nod-sim')!, sakums(nos)));
+  };
+}
+
+// kurā režīmā simulācija atveras konkrētajā nodarbībā (lieto tikai tos lielumus, kas simulācijai ir)
+const SAKUMS: [RegExp, Record<string, string>][] = [
+  [/hidraul/i, { rezims: 'hidraulika' }],
+  [/šķidrum|savienot/i, { rezims: 'skidrums' }],
+  [/konvekc/i, { rezims: 'konvekcija' }],
+  [/kondensator|kapacitāt|lauka enerģij/i, { rezims: 'kond' }],
+  [/amorf/i, { viela: 'stikls' }],
+  [/adiabāt/i, { proc: 'adiabat' }],
+];
+const sakums = (nos: string) => Object.assign({}, ...SAKUMS.filter(([re]) => re.test(nos)).map(([, v]) => v));
+
+// atvērto simulāciju apturēšana, pārejot uz citu lapu
+let tirit: CleanupFn[] = [];
+const tiritVisu = () => {
+  tirit.forEach((f) => f());
+  tirit = [];
+};
+
+/** Nodarbības, kurās atveras dotā lietotnes simulācija: [saite, nosaukums]. */
+export async function nodarbibasArSim(simId: string): Promise<[string, string][]> {
+  const visas = await Promise.all(
+    KURSI.map(async ([id]) =>
+      sadali(await faili[`../kursi/${id}.md`]()).nodarbibas.map((n, j): [string, string, string] => [id, String(j), n.nos + '\n' + n.md])
+    )
+  );
+  return visas
+    .flat()
+    .filter(([, , t]) => {
+      const nos = t.split('\n')[0];
+      const s = SIM.find(([re]) => re.test(nos));
+      return s?.[2] === simId && s[1] === 'app' && !/kopsavilkums|pārbaudes darbs/i.test(nos) && !/\[PhET/.test(t);
+    })
+    .map(([id, j, t]) => [`#/kurss/${id}/${j}`, `${id} · ${t.split('\n')[0]}`]);
 }
 
 /* ---------- Skati ---------- */
@@ -472,6 +518,7 @@ function saraksts(root: HTMLElement): void {
 }
 
 export const renderKursiView: ViewFn = (root, params = []) => {
+  tiritVisu();
   const [id, nr] = params;
   const kurss = KURSI.find((k) => k[0] === id);
   const ielade = faili[`../kursi/${id}.md`];
@@ -530,4 +577,5 @@ export const renderKursiView: ViewFn = (root, params = []) => {
       location.hash = i < nodarbibas.length - 1 ? `#/kurss/${id}/${i + 1}` : `#/kurss/${id}`;
     };
   });
+  return tiritVisu;
 };
