@@ -85,7 +85,7 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
         .join('')}</div>` +
       '<div class="card lesson-body" id="lb"></div>' +
       `<div class="lesson-nav"><button class="btn" id="pv"${i === 0 ? ' disabled' : ''}>Atpakaļ</button>` +
-      `<span class="muted">${i + 1} / ${t!.steps.length} · ${esc(t!.steps[i].title)}</span>` +
+      `<span class="muted">${i + 1} / ${t!.steps.length}<i class="sep" aria-hidden="true"></i>${esc(t!.steps[i].title)}</span>` +
       `<button class="btn primary" id="nx"${i === t!.steps.length - 1 ? ' disabled' : ''}>Tālāk</button></div>`;
 
     const lb = $<HTMLElement>('#lb', root)!;

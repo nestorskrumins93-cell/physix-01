@@ -794,3 +794,13 @@ canvas.gas-dist-cv { height: 112px !important; }
 }
 /* atdalītājs: tieva līnija dot vietā */
 .sep { display: inline-block; width: 14px; height: 2px; background: var(--accent); vertical-align: middle; margin: 0 6px; border-radius: 2px; }
+/* nodarbības no dokumentiem */
+.nod-list { list-style: none; padding: 0; display: grid; gap: 8px; margin: 0 0 18px; }
+.nod-list a { display: block; padding: 12px 16px; font-weight: 600; }
+.kurss-teksts { line-height: 1.65; overflow-x: auto; }
+.kurss-teksts h4 { font-size: 1.15rem; margin: 1.4em 0 .4em; color: var(--accent); }
+.kurss-teksts table { margin: 10px 0; }
+.kurss-teksts td, .kurss-teksts th { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.formula-blk { overflow-x: auto; margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--accent); }
+.atb { filter: blur(5px); cursor: pointer; transition: filter .2s; }
+.atb.vala { filter: none; }

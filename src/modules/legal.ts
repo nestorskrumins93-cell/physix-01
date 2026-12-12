@@ -7,7 +7,7 @@ const SITE_URL = 'https://physix-01-two.vercel.app';
 export function renderTermsView(root: HTMLElement): void {
   root.innerHTML =
     '<div class="page-head"><h1>Lietošanas noteikumi</h1>' +
-    '<p>Spēkā no 2026. gada 4. decembra · Platforma <b>Physix</b> (' + esc(SITE_URL) + ')</p></div>' +
+    '<p>Spēkā no 2026. gada 4. decembra<i class="sep" aria-hidden="true"></i>Platforma <b>Physix</b> (' + esc(SITE_URL) + ')</p></div>' +
     '<div class="card">' +
     '<h2>1. Vispārīgie noteikumi</h2>' +
     '<p>Physix ir tiešsaistes fizikas mācību platforma, kas piedāvā mācību tēmas, interaktīvas simulācijas, testus un palīgu uzdevumu risināšanā. Lietojot platformu vai izveidojot kontu, tu piekrīti šiem noteikumiem.</p>' +

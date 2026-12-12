@@ -340,7 +340,7 @@ function matchingFormulasHint(norm: string): string {
     hits
       .slice(0, 2)
       .map((f) => `<code>${esc(Object.values(f.eq)[0])}</code> (${esc(f.name)})`)
-      .join(' · ') +
+      .join('<i class="sep" aria-hidden="true"></i>') +
     '</span>'
   );
 }

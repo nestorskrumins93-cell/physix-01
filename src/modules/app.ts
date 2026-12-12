@@ -27,6 +27,7 @@ import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { renderTestsView, tasks } from './tests';
 import { renderTutorView } from './tutor';
+import { renderKursiView } from './kursi';
 import type { CleanupFn, SchoolClass, ViewFn } from '../types';
 
 const achievements = createAchievements(() => sims.length);
@@ -214,8 +215,8 @@ function renderTopicsView(root: HTMLElement, rest: string[] = []): void {
           '<section class="class-section">' +
           '<div class="class-head">' +
           `<div><h2>${esc(sec.id)}</h2><p class="muted">${esc(sec.desc)}</p></div>` +
-          `<div class="class-meta">${list.length} tēmas · ${doneCount} pabeigtas${
-            isUserClass ? ' · Tava klase' : ''
+          `<div class="class-meta">${list.length} tēmas<i class="sep" aria-hidden="true"></i>${doneCount} pabeigtas${
+            isUserClass ? '<i class="sep" aria-hidden="true"></i>Tava klase' : ''
           }</div>` +
           '</div>' +
           `<div class="grid auto">${list
@@ -226,14 +227,14 @@ function renderTopicsView(root: HTMLElement, rest: string[] = []): void {
                   ? '<span class="ok">✓ Pilna piekļuve</span>'
                   : `<span>${icon('lock', 13)} ${
                       t.freeSteps.length === 1 ? '1 solis bez maksas' : `${t.freeSteps.length} soļi bez maksas`
-                    } · Pro</span>`;
+                    }<i class="sep" aria-hidden="true"></i>Pro</span>`;
               return (
                 `<a class="card link glow" href="#/tema/${t.id}">` +
                 `<h2>${t.no}. ${esc(t.title)}</h2>` +
                 `<div class="meta-line"><span>${esc(t.grade)}</span><i class="sep" aria-hidden="true"></i>${access}</div>` +
                 `<p class="muted">${esc(t.desc)}</p><div class="bar"><i style="width:${p}%"></i></div>` +
-                `<small class="muted">${p}% apgūts · ${t.steps.length} soļi${
-                  s.completed.includes(t.id) ? ' · ✓ pabeigta' : ''
+                `<small class="muted">${p}% apgūts<i class="sep"></i>${t.steps.length} soļi${
+                  s.completed.includes(t.id) ? '<i class="sep"></i>✓ pabeigta' : ''
                 }</small></a>`
               );
             })
@@ -521,6 +522,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
 const routes: Record<string, ViewFn> = {
   sakums: renderStartView,
   temas: renderTopicsView,
+  kurss: renderKursiView,
   tema: renderLessonView,
   simulacijas: renderSimsView,
   uzdevumi: renderTestsView,
