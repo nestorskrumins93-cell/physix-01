@@ -1,6 +1,7 @@
 // Nodarbības no Claude Docs dokumentiem (src/kursi/*.md)
 import { esc, store, toast } from '../core/store';
 import type { ViewFn } from '../types';
+import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
 
 const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<
   string,
@@ -275,39 +276,7 @@ function galvenais(el: HTMLElement): void {
 }
 
 /* ---------- Viktorīna ---------- */
-const skaitlis = (t: string): number | null => {
-  const m = t.match(/-?\d+(?:[.,]\d+)?/g);
-  return m && m.length === 1 && !/[⁰¹²³⁴⁵⁶⁷⁸⁹]|·\s?10/.test(t) ? parseFloat(m[0].replace(',', '.')) : null;
-};
 const jaukt = <T,>(a: T[]): T[] => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
-
-// Vai brīvā atbilde satur pareizās atbildes atslēgvārdus (salīdzina vārdu sākumus, lai der dažādas galotnes)
-function atslegvardi(atbilde: string, pareiza: string): boolean {
-  const vardi = (t: string) => t.toLowerCase().match(/[\p{L}\d]+/gu) || [];
-  const sakne = (v: string) => (v.length > 5 ? v.slice(0, Math.max(4, v.length - 2)) : v);
-  const mani = vardi(atbilde).map(sakne);
-  const svarigi = vardi(pareiza).filter((v) => v.length > 3 || /\d/.test(v)).map(sakne);
-  if (!svarigi.length) return false;
-  const trapi = svarigi.filter((v) => mani.some((m) => m.startsWith(v) || v.startsWith(m) && m.length > 3)).length;
-  return trapi / svarigi.length >= 0.6;
-}
-
-// Skaitlis no ievades: "180", "180 kg", "m = 180 kg" vai izteiksme "0,2 · 900"
-function lasaSkaitli(t: string): number {
-  t = t.replace(/,/g, '.').replace(/[·×x]/g, '*').replace(/:/g, '/').trim();
-  t = t.replace(/(\d)([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, (_, d, p) => d + '**(' + [...p].map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c) < 0 ? '-' : '⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)).join('') + ')');
-  const izt = t.split('=').pop()!.replace(/[a-zA-Zā-žĀ-Ž°³²%/]+$/u, '').trim();
-  if (/^[\d.\s*/+\-()]+$/.test(izt) && /\d/.test(izt)) {
-    try {
-      const v = Function(`"use strict";return (${izt})`)();
-      if (typeof v === 'number' && isFinite(v)) return v;
-    } catch {
-      // nav izteiksme
-    }
-  }
-  const m = t.match(/-?\d+(?:\.\d+)?/g);
-  return m ? parseFloat(m[m.length - 1]) : NaN;
-}
 
 function viktorina(el: HTMLElement, _pool: string[]): void {
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
@@ -367,46 +336,46 @@ function viktorina(el: HTMLElement, _pool: string[]): void {
       skaits();
     };
 
-    const sk = skaitlis(pilna);
     const jaNe = /^(Jā|Nē)(?=[,.\s]|$)/.exec(pilna);
-    if (sk !== null && pilna.length < 50) {
-      // skaitliska atbilde
-      box.innerHTML = '<input type="text" inputmode="decimal" placeholder="Tava atbilde"><button type="button" class="btn sm">Pārbaudīt</button>';
-      const inp = box.querySelector('input')!;
-      let meginajumi = 0;
-      const parbaudit = () => {
-        const v = lasaSkaitli(inp.value);
-        if (isNaN(v)) {
-          inp.value = '';
-          inp.placeholder = 'Ieraksti skaitli, piem. 180';
-          return inp.focus();
-        }
-        const ok = Math.abs(v - sk) <= Math.max(0.03 * Math.abs(sk), 0.01);
-        if (ok || ++meginajumi >= 2) beigt(ok);
-        else {
-          inp.value = '';
-          inp.placeholder = 'Mēģini vēlreiz';
-        }
-      };
-      box.querySelector('button')!.onclick = parbaudit;
-      inp.onkeydown = (e) => e.key === 'Enter' && parbaudit();
-    } else if (jaNe && atbEls.length === 1) {
+    if (jaNe && atbEls.length === 1) {
       box.innerHTML = '<button type="button" class="btn sm variants">Jā</button><button type="button" class="btn sm variants">Nē</button>';
       box.querySelectorAll('button').forEach((b) => (b.onclick = () => beigt(b.textContent === jaNe[1])));
-    } else {
-      // atvērtais jautājums: uzraksti atbildi, pārbauda pēc atslēgvārdiem
-      box.innerHTML = '<textarea rows="2" placeholder="Uzraksti savu atbildi"></textarea><button type="button" class="btn sm">Pārbaudīt</button>';
-      const ta = box.querySelector('textarea')!;
-      box.querySelector('button')!.onclick = () => {
-        if (!ta.value.trim()) return ta.focus();
-        if (atslegvardi(ta.value, pilna)) return beigt(true);
-        const tava = esc(ta.value.trim());
-        box.innerHTML =
-          `Tava atbilde: <em>${tava}</em><br>Pareizā atbilde: <strong>${esc(pilna)}</strong><br>` +
-          '<span class="muted">Vai tava atbilde nozīmē to pašu?</span> <button type="button" class="btn sm ok-b">Jā</button><button type="button" class="btn sm">Nē</button>';
-        box.querySelectorAll('button').forEach((b, k) => (b.onclick = () => beigt(k === 0)));
-      };
+      return;
     }
+    // rakstīta atbilde: skaitļi (ar vienībām, "m = …", izteiksmēm) un/vai vārdi
+    const skaitliska = tikaiSkaitliska(pilna);
+    const dalas = gaidamie(pilna).length;
+    const padoms = skaitliska
+      ? dalas > 1
+        ? `Ieraksti ${dalas} atbildes, atdali ar ;`
+        : 'Tava atbilde, piem. 12,5 vai 0,2 · 900'
+      : 'Uzraksti savu atbildi';
+    box.innerHTML = `<textarea rows="${skaitliska ? 1 : 2}" placeholder="${padoms}"></textarea><button type="button" class="btn sm">Pārbaudīt</button>`;
+    const ta = box.querySelector('textarea')!;
+    let meginajumi = 0;
+    const parbaudit = () => {
+      if (!ta.value.trim()) return ta.focus();
+      if (parbaude(ta.value, pilna)) return beigt(true);
+      if (skaitliska) {
+        if (++meginajumi < 2) {
+          ta.value = '';
+          ta.placeholder = 'Nav pareizi. Mēģini vēlreiz';
+          return ta.focus();
+        }
+        return beigt(false);
+      }
+      box.innerHTML =
+        `Tava atbilde: <em>${esc(ta.value.trim())}</em><br>Pareizā atbilde: <strong>${esc(pilna)}</strong><br>` +
+        '<span class="muted">Vai tava atbilde nozīmē to pašu?</span> <button type="button" class="btn sm ok-b">Jā</button><button type="button" class="btn sm">Nē</button>';
+      box.querySelectorAll('button').forEach((b, k) => (b.onclick = () => beigt(k === 0)));
+    };
+    box.querySelector('button')!.onclick = parbaudit;
+    ta.onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        parbaudit();
+      }
+    };
   });
   skaits();
   el.appendChild(rez);
