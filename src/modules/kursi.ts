@@ -281,7 +281,18 @@ const skaitlis = (t: string): number | null => {
 };
 const jaukt = <T,>(a: T[]): T[] => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
 
-function viktorina(el: HTMLElement, pool: string[]): void {
+// Vai brīvā atbilde satur pareizās atbildes atslēgvārdus (salīdzina vārdu sākumus, lai der dažādas galotnes)
+function atslegvardi(atbilde: string, pareiza: string): boolean {
+  const vardi = (t: string) => t.toLowerCase().match(/[\p{L}\d]+/gu) || [];
+  const sakne = (v: string) => (v.length > 5 ? v.slice(0, Math.max(4, v.length - 2)) : v);
+  const mani = vardi(atbilde).map(sakne);
+  const svarigi = vardi(pareiza).filter((v) => v.length > 3 || /\d/.test(v)).map(sakne);
+  if (!svarigi.length) return false;
+  const trapi = svarigi.filter((v) => mani.some((m) => m.startsWith(v) || v.startsWith(m) && m.length > 3)).length;
+  return trapi / svarigi.length >= 0.6;
+}
+
+function viktorina(el: HTMLElement, _pool: string[]): void {
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
   el.querySelectorAll('p').forEach((p) => {
     if (!/^Pārbaudi sevi\./.test(p.textContent || '') || !p.querySelector('.atb')) return;
@@ -322,9 +333,10 @@ function viktorina(el: HTMLElement, pool: string[]): void {
       (atbildeti === jaut.length ? `<i class="sep"></i>${pareizi === jaut.length ? 'Lieliski!' : 'Atkārto sarkanos jautājumus'}` : ''));
 
   jaut.forEach((li) => {
-    const atbEl = li.querySelector('.atb')!;
-    const pilna = atbEl.textContent!.replace(/^\(|\.\)$/g, '');
-    atbEl.remove();
+    // visas atbildes iekavās (var būt vairākas vienā jautājumā)
+    const atbEls = [...li.querySelectorAll('.atb')];
+    const pilna = atbEls.map((x) => x.textContent!.replace(/^\(|\.\)$/g, '')).join('; ');
+    atbEls.forEach((x) => x.remove());
     li.classList.add('jaut');
     const box = document.createElement('div');
     box.className = 'jaut-pogas';
@@ -357,19 +369,22 @@ function viktorina(el: HTMLElement, pool: string[]): void {
       };
       box.querySelector('button')!.onclick = parbaudit;
       inp.onkeydown = (e) => e.key === 'Enter' && parbaudit();
+    } else if (jaNe && atbEls.length === 1) {
+      box.innerHTML = '<button type="button" class="btn sm variants">Jā</button><button type="button" class="btn sm variants">Nē</button>';
+      box.querySelectorAll('button').forEach((b) => (b.onclick = () => beigt(b.textContent === jaNe[1])));
     } else {
-      // izvēles varianti: Jā/Nē vai pareizā + 2 citas atbildes no tēmas
-      const pareiza = jaNe ? jaNe[1] : pilna;
-      const varianti = jaNe ? ['Jā', 'Nē'] : jaukt([pareiza, ...jaukt(pool.filter((x) => x !== pilna)).slice(0, 2)]);
-      box.innerHTML = varianti.map((v) => `<button type="button" class="btn sm variants">${esc(v)}</button>`).join('');
-      if (varianti.length > 1) box.querySelectorAll('button').forEach((b) => (b.onclick = () => beigt(b.textContent === pareiza)));
-      else {
-        box.innerHTML = '<button type="button" class="btn sm">Rādīt atbildi</button>';
-        box.querySelector('button')!.onclick = () => {
-          box.innerHTML = `Atbilde: <strong>${esc(pilna)}</strong> <button type="button" class="btn sm ok-b">Zināju</button><button type="button" class="btn sm">Nezināju</button>`;
-          box.querySelectorAll('button').forEach((b, k) => (b.onclick = () => beigt(k === 0)));
-        };
-      }
+      // atvērtais jautājums: uzraksti atbildi, pārbauda pēc atslēgvārdiem
+      box.innerHTML = '<textarea rows="2" placeholder="Uzraksti savu atbildi"></textarea><button type="button" class="btn sm">Pārbaudīt</button>';
+      const ta = box.querySelector('textarea')!;
+      box.querySelector('button')!.onclick = () => {
+        if (!ta.value.trim()) return ta.focus();
+        if (atslegvardi(ta.value, pilna)) return beigt(true);
+        const tava = esc(ta.value.trim());
+        box.innerHTML =
+          `Tava atbilde: <em>${tava}</em><br>Pareizā atbilde: <strong>${esc(pilna)}</strong><br>` +
+          '<span class="muted">Vai tava atbilde nozīmē to pašu?</span> <button type="button" class="btn sm ok-b">Jā</button><button type="button" class="btn sm">Nē</button>';
+        box.querySelectorAll('button').forEach((b, k) => (b.onclick = () => beigt(k === 0)));
+      };
     }
   });
   skaits();
