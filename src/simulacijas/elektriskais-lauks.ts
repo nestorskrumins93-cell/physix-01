@@ -69,7 +69,7 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
     const a = 0.31 * p.r * (p.r / st.r) ** 2 * (p.q1 * p.q2 < 0 ? -1 : 1);
     st.v += a * dt;
     st.r += st.v * dt;
-    const min = Math.max(1, p.r * 0.12);
+    const min = Math.min(1, p.r); // lādiņi ir lodītes, kas saskaras 1 cm attālumā
     if (st.r < min || st.r > p.r * 4) {
       st.r = Math.min(Math.max(st.r, min), p.r * 4);
       st.v = 0;
@@ -132,7 +132,7 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       return;
     }
     // divi lādiņi kustas: pretēji pievelkas, vienādi atgrūžas
-    const att = 40 + (320 * st.r) / (st.r + 30);
+    const att = 28 + (332 * (st.r - 1)) / (st.r + 29); // pie 1 cm lodītes (r = 14 px) saskaras
     const ax = W / 2 - att / 2,
       bx = W / 2 + att / 2;
     const y = H / 2;
@@ -166,7 +166,7 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       if (qq && p.q1 * p.q2 && !(pievelk && st.v === 0 && st.t > 0.6)) arrow(ctx, x + virz * 14, y, x + virz * (14 + garums), y, c.warn, 3);
       dot(ctx, x, y, 14, qq > 0 ? c.bad : qq < 0 ? c.accent : c.muted);
       text(ctx, qq > 0 ? '+' : qq < 0 ? '−' : '0', x, y + 5, '#fff', 16, 'center');
-      text(ctx, `${fmt(qq)} μC`, x, y + 32, c.text, 12, 'center');
+      text(ctx, `${fmt(qq)} μC`, x + (i ? -10 : 10), y + 32, c.text, 12, i ? 'left' : 'right');
     });
     text(ctx, `r = ${sk(st.r)} cm · F = ${zin(F)} N`, W / 2, H - 10, c.muted, 12, 'center');
     text(
