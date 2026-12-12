@@ -233,7 +233,7 @@ function autoJautajums(k: HTMLElement, terms: string[]): HTMLElement {
       (b, j) =>
         (b.onclick = () => {
           li.classList.add(j === 0 ? 'zinu' : 'nezinu');
-          li.querySelector('.jaut-pogas')!.innerHTML = j === 0 ? '<span class="ok">Lieliski!</span>' : 'Izlasi soli vēlreiz vai pajautā Skolotājam.';
+          li.querySelector('.jaut-pogas')!.innerHTML = j === 0 ? '<span class="ok">Lieliski!</span>' : 'Izlasi soli vēlreiz.';
           li.dispatchEvent(new Event('atbildets', { bubbles: true }));
         })
     );

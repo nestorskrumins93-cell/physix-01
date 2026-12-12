@@ -51,7 +51,6 @@ export function createAchievements(getSimCount: () => number): AchievementDef[] 
     { id: 'streak3', icon: '🔥', title: '3 dienu sērija', desc: 'Mācies 3 dienas pēc kārtas.', test: (s) => s.bestStreak >= 3 },
     { id: 'streak7', icon: '🌋', title: 'Nedēļas sērija', desc: 'Mācies 7 dienas pēc kārtas.', test: (s) => s.bestStreak >= 7 },
     { id: 'daily', icon: '📅', title: 'Dienas izaicinājums', desc: 'Atrisini dienas uzdevumu.', test: (s) => Object.keys(s.daily).length > 0 },
-    { id: 'tutor', icon: '🤖', title: 'Jautātājs', desc: 'Uzdod jautājumu skolotājam.', test: (s) => !!s.flags.tutor },
     { id: 'xp500', icon: '⚛️', title: 'Zinātnieks', desc: 'Savāc 500 XP.', test: (s) => s.xp >= 500 },
   ];
 }

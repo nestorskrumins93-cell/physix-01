@@ -26,7 +26,6 @@ import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView
 import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { renderTestsView, tasks } from './tests';
-import { renderTutorView } from './tutor';
 import { renderKursiView } from './kursi';
 import type { CleanupFn, ViewFn } from '../types';
 
@@ -155,12 +154,11 @@ function renderStartView(root: HTMLElement): void {
       : '') +
     '</section>' +
     '<section class="start-section">' +
-    '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Četri savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
-    '<div class="grid cols-2">' +
+    '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
+    '<div class="grid cols-3">' +
     `<a class="start-card" href="#/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>26 temati un vairāk nekā 250 nodarbību 8., 9., 11. un 12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
     `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
     `<a class="start-card" href="#/uzdevumi"><div>${icon('checkSquare', 22)}</div><h3>Testi</h3><p>Trīs grūtības pakāpes ar tūlītēju pārbaudi, skaidrojumu un kļūdu analīzi.</p><span class="start-card-go">Pildīt testu</span></a>` +
-    `<a class="start-card" href="#/skolotajs"><div>${icon('message', 22)}</div><h3>Skolotājs</h3><p>Skaidrojumi tavā klases līmenī, aprēķinu soļi un formulu palīgs jebkurā brīdī.</p><span class="start-card-go">Uzdot jautājumu</span></a>` +
     '</div></section>' +
     '<section class="start-section start-about">' +
     '<div class="start-about-copy">' +
@@ -435,7 +433,7 @@ const routes: Record<string, ViewFn> = {
   tema: renderLessonView,
   simulacijas: renderSimsView,
   uzdevumi: renderTestsView,
-  skolotajs: renderTutorView,
+  skolotajs: renderKursiView,
   sasniegumi: (root, params) => renderProfileHubView(root, params, 'sasniegumi'),
   abonements: (root, params) => renderProfileHubView(root, params, 'pro'),
   profils: (root, params) => renderProfileHubView(root, params),
