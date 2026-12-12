@@ -351,16 +351,18 @@ export const renderKursiView: ViewFn = (root, params = []) => {
       store.visit({ route: 'kurss', title: `${id} ${kurss[2]}` });
       const nakamais = Math.max(0, nodarbibas.findIndex((_, j) => !prog.includes(`${id}/${j}`)));
       const d = cikPabeigts(id);
+      const visi = nodarbibas.length === d;
       root.innerHTML =
         virsr +
-        `<div class="page-head"><h1>${esc(kurss[2])}</h1>${josla(d / nodarbibas.length)}<p class="muted">${d} no ${nodarbibas.length} nodarbībām pabeigtas</p>` +
-        `<a class="btn primary" href="#/kurss/${id}/${nakamais}">${d ? 'Turpināt' : 'Sākt'}</a></div>` +
+        `<div class="page-head"><h1>${esc(kurss[2])}</h1>${josla(d / nodarbibas.length)}<p class="muted">${d} no ${nodarbibas.length} nodarbībām pabeigtas</p></div>` +
+        `<a class="card link glow tagad" href="#/kurss/${id}/${nakamais}"><small class="muted">${visi ? 'Viss pabeigts. Atkārto' : d ? 'Turpini' : 'Sāc ar'}</small><h2>${esc(nodarbibas[nakamais].nos)}</h2><span class="btn primary">${d ? 'Turpināt' : 'Sākt'}</span></a>` +
+        `<details class="card nod-drop"><summary>Visas nodarbības (${nodarbibas.length})</summary>` +
         `<ol class="nod-list">${nodarbibas
           .map(
             (x, j) =>
               `<li><a class="card link${prog.includes(`${id}/${j}`) ? ' gatavs' : ''}" href="#/kurss/${id}/${j}">${esc(x.nos)}</a></li>`
           )
-          .join('')}</ol>` +
+          .join('')}</ol></details>` +
         `<article class="card kurss-teksts">${await html(ievads, false)}</article>`;
       return;
     }
@@ -369,11 +371,16 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     const atpakal = i > 0 ? `<a class="btn" href="#/kurss/${id}/${i - 1}">Iepriekšējā</a>` : '<span></span>';
     root.innerHTML =
       virsr +
+      `<select class="nod-izvele" aria-label="Izvēlies nodarbību">${nodarbibas
+        .map((x, j) => `<option value="${j}"${j === i ? ' selected' : ''}>${prog.includes(`${id}/${j}`) ? '✓ ' : ''}${esc(x.nos)}</option>`)
+        .join('')}</select>` +
       `<div class="page-head"><h1>${esc(n.nos)}</h1><p class="muted">Nodarbība ${i + 1} no ${nodarbibas.length}</p>${josla((i + 1) / nodarbibas.length)}</div>` +
       `<article class="card kurss-teksts">${await html(n.md)}</article>` +
       `<div class="lesson-nav">${atpakal}<button type="button" class="btn primary" id="pabeigt">${
         i < nodarbibas.length - 1 ? 'Pabeigt un turpināt' : 'Pabeigt tematu'
       }</button></div>`;
+    root.querySelector<HTMLSelectElement>('.nod-izvele')!.onchange = (e) =>
+      (location.hash = `#/kurss/${id}/${(e.target as HTMLSelectElement).value}`);
     interaktivs(root.querySelector('.kurss-teksts')!, pool, n.nos + '\n' + n.md);
     root.querySelector<HTMLButtonElement>('#pabeigt')!.onclick = () => {
       pabeigt(`${id}/${i}`);

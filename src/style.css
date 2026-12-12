@@ -825,3 +825,9 @@ canvas.gas-dist-cv { height: 112px !important; }
 .sim-piemers { margin-top: 18px; padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--border-strong); }
 .sim-piemers h4 { margin: 0 0 6px; }
 .risin { color: var(--accent); font-weight: 600; }
+.tagad { display: block; margin-bottom: 14px; }
+.tagad h2 { margin: 4px 0 12px; }
+.nod-drop { margin-bottom: 14px; }
+.nod-drop summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
+.nod-drop .nod-list { margin: 12px 0 0; }
+.nod-izvele { width: 100%; max-width: 520px; margin-bottom: 10px; }
