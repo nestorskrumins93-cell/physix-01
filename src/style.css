@@ -831,3 +831,11 @@ canvas.gas-dist-cv { height: 112px !important; }
 .nod-drop summary { cursor: pointer; font-weight: 700; font-size: 1.05rem; }
 .nod-drop .nod-list { margin: 12px 0 0; }
 .nod-izvele { width: 100%; max-width: 520px; margin-bottom: 10px; }
+.solis-virs { margin-bottom: 12px; }
+.solis-virs h3 { margin: 2px 0 8px; font-size: 1.4rem; }
+.solis { animation: solis-in .25s ease; }
+@keyframes solis-in { from { opacity: 0; transform: translateY(6px); } }
+.soli-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.soli-nav .primary { margin-left: auto; }
+.soli-nav button:disabled { opacity: .55; cursor: not-allowed; }
+[hidden] { display: none !important; }

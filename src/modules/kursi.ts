@@ -92,45 +92,10 @@ async function html(md: string, atbildes = true): Promise<string> {
 }
 
 /* ---------- Interaktivitāte nodarbībā ---------- */
-function interaktivs(el: HTMLElement, pool: string[], teksts: string): void {
-  // 1) Sadaļas (#### Teorija, Paškontrole …) kā cilnes
-  const h4 = [...el.querySelectorAll('h4')];
-  if (h4.length > 1) {
-    const cilnes = document.createElement('div');
-    cilnes.className = 'seg-tabs';
-    const sadalas = h4.map((h) => {
-      const box = document.createElement('section');
-      while (h.nextSibling && (h.nextSibling as Element).tagName !== 'H4') box.appendChild(h.nextSibling);
-      h.replaceWith(box);
-      return { nos: h.textContent || '', box };
-    });
-    const radi = (j: number) =>
-      sadalas.forEach((s, k) => {
-        s.box.hidden = k !== j;
-        cilnes.children[k].classList.toggle('on', k === j);
-      });
-    sadalas.forEach((s, j) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'seg-tab';
-      b.textContent = s.nos;
-      b.onclick = () => radi(j);
-      cilnes.appendChild(b);
-    });
-    el.prepend(cilnes);
-    radi(0);
-  }
-
-  // 2) Galvenais izcelts, teorijas rindkopu pirmais teikums treknrakstā
+function interaktivs(el: HTMLElement, pool: string[], terms: string[], teksts: string, gatavs: () => void): void {
   galvenais(el);
-
-  // 3) Jautājumi kā viktorīna
   viktorina(el, pool);
-
-  // 4) Simulācija ar piemēru, ja nodarbībā tādas vēl nav
   if (!el.querySelector('.phet')) simulacija(el, teksts);
-
-  // 5) PhET simulācija lapā
   el.querySelectorAll<HTMLButtonElement>('.phet').forEach((b) => {
     b.onclick = () => {
       const s = b.dataset.sim;
@@ -140,24 +105,170 @@ function interaktivs(el: HTMLElement, pool: string[], teksts: string): void {
       b.replaceWith(f);
     };
   });
+  soli(el, terms, gatavs);
+}
+
+/* ---------- Soli pa solim ---------- */
+const JAUNS_SOLIS = /^(Pārbaudi sevi|Uzdevumi|Piemēr|Pārbaudes darb|Praktiski|Eksperiments|Atkārtojums)/;
+
+function soli(el: HTMLElement, terms: string[], gatavs: () => void): void {
+  const galv = el.querySelector(':scope > .galvenais');
+  const rez = el.querySelector(':scope > .pasparb');
+  const grupas: { nos: string; bloki: Element[] }[] = [];
+  let gar = 0;
+  for (const b of [...el.children]) {
+    if (b === galv || b === rez) continue;
+    const teksts = b.textContent || '';
+    const sakasTrekni = b.tagName === 'P' && b.innerHTML.startsWith('<strong>');
+    if (
+      !grupas.length ||
+      b.tagName === 'H4' ||
+      b.classList.contains('sim-piemers') ||
+      (sakasTrekni && (gar > 350 || JAUNS_SOLIS.test(teksts)))
+    ) {
+      const nos =
+        b.tagName === 'H4' ? teksts : b.classList.contains('sim-piemers') ? 'Simulācija' : sakasTrekni ? b.querySelector('strong')!.textContent!.replace(/[.:]$/, '') : 'Teorija';
+      grupas.push({ nos: nos.length > 40 ? 'Teorija' : nos, bloki: [] });
+      gar = 0;
+    }
+    if (b.tagName === 'H4') b.remove();
+    else {
+      grupas.at(-1)!.bloki.push(b);
+      gar += teksts.length;
+    }
+  }
+  const soli = grupas.filter((g) => g.bloki.length);
+  if (!soli.length) return gatavs();
+
+  const kastes = soli.map((g) => {
+    const k = document.createElement('section');
+    k.className = 'solis';
+    g.bloki.forEach((b) => k.appendChild(b));
+    if (!k.querySelector('.jaut')) k.appendChild(autoJautajums(k, terms));
+    return k;
+  });
+  const virs = document.createElement('div');
+  virs.className = 'solis-virs';
+  const nav = document.createElement('div');
+  nav.className = 'soli-nav';
+  nav.innerHTML = '<button type="button" class="btn">Atpakaļ</button><button type="button" class="btn primary">Tālāk</button>';
+  const [atp, tal] = nav.querySelectorAll('button');
+  el.insertBefore(virs, galv ? galv.nextSibling : el.firstChild);
+  kastes.forEach((k) => el.insertBefore(k, rez));
+  el.insertBefore(nav, rez);
+
+  let i = 0;
+  const izdarits = (k: HTMLElement) => [...k.querySelectorAll('.jaut')].every((j) => j.matches('.zinu, .nezinu'));
+  const radit = () => {
+    kastes.forEach((k, j) => (k.hidden = j !== i));
+    virs.innerHTML = `<small class="muted">Solis ${i + 1} no ${kastes.length}</small><h3>${esc(soli[i].nos)}</h3>${josla((i + 1) / kastes.length)}`;
+    atp.hidden = i === 0;
+    const ok = izdarits(kastes[i]);
+    tal.disabled = !ok;
+    tal.hidden = i === kastes.length - 1;
+    tal.textContent = ok ? 'Tālāk' : 'Atbildi uz jautājumu, lai turpinātu';
+    if (rez) (rez as HTMLElement).hidden = i !== kastes.length - 1;
+    if (i === kastes.length - 1 && ok) gatavs();
+  };
+  atp.onclick = () => {
+    i--;
+    radit();
+    virs.scrollIntoView({ behavior: 'smooth' });
+  };
+  tal.onclick = () => {
+    i++;
+    radit();
+    virs.scrollIntoView({ behavior: 'smooth' });
+  };
+  el.addEventListener('atbildets', radit);
+  radit();
+}
+
+// Automātisks pašpārbaudes jautājums solim: tukšā vieta trekninātam terminam vai skaitlim
+function autoJautajums(k: HTMLElement, terms: string[]): HTMLElement {
+  const li = document.createElement('div');
+  li.className = 'jaut';
+  const tirs = k.cloneNode(true) as HTMLElement;
+  tirs.querySelectorAll('.katex, .formula-blk, button, .risin, .jaut').forEach((x) => x.remove());
+  tirs.querySelectorAll('p > strong:first-child').forEach((x) => /\.$/.test(x.textContent || '') && x.remove());
+  const teikumi = [...tirs.querySelectorAll('p, li, td')].flatMap((e) =>
+    (e.textContent || '').replace(/\(\d+\)/g, '').split(/(?<=[.!?])\s+(?=[A-ZĀČĒĢĪĶĻŅŠŪŽ])/).map((t) => t.trim())
+  );
+  const sim = !!k.querySelector('.sim-piemers, .phet, .phet-ramis');
+  let jaut = '',
+    pareiza = '',
+    varianti: string[] = [];
+
+  const kandidati = (sim ? [] : [...tirs.querySelectorAll('strong')])
+    .map((s) => (s.textContent || '').trim())
+    .filter((t) => t.length > 2 && t.length <= 40 && t.split(' ').length <= 4 && !/[.:!?]$/.test(t));
+  for (const t of kandidati) {
+    const s = teikumi.find((x) => x.includes(t) && x.length > t.length + 15 && x.length < 240);
+    const citi = jaukt(terms.filter((x) => x.toLowerCase() !== t.toLowerCase())).slice(0, 2);
+    if (s && citi.length === 2) {
+      jaut = s.replace(t, '_____');
+      pareiza = t;
+      varianti = jaukt([t, ...citi]);
+      break;
+    }
+  }
+  if (!jaut && !sim) {
+    const s = teikumi.find((x) => /\d/.test(x) && x.length > 25 && x.length < 220);
+    const m = s?.match(/\d+(?:,\d+)?/);
+    if (s && m) {
+      const n = parseFloat(m[0].replace(',', '.'));
+      const gads = Number.isInteger(n) && n > 1500 && n < 2100;
+      const f = (x: number) => String(+x.toFixed(3)).replace('.', ',');
+      jaut = s.replace(m[0], '_____');
+      pareiza = m[0];
+      varianti = jaukt([m[0], ...(gads ? [n - 20, n + 30] : [n * 2, n / 2]).map(f)]);
+    }
+  }
+  if (!jaut) {
+    li.innerHTML = sim
+      ? '<p><b>Pārbaudi sevi:</b> vai izpildīji piemēru simulācijā un rezultāts sakrita ar aprēķinu?</p><div class="jaut-pogas"><button type="button" class="btn sm ok-b">Jā, sakrita</button><button type="button" class="btn sm">Nesakrita</button></div>'
+      : '<p><b>Pārbaudi sevi:</b> vai vari ar saviem vārdiem izstāstīt šo soli?</p><div class="jaut-pogas"><button type="button" class="btn sm ok-b">Jā, varu</button><button type="button" class="btn sm">Vēl neskaidrs</button></div>';
+    li.querySelectorAll('button').forEach(
+      (b, j) =>
+        (b.onclick = () => {
+          li.classList.add(j === 0 ? 'zinu' : 'nezinu');
+          li.querySelector('.jaut-pogas')!.innerHTML = j === 0 ? '<span class="ok">Lieliski!</span>' : 'Izlasi soli vēlreiz vai pajautā Skolotājam.';
+          li.dispatchEvent(new Event('atbildets', { bubbles: true }));
+        })
+    );
+    return li;
+  }
+  li.innerHTML =
+    `<p><b>Pārbaudi sevi:</b> ${esc(jaut)}</p><div class="jaut-pogas">` +
+    varianti.map((v) => `<button type="button" class="btn sm variants">${esc(v)}</button>`).join('') +
+    '</div>';
+  li.querySelectorAll<HTMLButtonElement>('.variants').forEach(
+    (b) =>
+      (b.onclick = () => {
+        const ok = b.textContent === pareiza;
+        li.classList.add(ok ? 'zinu' : 'nezinu');
+        li.querySelector('.jaut-pogas')!.innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? 'Pareizi!' : 'Nepareizi.'}</span> Atbilde: <strong>${esc(pareiza)}</strong>`;
+        li.dispatchEvent(new Event('atbildets', { bubbles: true }));
+      })
+  );
+  return li;
 }
 
 /* ---------- Galvenais ---------- */
 function galvenais(el: HTMLElement): void {
   const merkis = [...el.querySelectorAll('p')].find((p) => p.textContent?.startsWith('Mērķis.'));
-  const cilnes = [...(el.querySelector('.seg-tabs')?.children || [])];
-  const kops = el.querySelectorAll(':scope > section')[cilnes.findIndex((c) => c.textContent === 'Kopsavilkums')];
+  const kops = [...el.querySelectorAll('h4')].find((h) => h.textContent === 'Kopsavilkums')?.nextElementSibling;
   if (merkis) {
     const box = document.createElement('div');
     box.className = 'galvenais';
     box.innerHTML =
       `<b>Galvenais:</b> ${esc(merkis.textContent!.replace('Mērķis.', '').trim())}` +
-      (kops?.querySelector('ul') ? `<ul>${kops.querySelector('ul')!.innerHTML}</ul>` : '');
+      (kops?.tagName === 'UL' ? `<ul>${kops.innerHTML}</ul>` : '');
     merkis.replaceWith(box);
     el.prepend(box);
   }
   // teorijas rindkopām bez treknraksta: pirmais teikums treknrakstā
-  el.querySelectorAll<HTMLParagraphElement>(':scope > p, :scope > section > p').forEach((p) => {
+  el.querySelectorAll<HTMLParagraphElement>(':scope > p').forEach((p) => {
     if (p.children.length || (p.textContent || '').length < 60) return;
     p.innerHTML = p.innerHTML.replace(/^(.+?[.!?])(?=\s+[A-ZĀČĒĢĪĶĻŅŠŪŽ]|$)/, '<strong>$1</strong>');
   });
@@ -222,6 +333,7 @@ function viktorina(el: HTMLElement, pool: string[]): void {
       atbildeti++;
       if (ok) pareizi++;
       li.classList.add(ok ? 'zinu' : 'nezinu');
+      li.dispatchEvent(new Event('atbildets', { bubbles: true }));
       box.innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? 'Pareizi!' : 'Nepareizi.'}</span> Atbilde: <strong>${esc(pilna)}</strong>`;
       skaits();
     };
@@ -341,6 +453,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   root.innerHTML = '<p class="muted">Ielādē…</p>';
   ielade().then(async (md) => {
     const { ievads, nodarbibas } = sadali(md);
+    const terms = [...new Set([...md.matchAll(/\*\*([^*]{3,40}?)\*\*/g)].map((m) => m[1].trim()).filter((t) => t.split(' ').length <= 4 && !/[.:!?]$/.test(t)))];
     const pool = [...new Set([...md.matchAll(/\(([^()]{1,120})\.\)/g)].map((m) => m[1]).filter((x) => !/\d/.test(x)))];
     const prog = lasa();
     const i = nr === undefined ? -1 : +nr;
@@ -352,6 +465,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
       const nakamais = Math.max(0, nodarbibas.findIndex((_, j) => !prog.includes(`${id}/${j}`)));
       const d = cikPabeigts(id);
       const visi = nodarbibas.length === d;
+      const merkis = ievads.match(/Temata mērķis:\s*(.+)/);
       root.innerHTML =
         virsr +
         `<div class="page-head"><h1>${esc(kurss[2])}</h1>${josla(d / nodarbibas.length)}<p class="muted">${d} no ${nodarbibas.length} nodarbībām pabeigtas</p></div>` +
@@ -363,7 +477,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
               `<li><a class="card link${prog.includes(`${id}/${j}`) ? ' gatavs' : ''}" href="#/kurss/${id}/${j}">${esc(x.nos)}</a></li>`
           )
           .join('')}</ol></details>` +
-        `<article class="card kurss-teksts">${await html(ievads, false)}</article>`;
+        (merkis ? `<p class="muted"><b>Mērķis:</b> ${esc(merkis[1])}</p>` : '');
       return;
     }
 
@@ -376,12 +490,13 @@ export const renderKursiView: ViewFn = (root, params = []) => {
         .join('')}</select>` +
       `<div class="page-head"><h1>${esc(n.nos)}</h1><p class="muted">Nodarbība ${i + 1} no ${nodarbibas.length}</p>${josla((i + 1) / nodarbibas.length)}</div>` +
       `<article class="card kurss-teksts">${await html(n.md)}</article>` +
-      `<div class="lesson-nav">${atpakal}<button type="button" class="btn primary" id="pabeigt">${
+      `<div class="lesson-nav">${atpakal}<button type="button" class="btn primary" id="pabeigt" hidden>${
         i < nodarbibas.length - 1 ? 'Pabeigt un turpināt' : 'Pabeigt tematu'
       }</button></div>`;
     root.querySelector<HTMLSelectElement>('.nod-izvele')!.onchange = (e) =>
       (location.hash = `#/kurss/${id}/${(e.target as HTMLSelectElement).value}`);
-    interaktivs(root.querySelector('.kurss-teksts')!, pool, n.nos + '\n' + n.md);
+    const pabeigtPoga = root.querySelector<HTMLButtonElement>('#pabeigt')!;
+    interaktivs(root.querySelector('.kurss-teksts')!, pool, terms, n.nos + '\n' + n.md, () => (pabeigtPoga.hidden = false));
     root.querySelector<HTMLButtonElement>('#pabeigt')!.onclick = () => {
       pabeigt(`${id}/${i}`);
       toast('Nodarbība pabeigta');
