@@ -28,7 +28,7 @@ export function kond(p: any) {
 console.assert(Math.abs(kond({ vide: 'gaiss', S: 100, d: 1, U: 1 }).C - 8.85e-11) < 1e-14);
 const kulons = (p: any) => (K * Math.abs(p.q1 * p.q2) * 1e-12) / (EPS[p.vide][1] * (p.r / 100) ** 2);
 
-const sim: SimDef = {
+const sim: SimDef<{ t: number; r: number; v: number }> = {
   id: 'elektriskais-lauks',
   icon: icon('bolt', 24),
   title: 'Elektriskais lauks un kondensators',
@@ -36,7 +36,6 @@ const sim: SimDef = {
   theory: 'F = k·|q₁q₂| / (ε·r²) · E = U / d · C = εε₀S / d · W = CU² / 2',
   free: true,
   bezLaika: true,
-  isStatic: true,
   params: [
     {
       id: 'rezims',
@@ -62,36 +61,80 @@ const sim: SimDef = {
     { id: 'd', label: 'Attālums starp klājumiem d', unit: 'mm', min: 0.1, max: 100, step: 0.1, value: 1 },
     { id: 'U', label: 'Spriegums U', unit: 'V', min: 0, max: 10000, step: 10, value: 100 },
   ],
-  reset: () => ({}),
-  step() {},
-  draw(ctx, W, H, p, _st, c: Palette) {
+  reset: (p) => ({ t: 0, r: p.r, v: 0 }),
+  step(st, p, dt) {
+    st.t += dt;
+    if (p.rezims === 'kond' || st.t < 0.6 || !(p.q1 * p.q2)) return;
+    // lādiņi kustas Kulona spēka ietekmē (paātrinājums ~ 1/r²); laika mērogs izvēlēts, lai kustība ilgst ~2 s
+    const a = 0.31 * p.r * (p.r / st.r) ** 2 * (p.q1 * p.q2 < 0 ? -1 : 1);
+    st.v += a * dt;
+    st.r += st.v * dt;
+    const min = Math.max(1, p.r * 0.12);
+    if (st.r < min || st.r > p.r * 4) {
+      st.r = Math.min(Math.max(st.r, min), p.r * 4);
+      st.v = 0;
+    }
+  },
+  isIdle: (st, p) => (p.rezims === 'kond' ? st.t > 5 : st.t > 0.6 && (st.v === 0 || !(p.q1 * p.q2))),
+  draw(ctx, W, H, p, st, c: Palette) {
     if (p.rezims === 'kond') {
-      const { E } = kond(p);
+      const { E, q } = kond(p);
+      const dala = p.U > 0 ? 1 - Math.exp(-st.t / 0.8) : 0; // kondensators lādējas
       const gap = 30 + Math.min(1, Math.log10(1 + p.d) / 2) * 150,
-        pl = 60 + Math.min(1, Math.log10(p.S) / 4) * 120;
+        pl = 50 + Math.min(1, Math.log10(p.S) / 4) * 100;
       const x1 = W / 2 - gap / 2,
         x2 = W / 2 + gap / 2,
-        y0 = H / 2 - pl / 2;
+        y0 = 40,
+        yb = H - 28;
       if (EPS[p.vide][1] > 1) {
         ctx.fillStyle = 'rgba(167,139,250,0.2)';
         ctx.fillRect(x1, y0, gap, pl);
       }
+      // vadi uz bateriju
+      const cels: [number, number][] = [
+        [x1, y0 + pl],
+        [x1, yb],
+        [W / 2 - 6, yb],
+        [W / 2 + 6, yb],
+        [x2, yb],
+        [x2, y0 + pl],
+      ];
+      for (let i = 0; i < cels.length - 1; i++) if (i !== 2) line(ctx, ...cels[i], ...cels[i + 1], c.muted, 2);
+      line(ctx, W / 2 - 6, yb - 14, W / 2 - 6, yb + 14, c.text, 3);
+      line(ctx, W / 2 + 6, yb - 7, W / 2 + 6, yb + 7, c.text, 3);
+      text(ctx, `U = ${fmt(p.U)} V`, W / 2, yb + 26, c.muted, 11, 'center');
+      // elektroni plūst pa vadiem, kamēr kondensators lādējas
+      const garumi = cels.slice(1).map((pt, i) => Math.hypot(pt[0] - cels[i][0], pt[1] - cels[i][1]));
+      const kop = garumi.reduce((x, y) => x + y, 0);
+      for (let k = 0; k < 10 && dala < 0.98; k++) {
+        let s = ((k / 10 + st.t * 0.6) % 1) * kop,
+          i = 0;
+        while (s > garumi[i]) s -= garumi[i++];
+        const f = s / garumi[i];
+        dot(ctx, cels[i][0] + (cels[i + 1][0] - cels[i][0]) * f, cels[i][1] + (cels[i + 1][1] - cels[i][1]) * f, 3, c.accent);
+      }
       line(ctx, x1, y0, x1, y0 + pl, c.bad, 6);
       line(ctx, x2, y0, x2, y0 + pl, c.accent, 6);
-      const n = Math.max(2, Math.min(12, Math.round(pl / 16)));
+      const n = Math.max(2, Math.min(10, Math.round(pl / 16)));
+      const redz = Math.round(n * dala);
       for (let i = 0; i < n; i++) {
         const y = y0 + ((i + 0.5) * pl) / n;
-        text(ctx, '+', x1 - 14, y + 4, c.bad, 13, 'center');
-        text(ctx, '−', x2 + 14, y + 4, c.accent, 13, 'center');
+        if (i < redz) {
+          text(ctx, '+', x1 - 14, y + 4, c.bad, 13, 'center');
+          text(ctx, '−', x2 + 14, y + 4, c.accent, 13, 'center');
+        }
+        ctx.globalAlpha = dala;
         if (p.U > 0) arrow(ctx, x1 + 6, y, x2 - 6, y, c.warn, 1.5);
+        ctx.globalAlpha = 1;
       }
-      text(ctx, `E = ${zin(E)} V/m (homogēns lauks)`, W / 2, 24, c.text, 13, 'center');
-      text(ctx, `d = ${fmt(p.d)} mm`, W / 2, H - 12, c.muted, 11, 'center');
+      text(ctx, `E = ${zin(E * dala)} V/m · q = ${zin(q * dala)} C${dala < 0.98 ? ' (lādējas)' : ''}`, W / 2, 24, c.text, 13, 'center');
+      text(ctx, `d = ${fmt(p.d)} mm`, x2 + 30, y0 + pl / 2, c.muted, 11);
       return;
     }
-    // divi lādiņi: lauka bultas režģī un spēku bultas
-    const ax = W / 2 - 60 - Math.min(1, p.r / 100) * 120,
-      bx = W - ax;
+    // divi lādiņi kustas: pretēji pievelkas, vienādi atgrūžas
+    const att = 40 + (320 * st.r) / (st.r + 30);
+    const ax = W / 2 - att / 2,
+      bx = W / 2 + att / 2;
     const y = H / 2;
     const q = [
       [ax, p.q1],
@@ -115,20 +158,26 @@ const sim: SimDef = {
         arrow(ctx, gx - (ex / m) * 7, gy - (ey / m) * 7, gx + (ex / m) * 7, gy + (ey / m) * 7, c.muted, 1.2);
       }
     ctx.globalAlpha = 1;
-    const F = kulons(p);
+    const F = kulons({ ...p, r: st.r });
     const garums = Math.min(100, 30 + Math.log10(1 + F) * 25);
     const pievelk = p.q1 * p.q2 < 0;
     q.forEach(([x, qq], i) => {
       const virz = (i ? -1 : 1) * (pievelk ? 1 : -1);
-      if (qq && p.q1 * p.q2) arrow(ctx, x + virz * 14, y, x + virz * (14 + garums), y, c.warn, 3);
+      if (qq && p.q1 * p.q2 && !(pievelk && st.v === 0 && st.t > 0.6)) arrow(ctx, x + virz * 14, y, x + virz * (14 + garums), y, c.warn, 3);
       dot(ctx, x, y, 14, qq > 0 ? c.bad : qq < 0 ? c.accent : c.muted);
       text(ctx, qq > 0 ? '+' : qq < 0 ? '−' : '0', x, y + 5, '#fff', 16, 'center');
       text(ctx, `${fmt(qq)} μC`, x, y + 32, c.text, 12, 'center');
     });
-    text(ctx, `r = ${fmt(p.r)} cm`, W / 2, H - 10, c.muted, 11, 'center');
+    text(ctx, `r = ${sk(st.r)} cm · F = ${zin(F)} N`, W / 2, H - 10, c.muted, 12, 'center');
     text(
       ctx,
-      p.q1 * p.q2 === 0 ? 'nav mijiedarbības' : pievelk ? 'pretēji lādiņi pievelkas' : 'vienādi lādiņi atgrūžas',
+      p.q1 * p.q2 === 0
+        ? 'nav mijiedarbības'
+        : pievelk
+          ? st.v === 0 && st.t > 0.6
+            ? 'lādiņi saskārās'
+            : 'pretēji lādiņi pievelkas'
+          : 'vienādi lādiņi atgrūžas',
       W / 2,
       20,
       c.text,
