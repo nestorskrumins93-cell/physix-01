@@ -840,3 +840,6 @@ canvas.gas-dist-cv { height: 112px !important; }
 .soli-nav button:disabled { opacity: .55; cursor: not-allowed; }
 [hidden] { display: none !important; }
 .jaut-pogas textarea { flex: 1 1 260px; min-height: 44px; padding: 8px 10px; }
+.eks-list { padding-left: 1.2em; }
+.eks-gala h2 { margin: 0 0 6px; }
+.eks-gala .btn { margin-top: 10px; }

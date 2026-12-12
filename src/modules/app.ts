@@ -25,7 +25,8 @@ import { renderLessonView, topicProgress, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
-import { renderTestsView, tasks } from './tests';
+import { tasks } from './tests';
+import { renderEksameniView } from './eksameni';
 import { renderKursiView } from './kursi';
 import type { CleanupFn, ViewFn } from '../types';
 
@@ -158,7 +159,7 @@ function renderStartView(root: HTMLElement): void {
     '<div class="grid cols-3">' +
     `<a class="start-card" href="#/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>26 temati un vairāk nekā 250 nodarbību 8., 9., 11. un 12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
     `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
-    `<a class="start-card" href="#/uzdevumi"><div>${icon('checkSquare', 22)}</div><h3>Testi</h3><p>Trīs grūtības pakāpes ar tūlītēju pārbaudi, skaidrojumu un kļūdu analīzi.</p><span class="start-card-go">Pildīt testu</span></a>` +
+    `<a class="start-card" href="#/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8., 9., 11. un 12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
     '<section class="start-section start-about">' +
     '<div class="start-about-copy">' +
@@ -432,7 +433,8 @@ const routes: Record<string, ViewFn> = {
   kurss: renderKursiView,
   tema: renderLessonView,
   simulacijas: renderSimsView,
-  uzdevumi: renderTestsView,
+  uzdevumi: renderEksameniView,
+  eksameni: renderEksameniView,
   skolotajs: renderKursiView,
   sasniegumi: (root, params) => renderProfileHubView(root, params, 'sasniegumi'),
   abonements: (root, params) => renderProfileHubView(root, params, 'pro'),

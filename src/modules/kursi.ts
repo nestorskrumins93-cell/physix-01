@@ -3,13 +3,13 @@ import { esc, store, toast } from '../core/store';
 import type { ViewFn } from '../types';
 import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
 
-const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<
+export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<
   string,
   () => Promise<string>
 >;
 
 // [id, klase, nosaukums, nodarbību skaits]
-const KURSI: [string, string, string, number][] = [
+export const KURSI: [string, string, string, number][] = [
   ['8.1', '8. klase', 'Ko mācās fizikā?', 10],
   ['8.2', '8. klase', 'Skaņa ikdienā', 8],
   ['8.3', '8. klase', 'Gaisma un krāsas', 12],
@@ -278,7 +278,7 @@ function galvenais(el: HTMLElement): void {
 /* ---------- Viktorīna ---------- */
 const jaukt = <T,>(a: T[]): T[] => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
 
-function viktorina(el: HTMLElement, _pool: string[]): void {
+export function viktorina(el: HTMLElement, _pool: string[]): void {
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
   el.querySelectorAll('p').forEach((p) => {
     if (!/^Pārbaudi sevi\./.test(p.textContent || '') || !p.querySelector('.atb')) return;

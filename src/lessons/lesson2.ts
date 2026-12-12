@@ -649,7 +649,7 @@ const soli: LessonStep[] = [
           .join('') +
         '</div><p class="muted mt">Nākamajā tēmā: <b>gāzu procesi (izotermisks, izobārs, izohors)</b></p><div class="row mt">' +
         (pabeigta ? '<span class="tag good">✓ Tēma pabeigta</span>' : '<button class="btn primary" id="beigt">✓ Pabeigt tēmu</button>') +
-        '<a class="btn" href="#/uzdevumi">Uz testiem</a><a class="btn" href="#/simulacijas/gaze">Atvērt gāzes simulāciju</a></div>';
+        '<a class="btn" href="#/eksameni">Uz eksāmeniem</a><a class="btn" href="#/simulacijas/gaze">Atvērt gāzes simulāciju</a></div>';
       const poga = $<HTMLButtonElement>('#beigt', r);
       if (poga) {
         poga.onclick = () => {

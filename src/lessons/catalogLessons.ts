@@ -1474,7 +1474,7 @@ function renderPart(
       (done
         ? '<span class="tag good">✓ Tēma pabeigta</span>'
         : '<button class="btn primary" id="fin-topic">✓ Pabeigt tēmu</button>') +
-      '<a class="btn" href="#/uzdevumi">Uz testiem</a>' +
+      '<a class="btn" href="#/eksameni">Uz eksāmeniem</a>' +
       '</div></div>'
     : '';
 
