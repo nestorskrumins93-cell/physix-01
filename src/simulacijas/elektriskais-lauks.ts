@@ -1,0 +1,176 @@
+import { icon } from '../core/icons';
+import { fmt } from '../core/store';
+import type { Palette, SimDef, SimEqFn } from '../types';
+import { arrow, dot, line, text } from './zimet';
+
+// Elektriskais lauks: Kulona likums divu lādiņu laukā un plakans kondensators.
+
+const K = 9e9;
+const EPS0 = 8.85e-12;
+const EPS: Record<string, [string, number]> = { gaiss: ['Gaiss', 1], stikls: ['Stikls', 7], udens: ['Ūdens', 81], papirs: ['Papīrs', 2] };
+const sk = (x: number) => fmt(+x.toPrecision(3));
+const zin = (x: number) => {
+  if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  return e >= -2 && e < 5
+    ? sk(x)
+    : `${sk(x / 10 ** e)}·10${String(e)
+        .replace('-', '⁻')
+        .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d])}`;
+};
+
+/** Kondensatora lielumi SI vienībās (S cm², d mm). */
+export function kond(p: any) {
+  const C = (EPS[p.vide][1] * EPS0 * p.S * 1e-4) / (p.d * 1e-3);
+  return { C, q: C * p.U, E: p.U / (p.d * 1e-3), W: (C * p.U * p.U) / 2 };
+}
+// pārbaude: 100 cm², 1 mm, gaiss → C = 8,85·10⁻¹¹ F
+console.assert(Math.abs(kond({ vide: 'gaiss', S: 100, d: 1, U: 1 }).C - 8.85e-11) < 1e-14);
+const kulons = (p: any) => (K * Math.abs(p.q1 * p.q2) * 1e-12) / (EPS[p.vide][1] * (p.r / 100) ** 2);
+
+const sim: SimDef = {
+  id: 'elektriskais-lauks',
+  icon: icon('bolt', 24),
+  title: 'Elektriskais lauks un kondensators',
+  desc: 'Maini lādiņus un attālumu – redzi Kulona spēku un lauka bultas. Kondensatora režīmā maini klājumu laukumu, attālumu un dielektriķi.',
+  theory: 'F = k·|q₁q₂| / (ε·r²) · E = U / d · C = εε₀S / d · W = CU² / 2',
+  free: true,
+  bezLaika: true,
+  isStatic: true,
+  params: [
+    {
+      id: 'rezims',
+      type: 'select',
+      label: 'Režīms',
+      options: [
+        ['kulons', 'Divi lādiņi (Kulona likums)'],
+        ['kond', 'Plakans kondensators'],
+      ],
+      value: 'kulons',
+    },
+    {
+      id: 'vide',
+      type: 'select',
+      label: 'Vide / dielektriķis',
+      options: Object.entries(EPS).map(([k, v]) => [k, `${v[0]} (ε = ${v[1]})`]),
+      value: 'gaiss',
+    },
+    { id: 'q1', label: 'Lādiņš q₁', unit: 'μC', min: -100, max: 100, step: 1, value: 2 },
+    { id: 'q2', label: 'Lādiņš q₂', unit: 'μC', min: -100, max: 100, step: 1, value: -3 },
+    { id: 'r', label: 'Attālums r', unit: 'cm', min: 1, max: 1000, step: 1, value: 30 },
+    { id: 'S', label: 'Klājuma laukums S', unit: 'cm²', min: 1, max: 10000, step: 10, value: 100 },
+    { id: 'd', label: 'Attālums starp klājumiem d', unit: 'mm', min: 0.1, max: 100, step: 0.1, value: 1 },
+    { id: 'U', label: 'Spriegums U', unit: 'V', min: 0, max: 10000, step: 10, value: 100 },
+  ],
+  reset: () => ({}),
+  step() {},
+  draw(ctx, W, H, p, _st, c: Palette) {
+    if (p.rezims === 'kond') {
+      const { E } = kond(p);
+      const gap = 30 + Math.min(1, Math.log10(1 + p.d) / 2) * 150,
+        pl = 60 + Math.min(1, Math.log10(p.S) / 4) * 120;
+      const x1 = W / 2 - gap / 2,
+        x2 = W / 2 + gap / 2,
+        y0 = H / 2 - pl / 2;
+      if (EPS[p.vide][1] > 1) {
+        ctx.fillStyle = 'rgba(167,139,250,0.2)';
+        ctx.fillRect(x1, y0, gap, pl);
+      }
+      line(ctx, x1, y0, x1, y0 + pl, c.bad, 6);
+      line(ctx, x2, y0, x2, y0 + pl, c.accent, 6);
+      const n = Math.max(2, Math.min(12, Math.round(pl / 16)));
+      for (let i = 0; i < n; i++) {
+        const y = y0 + ((i + 0.5) * pl) / n;
+        text(ctx, '+', x1 - 14, y + 4, c.bad, 13, 'center');
+        text(ctx, '−', x2 + 14, y + 4, c.accent, 13, 'center');
+        if (p.U > 0) arrow(ctx, x1 + 6, y, x2 - 6, y, c.warn, 1.5);
+      }
+      text(ctx, `E = ${zin(E)} V/m (homogēns lauks)`, W / 2, 24, c.text, 13, 'center');
+      text(ctx, `d = ${fmt(p.d)} mm`, W / 2, H - 12, c.muted, 11, 'center');
+      return;
+    }
+    // divi lādiņi: lauka bultas režģī un spēku bultas
+    const ax = W / 2 - 60 - Math.min(1, p.r / 100) * 120,
+      bx = W - ax;
+    const y = H / 2;
+    const q = [
+      [ax, p.q1],
+      [bx, p.q2],
+    ];
+    for (let gx = 20; gx < W; gx += 34)
+      for (let gy = 16; gy < H; gy += 30) {
+        let ex = 0,
+          ey = 0;
+        for (const [x, qq] of q) {
+          const dx = gx - x,
+            dy = gy - y,
+            r2 = dx * dx + dy * dy + 100;
+          ex += (qq * dx) / r2 ** 1.5;
+          ey += (qq * dy) / r2 ** 1.5;
+        }
+        const m = Math.hypot(ex, ey);
+        if (m < 1e-9) continue;
+        const a = Math.min(1, Math.sqrt(m) * 4);
+        ctx.globalAlpha = 0.35 + 0.65 * a;
+        arrow(ctx, gx - (ex / m) * 7, gy - (ey / m) * 7, gx + (ex / m) * 7, gy + (ey / m) * 7, c.muted, 1.2);
+      }
+    ctx.globalAlpha = 1;
+    const F = kulons(p);
+    const garums = Math.min(100, 30 + Math.log10(1 + F) * 25);
+    const pievelk = p.q1 * p.q2 < 0;
+    q.forEach(([x, qq], i) => {
+      const virz = (i ? -1 : 1) * (pievelk ? 1 : -1);
+      if (qq && p.q1 * p.q2) arrow(ctx, x + virz * 14, y, x + virz * (14 + garums), y, c.warn, 3);
+      dot(ctx, x, y, 14, qq > 0 ? c.bad : qq < 0 ? c.accent : c.muted);
+      text(ctx, qq > 0 ? '+' : qq < 0 ? '−' : '0', x, y + 5, '#fff', 16, 'center');
+      text(ctx, `${fmt(qq)} μC`, x, y + 32, c.text, 12, 'center');
+    });
+    text(ctx, `r = ${fmt(p.r)} cm`, W / 2, H - 10, c.muted, 11, 'center');
+    text(
+      ctx,
+      p.q1 * p.q2 === 0 ? 'nav mijiedarbības' : pievelk ? 'pretēji lādiņi pievelkas' : 'vienādi lādiņi atgrūžas',
+      W / 2,
+      20,
+      c.text,
+      13,
+      'center',
+    );
+  },
+  read(p) {
+    if (p.rezims === 'kond') {
+      const { C, q, E, W } = kond(p);
+      return [
+        ['Kapacitāte C', `${zin(C)} F`],
+        ['Lādiņš q', `${zin(q)} C`],
+        ['Lauka intensitāte E', `${zin(E)} V/m`],
+        ['Enerģija W', `${zin(W)} J`],
+      ];
+    }
+    return [
+      ['Kulona spēks F', `${zin(kulons(p))} N`],
+      ['Mijiedarbība', p.q1 * p.q2 < 0 ? 'pievelkas' : p.q1 * p.q2 > 0 ? 'atgrūžas' : 'nav'],
+      ['Lauks pie q₂ no q₁', `${zin((K * Math.abs(p.q1) * 1e-6) / (EPS[p.vide][1] * (p.r / 100) ** 2))} N/C`],
+    ];
+  },
+};
+export default sim;
+
+export const formulas: SimEqFn = (p) => {
+  const e = EPS[p.vide][1];
+  if (p.rezims === 'kond') {
+    const { C, q, E, W } = kond(p);
+    return [
+      ['Kapacitāte', 'C = ε·ε₀·S / d', `C = ${e} · 8,85·10⁻¹² · ${zin(p.S * 1e-4)} / ${zin(p.d * 1e-3)} = ${zin(C)} F`],
+      ['Lādiņš', 'q = C·U', `q = ${zin(C)} · ${fmt(p.U)} = ${zin(q)} C`],
+      ['Lauka intensitāte', 'E = U / d', `E = ${fmt(p.U)} / ${zin(p.d * 1e-3)} = ${zin(E)} V/m`],
+      ['Enerģija', 'W = C·U² / 2', `W = ${zin(C)} · ${fmt(p.U)}² / 2 = ${zin(W)} J`],
+    ];
+  }
+  return [
+    [
+      'Kulona likums',
+      'F = k·|q₁·q₂| / (ε·r²)',
+      `F = 9·10⁹ · ${fmt(Math.abs(p.q1))}·10⁻⁶ · ${fmt(Math.abs(p.q2))}·10⁻⁶ / (${e} · ${zin(p.r / 100)}²) = ${zin(kulons(p))} N`,
+    ],
+  ];
+};
