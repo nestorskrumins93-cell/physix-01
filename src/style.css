@@ -845,3 +845,12 @@ canvas.gas-dist-cv { height: 112px !important; }
 .eks-list { padding-left: 1.2em; }
 .eks-gala h2 { margin: 0 0 6px; }
 .eks-gala .btn { margin-top: 10px; }
+
+/* vizualizācija nodarbības solī */
+.viz { margin: 14px 0; border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--card, transparent); }
+.viz canvas { width: 100%; display: block; border-radius: 8px; }
+.viz-ctrl { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
+.viz-ctrl label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; min-width: 160px; flex: 1; }
+.viz-ctrl input[type='number'], .viz-ctrl select { padding: 6px 8px; }
+.viz-read { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 0.9rem; color: var(--muted); }
+.viz-read b { color: var(--text); }

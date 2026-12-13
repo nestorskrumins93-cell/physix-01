@@ -3,6 +3,8 @@ import { esc, store, toast } from '../core/store';
 import type { CleanupFn, ViewFn } from '../types';
 import { isSimLocked } from './paywall';
 import { mountSim, sims } from './sims';
+import { izvelies } from '../vizualizacijas/karte';
+import { mountMini } from '../vizualizacijas/mini';
 import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
 
 export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<
@@ -115,13 +117,13 @@ function interaktivs(el: HTMLElement, pool: string[], terms: string[], teksts: s
       b.replaceWith(f);
     };
   });
-  soli(el, terms, gatavs);
+  soli(el, terms, gatavs, teksts.split('\n')[0]);
 }
 
 /* ---------- Soli pa solim ---------- */
 const JAUNS_SOLIS = /^(Pārbaudi sevi|Uzdevumi|Piemēr|Pārbaudes darb|Praktiski|Eksperiments|Atkārtojums)/;
 
-function soli(el: HTMLElement, terms: string[], gatavs: () => void): void {
+function soli(el: HTMLElement, terms: string[], gatavs: () => void, nodNos: string): void {
   const galv = el.querySelector(':scope > .galvenais');
   const rez = el.querySelector(':scope > .pasparb');
   const grupas: { nos: string; bloki: Element[] }[] = [];
@@ -157,6 +159,25 @@ function soli(el: HTMLElement, terms: string[], gatavs: () => void): void {
     if (!k.querySelector('.jaut')) k.appendChild(autoJautajums(k, terms));
     return k;
   });
+  // katram solim bez attēla vai simulācijas – vizualizācija pēc soļa teksta vai nodarbības tēmas
+  const vizi = kastes.map((k) => {
+    if (k.querySelector('.sim-piemers, .phet, .phet-ramis, iframe, img')) return null;
+    const v = izvelies(k.textContent || '', nodNos);
+    if (!v) return null;
+    const box = document.createElement('div');
+    box.className = 'viz';
+    box.dataset.viz = v[0].id;
+    k.insertBefore(box, [...k.children].find((b) => b.matches('.jaut') || b.querySelector('.jaut')) ?? null);
+    return { box, v, tirit: null as CleanupFn | null };
+  });
+  // darbojas tikai redzamā soļa vizualizācija
+  const vizuRadit = (i: number) =>
+    vizi.forEach((z, j) => {
+      if (!z) return;
+      if (j === i && !z.tirit) z.tirit = mountMini(z.v[0], z.box, z.v[1]);
+      if (j !== i && z.tirit) (z.tirit(), (z.tirit = null));
+    });
+  tirit.push(() => vizuRadit(-1));
   const virs = document.createElement('div');
   virs.className = 'solis-virs';
   const nav = document.createElement('div');
@@ -171,6 +192,7 @@ function soli(el: HTMLElement, terms: string[], gatavs: () => void): void {
   const izdarits = (k: HTMLElement) => [...k.querySelectorAll('.jaut')].every((j) => j.matches('.zinu, .nezinu'));
   const radit = () => {
     kastes.forEach((k, j) => (k.hidden = j !== i));
+    vizuRadit(i);
     virs.innerHTML = `<small class="muted">Solis ${i + 1} no ${kastes.length}</small><h3>${esc(soli[i].nos)}</h3>${josla((i + 1) / kastes.length)}`;
     atp.hidden = i === 0;
     const ok = izdarits(kastes[i]);
