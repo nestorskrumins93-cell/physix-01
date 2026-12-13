@@ -6,7 +6,13 @@ import type { CleanupFn, SimDef } from '../types';
 const H = 250;
 
 export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any> = {}): CleanupFn {
-  if (sim.customMount) return sim.customMount(box); // piem., ķēdes konstruktors zīmē savu saskarni
+  // lieli rīki ar savu saskarni (piem., ķēdes konstruktors) atveras tikai pēc pieprasījuma
+  if (sim.customMount) {
+    let tirit: CleanupFn | void;
+    box.innerHTML = `<button type="button" class="btn sm">Atvērt: ${esc(sim.title)}</button>`;
+    box.querySelector('button')!.onclick = () => (tirit = sim.customMount!(box));
+    return () => tirit?.();
+  }
   const p: Record<string, any> = {};
   sim.params.forEach((q) => (p[q.id] = sakums[q.id] ?? q.value));
   const regulators = sim.params
@@ -20,10 +26,14 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
       return `<label>${esc(q.label)} <b data-r="${q.id}"></b><input type="${tips}" data-v="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.id]}"></label>`;
     })
     .join('');
-  box.innerHTML = `<canvas class="sim"></canvas><div class="viz-ctrl">${regulators}</div><div class="viz-read"></div>`;
+  // pēc noklusējuma redzams tikai zīmējums un galvenais rezultāts; regulatori – aiz pogas
+  box.innerHTML =
+    `<canvas class="sim"></canvas><div class="viz-galv"></div>` +
+    `<details class="viz-iest"><summary>Mainīt lielumus</summary><div class="viz-ctrl">${regulators}</div><div class="viz-read"></div></details>`;
   const cv = box.querySelector('canvas')!;
   const ctx = cv.getContext('2d')!;
   const read = box.querySelector<HTMLElement>('.viz-read')!;
+  const galv = box.querySelector<HTMLElement>('.viz-galv')!;
   let st = sim.reset(p);
   let W = 600,
     raf = 0,
@@ -32,10 +42,9 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
   const zimet = () => {
     ctx.clearRect(0, 0, W, H);
     sim.draw(ctx, W, H, p, st, getPalette());
-    read.innerHTML = sim
-      .read(p, st)
-      .map(([k, v]) => `<span>${esc(k)}: <b>${esc(v)}</b></span>`)
-      .join('');
+    const r = sim.read(p, st).map(([k, v]) => `<span>${esc(k)}: <b>${esc(v)}</b></span>`);
+    galv.innerHTML = r.slice(0, 2).join('');
+    read.innerHTML = r.slice(2).join('');
     sim.params.forEach((q) => {
       const r = box.querySelector(`[data-r="${q.id}"]`);
       if (r && q.type !== 'select') r.textContent = `${String(p[q.id]).replace('.', ',')}${q.unit ? ' ' + q.unit : ''}`;

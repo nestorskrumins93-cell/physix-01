@@ -2,9 +2,10 @@
 import { esc, store, toast } from '../core/store';
 import type { CleanupFn, ViewFn } from '../types';
 import { isSimLocked } from './paywall';
-import { mountSim, sims } from './sims';
+import { sims } from './sims';
 import { izvelies } from '../vizualizacijas/karte';
 import { mountMini } from '../vizualizacijas/mini';
+import { salidzini } from './pasaule';
 import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
 
 export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<
@@ -309,6 +310,12 @@ function galvenais(el: HTMLElement): void {
 /* ---------- Viktorīna ---------- */
 const jaukt = <T,>(a: T[]): T[] => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
 
+/** Pievieno atbildei salīdzinājumu ar pazīstamu lietu (ja atbildē ir skaitlis ar mērvienību). */
+function pasaule(kur: HTMLElement, atbilde: string): void {
+  const t = salidzini(atbilde.replace(/<[^>]+>/g, ''));
+  if (t) kur.insertAdjacentHTML('beforeend', `<span class="pasaule"><b>Pasaulē:</b> ${esc(t)}</span>`);
+}
+
 export function viktorina(el: HTMLElement, _pool: string[]): void {
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
   el.querySelectorAll('p').forEach((p) => {
@@ -334,6 +341,7 @@ export function viktorina(el: HTMLElement, _pool: string[]): void {
       b.onclick = () => {
         b.remove();
         li.querySelector<HTMLElement>('.risin')!.hidden = false;
+        pasaule(li, m[2]);
       };
     });
   });
@@ -364,6 +372,7 @@ export function viktorina(el: HTMLElement, _pool: string[]): void {
       li.classList.add(ok ? 'zinu' : 'nezinu');
       li.dispatchEvent(new Event('atbildets', { bubbles: true }));
       box.innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? 'Pareizi!' : 'Nepareizi.'}</span> Atbilde: <strong>${esc(pilna)}</strong>`;
+      pasaule(box, pilna);
       skaits();
     };
 
@@ -479,7 +488,7 @@ function simulacija(el: HTMLElement, teksts: string): void {
   if (isSimLocked(sim)) return poga.remove();
   poga.onclick = () => {
     poga.remove();
-    tirit.push(mountSim(sim, box.querySelector<HTMLElement>('.nod-sim')!, sakums(nos)));
+    tirit.push(mountMini(sim, box.querySelector<HTMLElement>('.nod-sim')!, sakums(nos)));
   };
 }
 

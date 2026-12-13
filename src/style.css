@@ -846,11 +846,15 @@ canvas.gas-dist-cv { height: 112px !important; }
 .eks-gala h2 { margin: 0 0 6px; }
 .eks-gala .btn { margin-top: 10px; }
 
-/* vizualizācija nodarbības solī */
-.viz { margin: 14px 0; border: 1px solid var(--border); border-radius: 12px; padding: 10px; background: var(--card, transparent); }
-.viz canvas { width: 100%; display: block; border-radius: 8px; }
-.viz-ctrl { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 10px; }
-.viz-ctrl label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; min-width: 160px; flex: 1; }
+/* vizualizācija nodarbības solī: tikai zīmējums un galvenais rezultāts, regulatori aiz pogas */
+.viz { margin: 14px 0; }
+.viz canvas, .nod-sim canvas { width: 100%; display: block; border-radius: 10px; }
+.viz-galv, .viz-read { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; font-size: 0.9rem; color: var(--muted); }
+.viz-galv b, .viz-read b { color: var(--text); }
+.viz-iest { margin-top: 6px; }
+.viz-iest summary { cursor: pointer; font-size: 0.88rem; color: var(--muted); }
+.viz-ctrl { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 8px; }
+.viz-ctrl label { display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; min-width: 150px; flex: 1; }
 .viz-ctrl input[type='number'], .viz-ctrl select { padding: 6px 8px; }
-.viz-read { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 0.9rem; color: var(--muted); }
-.viz-read b { color: var(--text); }
+.pasaule { display: block; margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--border-strong); font-size: 0.9rem; color: var(--muted); }
+.pasaule b { color: var(--text); font-weight: 600; }
