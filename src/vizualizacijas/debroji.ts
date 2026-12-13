@@ -1,6 +1,6 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { text } from '../simulacijas/zimet';
+import { text, zin } from '../simulacijas/zimet';
 
 // De Brojī vilnis: katrai daļiņai λ = h/(m·v). Atomā stabila ir orbīta, kurā ietilpst vesels skaits viļņu (2πr = nλ).
 
@@ -9,13 +9,6 @@ const OBJ: Record<string, [string, number]> = {
   elektrons: ['Elektrons', 9.11e-31],
   protons: ['Protons', 1.67e-27],
   bumba: ['Tenisa bumba', 0.058],
-};
-const zin = (x: number) => {
-  const e = Math.floor(Math.log10(x));
-  const s = String(e)
-    .replace('-', '⁻')
-    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
-  return `${fmt(+(x / 10 ** e).toPrecision(2))}·10${s}`;
 };
 
 const sim: SimDef<{ t: number }> = {
@@ -54,8 +47,8 @@ const sim: SimDef<{ t: number }> = {
     const [nos, m] = OBJ[p.obj];
     const lam = H / (m * p.v);
     const x = 300;
-    text(ctx, `${nos}, v = ${zin(p.v)} m/s`, x, 60, c.text, 13);
-    text(ctx, `λ = h / (m·v) = ${zin(lam)} m`, x, 88, c.accent, 14);
+    text(ctx, `${nos}, v = ${zin(p.v, 2)} m/s`, x, 60, c.text, 13);
+    text(ctx, `λ = h / (m·v) = ${zin(lam, 2)} m`, x, 88, c.accent, 14);
     text(
       ctx,
       lam > 1e-11 ? 'salīdzināms ar atoma izmēru (10⁻¹⁰ m) – viļņu īpašības svarīgas' : 'daudz mazāks par atomu – viļņu īpašības nemanāmas',
@@ -65,6 +58,6 @@ const sim: SimDef<{ t: number }> = {
       12,
     );
   },
-  read: (p) => [['λ', `${zin(H / (OBJ[p.obj][1] * p.v))} m`]],
+  read: (p) => [['λ', `${zin(H / (OBJ[p.obj][1] * p.v), 2)} m`]],
 };
 export default sim;

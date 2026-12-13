@@ -90,3 +90,16 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
     ro.disconnect();
   };
 }
+
+/** Kā mountMini, bet simulāciju vispirms ielādē; ja solis aizvērts pirms ielādes – neko nepievieno. */
+export function mountMiniVelak(ielade: () => Promise<SimDef<any>>, box: HTMLElement, sakums: Record<string, any> = {}): CleanupFn {
+  let tirit: CleanupFn | null = null,
+    atcelts = false;
+  void ielade().then((sim) => {
+    if (!atcelts) tirit = mountMini(sim, box, sakums);
+  });
+  return () => {
+    atcelts = true;
+    tirit?.();
+  };
+}

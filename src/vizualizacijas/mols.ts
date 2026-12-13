@@ -1,6 +1,6 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { dot, rnd, text } from '../simulacijas/zimet';
+import { dot, rnd, text, zin } from '../simulacijas/zimet';
 
 // Vielas daudzums: ν = m / M, daļiņu skaits N = ν·N_A (N_A = 6,02·10²³ 1/mol).
 
@@ -11,10 +11,6 @@ const VIELAS: Record<string, [string, number, string]> = {
   zelts: ['Zelts Au', 197, '#facc15'],
 };
 const NA = 6.02e23;
-const zin = (x: number) => {
-  const e = Math.floor(Math.log10(x));
-  return `${fmt(+(x / 10 ** e).toPrecision(3))}·10${String(e).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d])}`;
-};
 
 const sim: SimDef = {
   id: 'mols',

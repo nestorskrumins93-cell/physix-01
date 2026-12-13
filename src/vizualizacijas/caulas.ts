@@ -1,5 +1,5 @@
 import type { Palette, SimDef } from '../types';
-import { dot, text } from '../simulacijas/zimet';
+import { dot, sup, text } from '../simulacijas/zimet';
 
 // Elektronu konfigurācija: elektroni aizpilda apakščaulas pēc enerģijas (1s 2s 2p 3s 3p 4s 3d 4p);
 // Pauli princips – katrā orbitālē ne vairāk kā 2 elektroni ar pretējiem spiniem.
@@ -25,7 +25,6 @@ export const konfiguracija = (Z: number) => {
     return { nos, n, orb, k };
   });
 };
-const sup = (x: number) => String(x).replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
 // pārbaude: skābeklis 1s² 2s² 2p⁴
 console.assert(
   konfiguracija(8)

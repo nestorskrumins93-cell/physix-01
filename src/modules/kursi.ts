@@ -4,14 +4,11 @@ import type { CleanupFn, ViewFn } from '../types';
 import { isSimLocked } from './paywall';
 import { sims } from './sims';
 import { izvelies } from '../vizualizacijas/karte';
-import { mountMini } from '../vizualizacijas/mini';
+import { mountMini, mountMiniVelak } from '../vizualizacijas/mini';
 import { salidzini } from './pasaule';
 import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
 
-export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<
-  string,
-  () => Promise<string>
->;
+export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
 
 // [id, klase, nosaukums, nodarbību skaits]
 export const KURSI: [string, string, string, number][] = [
@@ -75,7 +72,10 @@ const josla = (dalis: number) => `<div class="bar"><i style="width:${Math.round(
 function sadali(md: string): { ievads: string; nodarbibas: { nos: string; md: string }[] } {
   const beigas = /\n## Nodarbī\S+( saturs)?\s*$/;
   const dalas = md.split(/\n(?=### )/);
-  const ievads = dalas.shift()!.replace(/^# .*\n/, '').replace(beigas, '');
+  const ievads = dalas
+    .shift()!
+    .replace(/^# .*\n/, '')
+    .replace(beigas, '');
   const nodarbibas = dalas.map((d) => {
     const [pirma, ...cits] = d.split('\n');
     return { nos: pirma.replace(/^### /, ''), md: cits.join('\n').replace(beigas, '') };
@@ -99,7 +99,7 @@ async function html(md: string, atbildes = true): Promise<string> {
   // PhET saite -> poga, kas atver simulāciju turpat lapā
   h = h.replace(
     /<a href="https:\/\/phet\.colorado\.edu\/en\/simulations\/([a-z-]+)">(?:<span[^>]*>)?([^<]+)(?:<\/span>)?<\/a>/g,
-    '<button type="button" class="btn sm phet" data-sim="$1">Atvērt: $2</button>'
+    '<button type="button" class="btn sm phet" data-sim="$1">Atvērt: $2</button>',
   );
   return h.replace(/<a href="http/g, '<a target="_blank" rel="noopener" href="http');
 }
@@ -140,7 +140,13 @@ function soli(el: HTMLElement, terms: string[], gatavs: () => void, nodNos: stri
       (sakasTrekni && (gar > 350 || JAUNS_SOLIS.test(teksts)))
     ) {
       const nos =
-        b.tagName === 'H4' ? teksts : b.classList.contains('sim-piemers') ? 'Simulācija' : sakasTrekni ? b.querySelector('strong')!.textContent!.replace(/[.:]$/, '') : 'Teorija';
+        b.tagName === 'H4'
+          ? teksts
+          : b.classList.contains('sim-piemers')
+            ? 'Simulācija'
+            : sakasTrekni
+              ? b.querySelector('strong')!.textContent!.replace(/[.:]$/, '')
+              : 'Teorija';
       grupas.push({ nos: nos.length > 40 ? 'Teorija' : nos, bloki: [] });
       gar = 0;
     }
@@ -167,7 +173,7 @@ function soli(el: HTMLElement, terms: string[], gatavs: () => void, nodNos: stri
     if (!v) return null;
     const box = document.createElement('div');
     box.className = 'viz';
-    box.dataset.viz = v[0].id;
+    box.dataset.viz = v.id;
     k.insertBefore(box, [...k.children].find((b) => b.matches('.jaut') || b.querySelector('.jaut')) ?? null);
     return { box, v, tirit: null as CleanupFn | null };
   });
@@ -175,7 +181,7 @@ function soli(el: HTMLElement, terms: string[], gatavs: () => void, nodNos: stri
   const vizuRadit = (i: number) =>
     vizi.forEach((z, j) => {
       if (!z) return;
-      if (j === i && !z.tirit) z.tirit = mountMini(z.v[0], z.box, z.v[1]);
+      if (j === i && !z.tirit) z.tirit = mountMiniVelak(z.v.ielade, z.box, z.v.sakums);
       if (j !== i && z.tirit) (z.tirit(), (z.tirit = null));
     });
   tirit.push(() => vizuRadit(-1));
@@ -225,7 +231,10 @@ function autoJautajums(k: HTMLElement, terms: string[]): HTMLElement {
   tirs.querySelectorAll('.katex, .formula-blk, button, .risin, .jaut').forEach((x) => x.remove());
   tirs.querySelectorAll('p > strong:first-child').forEach((x) => /\.$/.test(x.textContent || '') && x.remove());
   const teikumi = [...tirs.querySelectorAll('p, li, td')].flatMap((e) =>
-    (e.textContent || '').replace(/\(\d+\)/g, '').split(/(?<=[.!?])\s+(?=[A-ZĀČĒĢĪĶĻŅŠŪŽ])/).map((t) => t.trim())
+    (e.textContent || '')
+      .replace(/\(\d+\)/g, '')
+      .split(/(?<=[.!?])\s+(?=[A-ZĀČĒĢĪĶĻŅŠŪŽ])/)
+      .map((t) => t.trim()),
   );
   const sim = !!k.querySelector('.sim-piemers, .phet, .phet-ramis');
   let jaut = '',
@@ -267,7 +276,7 @@ function autoJautajums(k: HTMLElement, terms: string[]): HTMLElement {
           li.classList.add(j === 0 ? 'zinu' : 'nezinu');
           li.querySelector('.jaut-pogas')!.innerHTML = j === 0 ? '<span class="ok">Lieliski!</span>' : 'Izlasi soli vēlreiz.';
           li.dispatchEvent(new Event('atbildets', { bubbles: true }));
-        })
+        }),
     );
     return li;
   }
@@ -280,9 +289,10 @@ function autoJautajums(k: HTMLElement, terms: string[]): HTMLElement {
       (b.onclick = () => {
         const ok = b.textContent === pareiza;
         li.classList.add(ok ? 'zinu' : 'nezinu');
-        li.querySelector('.jaut-pogas')!.innerHTML = `<span class="${ok ? 'ok' : 'no'}">${ok ? 'Pareizi!' : 'Nepareizi.'}</span> Atbilde: <strong>${esc(pareiza)}</strong>`;
+        li.querySelector('.jaut-pogas')!.innerHTML =
+          `<span class="${ok ? 'ok' : 'no'}">${ok ? 'Pareizi!' : 'Nepareizi.'}</span> Atbilde: <strong>${esc(pareiza)}</strong>`;
         li.dispatchEvent(new Event('atbildets', { bubbles: true }));
-      })
+      }),
   );
   return li;
 }
@@ -308,7 +318,11 @@ function galvenais(el: HTMLElement): void {
 }
 
 /* ---------- Viktorīna ---------- */
-const jaukt = <T,>(a: T[]): T[] => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+const jaukt = <T>(a: T[]): T[] =>
+  a
+    .map((x) => [Math.random(), x] as const)
+    .sort((p, q) => p[0] - q[0])
+    .map((x) => x[1]);
 
 /** Pievieno atbildei salīdzinājumu ar pazīstamu lietu (ja atbildē ir skaitlis ar mērvienību). */
 function pasaule(kur: HTMLElement, atbilde: string): void {
@@ -320,7 +334,10 @@ export function viktorina(el: HTMLElement, _pool: string[], meginajumiSkaitlim =
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
   el.querySelectorAll('p').forEach((p) => {
     if (!/^Pārbaudi sevi\./.test(p.textContent || '') || !p.querySelector('.atb')) return;
-    const dalas = p.innerHTML.replace(/<strong>Pārbaudi sevi\.<\/strong>/, '').split(/\(\d+\)\s*/).filter((x) => x.trim());
+    const dalas = p.innerHTML
+      .replace(/<strong>Pārbaudi sevi\.<\/strong>/, '')
+      .split(/\(\d+\)\s*/)
+      .filter((x) => x.trim());
     const ol = document.createElement('ol');
     ol.innerHTML = dalas.map((d) => `<li>${d}</li>`).join('');
     const h = document.createElement('p');
@@ -331,7 +348,8 @@ export function viktorina(el: HTMLElement, _pool: string[], meginajumiSkaitlim =
   // "Uzdevumi ar atbildēm" / "Piemēri": risinājums aiz pogas
   el.querySelectorAll('ol').forEach((ol) => {
     const prev = ol.previousElementSibling;
-    if (!prev?.classList.contains('galvenais') && !/^(Uzdevumi ar atbildēm|Pārbaudes darba paraugs|Piemēri)/.test(prev?.textContent || '')) return;
+    if (!prev?.classList.contains('galvenais') && !/^(Uzdevumi ar atbildēm|Pārbaudes darba paraugs|Piemēri)/.test(prev?.textContent || ''))
+      return;
     ol.querySelectorAll('li').forEach((li) => {
       if (li.querySelector('.atb')) return;
       const m = li.innerHTML.match(/^([\s\S]+?:)\s([\s\S]+)$/);
@@ -425,46 +443,211 @@ export function viktorina(el: HTMLElement, _pool: string[], meginajumiSkaitlim =
 // [atslēgvārdi, 'app' | PhET nosaukums, id, piemērs]
 const SIM: [RegExp, string, string, string][] = [
   // jaunās lietotnes simulācijas (src/simulacijas) – precīzākie atslēgvārdi pirmie
-  [/gāzes darb|pirmais termodinamikas|adiabāt|izoproces|iekšējā enerģij/i, 'app', 'gaze-cilindra', 'Izvēlies izobārisku procesu: 1 mol, 300 K, 10 L → 20 L. Gāzes darbs A = νRΔT ≈ 2493 J. Pārbaudi simulācijā un salīdzini Q ar ΔU + A.'],
-  [/gāzu likum|izoterm|izobār|izohor|molekulāri kinētisk|ideāl\S* gāze|stāvokļa vienādojum/i, 'app', 'gaze', 'Iestati 1 mol, 300 K un 24,9 L. Pēc pV = νRT spiedienam jābūt ap 100 kPa. Divkāršo temperatūru – kā mainās spiediens? (Divkāršojas.)'],
-  [/mitrum|piesātināt|nokrišņ|kondensāc/i, 'app', 'mitrums', 'Iestati 20 °C un 10 g/m³: φ ≈ 58 %. Pazemini temperatūru līdz 5 °C – kas notiek? (Tvaiks kondensējas, veidojas rasa.)'],
-  [/kulona|kondensator|kapacitāt|elektriskā lauka|dielektriķ|vadītāji elektriskajā/i, 'app', 'elektriskais-lauks', 'Iestati q₁ = 2 μC, q₂ = 3 μC un r = 30 cm. Pēc Kulona likuma F = 0,6 N. Palielini attālumu 2 reizes – cik reizes samazinās spēks? (4 reizes.)'],
-  [/(?<!gaismas )spiedien|savienot|hidraul/i, 'app', 'spiediens', 'Hidrauliskajā celtnī iestati F₁ = 600 N, S₁ = 200 cm², S₂ = 4000 cm². Aprēķini F₂ = F₁·S₂/S₁ = 12 000 N un pārbaudi.'],
-  [/svir|trīs(is|i)\b|spēka moment/i, 'app', 'svira', 'Uz sviras kreisajā pusē 4 kg 1 m attālumā. Kur jāliek 2 kg labajā pusē, lai būtu līdzsvars? (2 m attālumā.)'],
-  [/siltuma bilanc|siltuma daudzuma mērīš|jaukti siltuma/i, 'app', 'bilance', 'Sajauc 1 kg 80 °C ūdens ar 1 kg 20 °C ūdens. Aprēķini kopējo temperatūru (50 °C) un pārbaudi simulācijā.'],
-  [/izplešan/i, 'app', 'izplesanas', 'Sildi 1 m alumīnija stieni par 100 °C. Pēc Δl = α·l₀·Δt pagarinājums ir 2,3 mm. Uz kuru pusi liecas alumīnija–tērauda bimetāls?'],
-  [/siltumvadīš|siltuma pārnes|konvekc/i, 'app', 'siltumvadisana', 'Sildi vara un stikla stieni. Kurā naglas nokrīt ātrāk? (Varā – tas labāk vada siltumu.)'],
-  [/kušan|vārīš|sacietē|siltuma daudzum|siltumietilp|fāzu pāre|kristālisk|amorf|siltuma procesu grafik/i, 'app', 'sildisana', 'Sildi 1 kg ledus no −20 °C ar 2000 W. Aprēķini kušanai vajadzīgo siltumu Q = λm = 334 kJ un pārbaudi formulu panelī.'],
-  [/oma likum|drošinātāj|avota jauda|maiņstrāv|pretestība maiņstrāvas/i, 'app', 'circuit', 'Saslēdz 6 V avotu un 12 Ω rezistoru. Pēc Oma likuma I = U/R = 0,5 A. Pārbaudi ar ampērmetru.'],
+  [
+    /gāzes darb|pirmais termodinamikas|adiabāt|izoproces|iekšējā enerģij/i,
+    'app',
+    'gaze-cilindra',
+    'Izvēlies izobārisku procesu: 1 mol, 300 K, 10 L → 20 L. Gāzes darbs A = νRΔT ≈ 2493 J. Pārbaudi simulācijā un salīdzini Q ar ΔU + A.',
+  ],
+  [
+    /gāzu likum|izoterm|izobār|izohor|molekulāri kinētisk|ideāl\S* gāze|stāvokļa vienādojum/i,
+    'app',
+    'gaze',
+    'Iestati 1 mol, 300 K un 24,9 L. Pēc pV = νRT spiedienam jābūt ap 100 kPa. Divkāršo temperatūru – kā mainās spiediens? (Divkāršojas.)',
+  ],
+  [
+    /mitrum|piesātināt|nokrišņ|kondensāc/i,
+    'app',
+    'mitrums',
+    'Iestati 20 °C un 10 g/m³: φ ≈ 58 %. Pazemini temperatūru līdz 5 °C – kas notiek? (Tvaiks kondensējas, veidojas rasa.)',
+  ],
+  [
+    /kulona|kondensator|kapacitāt|elektriskā lauka|dielektriķ|vadītāji elektriskajā/i,
+    'app',
+    'elektriskais-lauks',
+    'Iestati q₁ = 2 μC, q₂ = 3 μC un r = 30 cm. Pēc Kulona likuma F = 0,6 N. Palielini attālumu 2 reizes – cik reizes samazinās spēks? (4 reizes.)',
+  ],
+  [
+    /(?<!gaismas )spiedien|savienot|hidraul/i,
+    'app',
+    'spiediens',
+    'Hidrauliskajā celtnī iestati F₁ = 600 N, S₁ = 200 cm², S₂ = 4000 cm². Aprēķini F₂ = F₁·S₂/S₁ = 12 000 N un pārbaudi.',
+  ],
+  [
+    /svir|trīs(is|i)\b|spēka moment/i,
+    'app',
+    'svira',
+    'Uz sviras kreisajā pusē 4 kg 1 m attālumā. Kur jāliek 2 kg labajā pusē, lai būtu līdzsvars? (2 m attālumā.)',
+  ],
+  [
+    /siltuma bilanc|siltuma daudzuma mērīš|jaukti siltuma/i,
+    'app',
+    'bilance',
+    'Sajauc 1 kg 80 °C ūdens ar 1 kg 20 °C ūdens. Aprēķini kopējo temperatūru (50 °C) un pārbaudi simulācijā.',
+  ],
+  [
+    /izplešan/i,
+    'app',
+    'izplesanas',
+    'Sildi 1 m alumīnija stieni par 100 °C. Pēc Δl = α·l₀·Δt pagarinājums ir 2,3 mm. Uz kuru pusi liecas alumīnija–tērauda bimetāls?',
+  ],
+  [
+    /siltumvadīš|siltuma pārnes|konvekc/i,
+    'app',
+    'siltumvadisana',
+    'Sildi vara un stikla stieni. Kurā naglas nokrīt ātrāk? (Varā – tas labāk vada siltumu.)',
+  ],
+  [
+    /kušan|vārīš|sacietē|siltuma daudzum|siltumietilp|fāzu pāre|kristālisk|amorf|siltuma procesu grafik/i,
+    'app',
+    'sildisana',
+    'Sildi 1 kg ledus no −20 °C ar 2000 W. Aprēķini kušanai vajadzīgo siltumu Q = λm = 334 kJ un pārbaudi formulu panelī.',
+  ],
+  [
+    /oma likum|drošinātāj|avota jauda|maiņstrāv|pretestība maiņstrāvas/i,
+    'app',
+    'circuit',
+    'Saslēdz 6 V avotu un 12 Ω rezistoru. Pēc Oma likuma I = U/R = 0,5 A. Pārbaudi ar ampērmetru.',
+  ],
   [/otrā likuma|berz/i, 'app', 'newton', 'Iestati F = 20 N, berzi 6 N, m = 4 kg. Aprēķini a = (F − Fb)/m = 3,5 m/s² un pārbaudi.'],
   [/ceļa grafik/i, 'app', 'motion', 'Iestati v₀ = 2 m/s un a = 0. Kāds izskatās ceļa grafiks? (Taisne.)'],
-  [/brīv\S* kriš|sviedien/i, 'app', 'freefall', 'Iestati h = 45 m un g = 9,81 m/s². Vispirms aprēķini t = √(2h/g) ≈ 3,0 s, tad palaid simulāciju un pārbaudi.'],
-  [/slīp\S* plakn/i, 'app', 'incline', 'Iestati α = 30° un μ = 0,2. Aprēķini a = g(sin α − μ cos α) ≈ 3,2 m/s² un salīdzini ar simulāciju.'],
-  [/svārst(s|a|u)\b|svārstību periods|svārstības\. period|matemātisk/i, 'app', 'pendulum', 'Iestati L = 1 m. Pēc T = 2π√(L/g) periods ≈ 2,0 s. Palielini L četras reizes: kā mainās T? (Divkāršojas.)'],
+  [
+    /brīv\S* kriš|sviedien/i,
+    'app',
+    'freefall',
+    'Iestati h = 45 m un g = 9,81 m/s². Vispirms aprēķini t = √(2h/g) ≈ 3,0 s, tad palaid simulāciju un pārbaudi.',
+  ],
+  [
+    /slīp\S* plakn/i,
+    'app',
+    'incline',
+    'Iestati α = 30° un μ = 0,2. Aprēķini a = g(sin α − μ cos α) ≈ 3,2 m/s² un salīdzini ar simulāciju.',
+  ],
+  [
+    /svārst(s|a|u)\b|svārstību periods|svārstības\. period|matemātisk/i,
+    'app',
+    'pendulum',
+    'Iestati L = 1 m. Pēc T = 2π√(L/g) periods ≈ 2,0 s. Palielini L četras reizes: kā mainās T? (Divkāršojas.)',
+  ],
   [/Keplera/i, 'keplers-laws', '', 'Novēro, kur planēta kustas ātrāk: perihēlijā vai afēlijā? Salīdzini ar otro Keplera likumu.'],
-  [/sadurs|impuls/i, 'collision-lab', '', 'Saduri 1 kg bumbu ar 2 m/s pret 1 kg bumbu mierā. Pārbaudi, ka kopējais impulss pirms un pēc ir 2 kg·m/s.'],
-  [/huka|elastīb/i, 'hookes-law', '', 'Iestati atsperes stingumu k = 200 N/m un spēku 10 N. Pēc Huka likuma pagarinājums Δl = F/k = 5 cm. Pārbaudi.'],
+  [
+    /sadurs|impuls/i,
+    'collision-lab',
+    '',
+    'Saduri 1 kg bumbu ar 2 m/s pret 1 kg bumbu mierā. Pārbaudi, ka kopējais impulss pirms un pēc ir 2 kg·m/s.',
+  ],
+  [
+    /huka|elastīb/i,
+    'hookes-law',
+    '',
+    'Iestati atsperes stingumu k = 200 N/m un spēku 10 N. Pēc Huka likuma pagarinājums Δl = F/k = 5 cm. Pārbaudi.',
+  ],
   [/arhimēd|peld/i, 'buoyancy', '', 'Iegremdē 1 L tilpuma bloku ūdenī. Arhimēda spēks F = ρgV ≈ 10 N. Pārbaudi ar dinamometru simulācijā.'],
   [/lielu ātrumu|elementārdaļ|fundamentāl|pauli/i, '', '', ''],
-  [/elektrizāc|lādēt|lādiņ|elektrostat|elektriskais lauks/i, 'balloons-and-static-electricity', '', 'Paberzē balonu pret džemperi un pietuvini sienai. Kāpēc balons pielīp? (Lādiņi sadalās, pretēji lādiņi pievelkas.)'],
-  [/siltumstarojum|luminisc/i, 'blackbody-spectrum', '', 'Iestati Saules temperatūru 5800 K: maksimums ap 500 nm. Samazini līdz 3000 K: kur pārvietojas maksimums? (Uz IS pusi.)'],
-  [/radioakt|pussabrukš|kodol|izotop|nuklon/i, 'build-a-nucleus', '', 'Uzbūvē kodolu ar 2 protoniem un 2 neitroniem (hēlijs). Pievieno vēl neitronus: kad kodols kļūst nestabils?'],
-  [/atom|spektr|Bora (teorij|model|postul)|fotoefekt|kvant|lāzer|rentgen|elektron/i, 'models-of-the-hydrogen-atom', '', 'Izvēlies Bora modeli un apstaro atomu. Kura pāreja dod sarkano līniju 656 nm? (3 → 2.)'],
-  [/interferenc|difrakc|polariz|hologr/i, 'wave-interference', '', 'Ieslēdz divas spraugas ar gaismu. Samazini attālumu starp spraugām: kā mainās joslu platums? (Pieaug.)'],
-  [/lēc|spoguļ|attēls\b|acs\b|teleskop|mikroskop|lupa/i, 'geometric-optics', '', 'Novieto priekšmetu 2F attālumā no lēcas. Attēls ir tikpat liels un apgriezts. Pārbaudi ar lēcas formulu.'],
-  [/krās/i, 'app', 'krasas', 'Ieslēdz sarkano un zaļo lampu pa 100 %, zilo izslēdz. Kādu krāsu redz acs? (Dzeltenu.) Tad pieliec zilu filtru — kas notiek? (Kļūst tumšs.)'],
-  [/lauš|atstaroš|gaism|dispersij|prizm/i, 'app', 'refraction', 'Iestati n₁ = 1, n₂ = 1,5 un α = 30°. Pēc Snella likuma β ≈ 19,5°. Pārbaudi simulācijā.'],
-  [/kontūr/i, 'circuit-construction-kit-ac', '', 'Uzlādē kondensatoru un pieslēdz spoli. Novēro, kā enerģija svārstās starp kondensatoru un spoli.'],
-  [/magnēt|indukc|ģenerator|transformator|motor/i, 'faradays-electromagnetic-lab', '', 'Kustini magnētu caur spoli un novēro spuldzīti. Kad strāva rodas un kad ne? (Tikai kustoties.)'],
-  [/elektr|strāv|spriegum|pretestīb|slēgum|lādiņ/i, 'app', 'circuit', 'Saslēdz 6 V avotu un 12 Ω rezistoru. Pēc Oma likuma I = U/R = 0,5 A. Pārbaudi ar ampērmetru.'],
-  [/gravitāc|pavadoņ|orbīt|kosmisk|ķermeņa svar|bezsvar/i, 'gravity-and-orbits', '', 'Izslēdz gravitāciju un novēro, kā Zeme aiziet taisni. Ieslēdz atpakaļ: gravitācija ir centrtieces spēks.'],
-  [/enerģij|mehānisk\S* darb|jauda|lietderīb/i, 'energy-skate-park-basics', '', 'Palaid skeitbordistu no 5 m augstuma. Pēc v = √(2gh) apakšā ātrums ≈ 10 m/s. Pārbaudi ar ātruma mērītāju.'],
-  [/ņūton\S* likum|spēk(s|a|i|u)\b|berz|inerc/i, 'app', 'newton', 'Iestati F = 20 N, berzi 6 N, m = 4 kg. Aprēķini a = (F − Fb)/m = 3,5 m/s² un salīdzini.'],
-  [/paātrin|kustīb|ātrum|pārvietojum|ceļ/i, 'app', 'motion', 'Iestati v₀ = 0 un a = 2 m/s². Pēc 5 s ātrumam jābūt 10 m/s un ceļam 25 m. Pārbaudi.'],
+  [
+    /elektrizāc|lādēt|lādiņ|elektrostat|elektriskais lauks/i,
+    'balloons-and-static-electricity',
+    '',
+    'Paberzē balonu pret džemperi un pietuvini sienai. Kāpēc balons pielīp? (Lādiņi sadalās, pretēji lādiņi pievelkas.)',
+  ],
+  [
+    /siltumstarojum|luminisc/i,
+    'blackbody-spectrum',
+    '',
+    'Iestati Saules temperatūru 5800 K: maksimums ap 500 nm. Samazini līdz 3000 K: kur pārvietojas maksimums? (Uz IS pusi.)',
+  ],
+  [
+    /radioakt|pussabrukš|kodol|izotop|nuklon/i,
+    'build-a-nucleus',
+    '',
+    'Uzbūvē kodolu ar 2 protoniem un 2 neitroniem (hēlijs). Pievieno vēl neitronus: kad kodols kļūst nestabils?',
+  ],
+  [
+    /atom|spektr|Bora (teorij|model|postul)|fotoefekt|kvant|lāzer|rentgen|elektron/i,
+    'models-of-the-hydrogen-atom',
+    '',
+    'Izvēlies Bora modeli un apstaro atomu. Kura pāreja dod sarkano līniju 656 nm? (3 → 2.)',
+  ],
+  [
+    /interferenc|difrakc|polariz|hologr/i,
+    'wave-interference',
+    '',
+    'Ieslēdz divas spraugas ar gaismu. Samazini attālumu starp spraugām: kā mainās joslu platums? (Pieaug.)',
+  ],
+  [
+    /lēc|spoguļ|attēls\b|acs\b|teleskop|mikroskop|lupa/i,
+    'geometric-optics',
+    '',
+    'Novieto priekšmetu 2F attālumā no lēcas. Attēls ir tikpat liels un apgriezts. Pārbaudi ar lēcas formulu.',
+  ],
+  [
+    /krās/i,
+    'app',
+    'krasas',
+    'Ieslēdz sarkano un zaļo lampu pa 100 %, zilo izslēdz. Kādu krāsu redz acs? (Dzeltenu.) Tad pieliec zilu filtru — kas notiek? (Kļūst tumšs.)',
+  ],
+  [
+    /lauš|atstaroš|gaism|dispersij|prizm/i,
+    'app',
+    'refraction',
+    'Iestati n₁ = 1, n₂ = 1,5 un α = 30°. Pēc Snella likuma β ≈ 19,5°. Pārbaudi simulācijā.',
+  ],
+  [
+    /kontūr/i,
+    'circuit-construction-kit-ac',
+    '',
+    'Uzlādē kondensatoru un pieslēdz spoli. Novēro, kā enerģija svārstās starp kondensatoru un spoli.',
+  ],
+  [
+    /magnēt|indukc|ģenerator|transformator|motor/i,
+    'faradays-electromagnetic-lab',
+    '',
+    'Kustini magnētu caur spoli un novēro spuldzīti. Kad strāva rodas un kad ne? (Tikai kustoties.)',
+  ],
+  [
+    /elektr|strāv|spriegum|pretestīb|slēgum|lādiņ/i,
+    'app',
+    'circuit',
+    'Saslēdz 6 V avotu un 12 Ω rezistoru. Pēc Oma likuma I = U/R = 0,5 A. Pārbaudi ar ampērmetru.',
+  ],
+  [
+    /gravitāc|pavadoņ|orbīt|kosmisk|ķermeņa svar|bezsvar/i,
+    'gravity-and-orbits',
+    '',
+    'Izslēdz gravitāciju un novēro, kā Zeme aiziet taisni. Ieslēdz atpakaļ: gravitācija ir centrtieces spēks.',
+  ],
+  [
+    /enerģij|mehānisk\S* darb|jauda|lietderīb/i,
+    'energy-skate-park-basics',
+    '',
+    'Palaid skeitbordistu no 5 m augstuma. Pēc v = √(2gh) apakšā ātrums ≈ 10 m/s. Pārbaudi ar ātruma mērītāju.',
+  ],
+  [
+    /ņūton\S* likum|spēk(s|a|i|u)\b|berz|inerc/i,
+    'app',
+    'newton',
+    'Iestati F = 20 N, berzi 6 N, m = 4 kg. Aprēķini a = (F − Fb)/m = 3,5 m/s² un salīdzini.',
+  ],
+  [
+    /paātrin|kustīb|ātrum|pārvietojum|ceļ/i,
+    'app',
+    'motion',
+    'Iestati v₀ = 0 un a = 2 m/s². Pēc 5 s ātrumam jābūt 10 m/s un ceļam 25 m. Pārbaudi.',
+  ],
   [/skaņ|vil(ņ|n)|frekvenc|svārstīb/i, 'app', 'waves', 'Iestati f = 2 Hz un v = 4 m/s. Viļņa garums λ = v/f = 2 m. Pārbaudi simulācijā.'],
-  [/siltum|temperatūr|kušan|iztvaik|vārīš|kurināmais|izplešan|vielas uzbūv/i, 'states-of-matter-basics', '', 'Sildi ūdeni un novēro molekulas. Kas notiek ar to kustību, kad temperatūra pieaug? (Tā kļūst ātrāka.)'],
+  [
+    /siltum|temperatūr|kušan|iztvaik|vārīš|kurināmais|izplešan|vielas uzbūv/i,
+    'states-of-matter-basics',
+    '',
+    'Sildi ūdeni un novēro molekulas. Kas notiek ar to kustību, kad temperatūra pieaug? (Tā kļūst ātrāka.)',
+  ],
   [/blīvum|masa|tilpum/i, 'density', '', 'Novieto 5 kg bloku ūdenī un nolasi tilpumu. Aprēķini ρ = m/V un pārbaudi, vai bloks peld.'],
-  [/zvaigzn|galakt|visum|planēt|Saule/i, 'gravity-and-orbits', '', 'Palielini Saules masu divreiz. Kā mainās Zemes orbīta? (Tā kļūst mazāka un ātrāka.)'],
+  [
+    /zvaigzn|galakt|visum|planēt|Saule/i,
+    'gravity-and-orbits',
+    '',
+    'Palielini Saules masu divreiz. Kā mainās Zemes orbīta? (Tā kļūst mazāka un ātrāka.)',
+  ],
 ];
 
 function simulacija(el: HTMLElement, teksts: string): void {
@@ -514,8 +697,8 @@ const tiritVisu = () => {
 export async function nodarbibasArSim(simId: string): Promise<[string, string][]> {
   const visas = await Promise.all(
     KURSI.map(async ([id]) =>
-      sadali(await faili[`../kursi/${id}.md`]()).nodarbibas.map((n, j): [string, string, string] => [id, String(j), n.nos + '\n' + n.md])
-    )
+      sadali(await faili[`../kursi/${id}.md`]()).nodarbibas.map((n, j): [string, string, string] => [id, String(j), n.nos + '\n' + n.md]),
+    ),
   );
   return visas
     .flat()
@@ -543,7 +726,7 @@ function saraksts(root: HTMLElement): void {
               return `<a class="card link glow" href="#/kurss/${id}"><h3>${id} ${esc(nos)}</h3>${josla(d / n)}<small class="muted">${d} no ${n} nodarbībām${d === n ? '<i class="sep"></i>✓ pabeigts' : ''}</small></a>`;
             })
             .join('') +
-          '</div></section>'
+          '</div></section>',
       )
       .join('');
 }
@@ -558,7 +741,11 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   root.innerHTML = '<p class="muted">Ielādē…</p>';
   ielade().then(async (md) => {
     const { ievads, nodarbibas } = sadali(md);
-    const terms = [...new Set([...md.matchAll(/\*\*([^*]{3,40}?)\*\*/g)].map((m) => m[1].trim()).filter((t) => t.split(' ').length <= 4 && !/[.:!?]$/.test(t)))];
+    const terms = [
+      ...new Set(
+        [...md.matchAll(/\*\*([^*]{3,40}?)\*\*/g)].map((m) => m[1].trim()).filter((t) => t.split(' ').length <= 4 && !/[.:!?]$/.test(t)),
+      ),
+    ];
     const pool = [...new Set([...md.matchAll(/\(([^()]{1,120})\.\)/g)].map((m) => m[1]).filter((x) => !/\d/.test(x)))];
     const prog = lasa();
     const i = nr === undefined ? -1 : +nr;
@@ -567,7 +754,10 @@ export const renderKursiView: ViewFn = (root, params = []) => {
 
     if (!n) {
       store.visit({ route: 'kurss', title: `${id} ${kurss[2]}` });
-      const nakamais = Math.max(0, nodarbibas.findIndex((_, j) => !prog.includes(`${id}/${j}`)));
+      const nakamais = Math.max(
+        0,
+        nodarbibas.findIndex((_, j) => !prog.includes(`${id}/${j}`)),
+      );
       const d = cikPabeigts(id);
       const visi = nodarbibas.length === d;
       const merkis = ievads.match(/Temata mērķis:\s*(.+)/);
@@ -579,7 +769,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
         `<ol class="nod-list">${nodarbibas
           .map(
             (x, j) =>
-              `<li><a class="card link${prog.includes(`${id}/${j}`) ? ' gatavs' : ''}" href="#/kurss/${id}/${j}">${esc(x.nos)}</a></li>`
+              `<li><a class="card link${prog.includes(`${id}/${j}`) ? ' gatavs' : ''}" href="#/kurss/${id}/${j}">${esc(x.nos)}</a></li>`,
           )
           .join('')}</ol></details>` +
         (merkis ? `<p class="muted"><b>Mērķis:</b> ${esc(merkis[1])}</p>` : '');

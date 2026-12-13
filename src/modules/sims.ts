@@ -1,8 +1,5 @@
-import { createElement } from 'react';
-import { createRoot } from 'react-dom/client';
 import { icon } from '../core/icons';
 import { $, esc, fmt, getPalette, parseNum, store } from '../core/store';
-import MainstravaSim from './MainstravaSim';
 import { isSimLocked, renderPaywallGate } from './paywall';
 import { arrow, dot, line, text } from '../simulacijas/zimet';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
@@ -25,14 +22,10 @@ function pathOf(pts: [number, number][]) {
       let i = 1;
       while (i < cum.length - 1 && cum[i] < s) i++;
       const k = (s - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
-      return [
-        pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k,
-        pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k,
-      ];
+      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
     },
   };
 }
-
 
 export const sims: SimDef<any>[] = [
   /* ---------- Brīvā krišana ---------- */
@@ -206,7 +199,14 @@ export const sims: SimDef<any>[] = [
         text(ctx, '— Vienmērīga (a=0)', gx1 + 36, 16, c.accent, 10);
         text(ctx, '— Paātrināta', gx2 + 46, 16, c.accent2, 10);
       } else {
-        text(ctx, rez === 'vienmeriga' ? 'Vienmērīga kustība (a = 0)' : `Paātrināta kustība (a = ${fmt(aEff)} m/s²)`, gx1 + 38, 16, rez === 'vienmeriga' ? c.accent : c.accent2, 11);
+        text(
+          ctx,
+          rez === 'vienmeriga' ? 'Vienmērīga kustība (a = 0)' : `Paātrināta kustība (a = ${fmt(aEff)} m/s²)`,
+          gx1 + 38,
+          16,
+          rez === 'vienmeriga' ? c.accent : c.accent2,
+          11,
+        );
       }
 
       // 3) Ceļa josla ar auto
@@ -543,7 +543,7 @@ export const sims: SimDef<any>[] = [
       }
       ctx.stroke();
       dot(ctx, ox, my - ap * Math.sin(2 * PI * (-visFreq * st.t)), 6, c.warn);
-      const x0 = lam * (((0.25 + visFreq * st.t) % 1 + 1) % 1);
+      const x0 = lam * ((((0.25 + visFreq * st.t) % 1) + 1) % 1);
       if (x0 + lam <= viewMeters) {
         const xa = ox + x0 * sc;
         const xb = ox + (x0 + lam) * sc;
@@ -576,9 +576,23 @@ export const sims: SimDef<any>[] = [
     draw() {},
     read: () => [],
     customMount(box) {
-      const sakne = createRoot(box);
-      sakne.render(createElement(MainstravaSim, { sakumaRezims: 'ac' }));
-      return () => sakne.unmount();
+      // React un ķēdes konstruktors ielādējas tikai tad, kad ķēdi atver
+      let atcelt = false,
+        nonemt = () => {};
+      box.innerHTML = '<p class="muted">Ielādē…</p>';
+      void Promise.all([import('react'), import('react-dom/client'), import('./MainstravaSim')]).then(
+        ([{ createElement }, { createRoot }, m]) => {
+          if (atcelt) return;
+          box.innerHTML = '';
+          const sakne = createRoot(box);
+          sakne.render(createElement(m.default, { sakumaRezims: 'ac' }));
+          nonemt = () => sakne.unmount();
+        },
+      );
+      return () => {
+        atcelt = true;
+        nonemt();
+      };
     },
   },
 ];
@@ -626,8 +640,16 @@ export const simEQ: Record<string, SimEqFn> = {
     const th = rad(p.ang);
     const raw = 9.81 * (Math.sin(th) - p.mu * Math.cos(th));
     return [
-      ['Paātrinājums', 'a = g·(sin α − μ·cos α)', `a = 9,81 · (sin ${p.ang}° − ${qfmt(p.mu)} · cos ${p.ang}°) = ${qfmt(raw)} m/s²${raw <= 0 ? ' → klucis paliek vietā' : ''}`],
-      ['Vai klucis slīdēs?', 'slīd, ja tg α > μ', `tg ${p.ang}° = ${qfmt(Math.tan(th))}${Math.tan(th) > p.mu ? ' > ' : ' ≤ '}${qfmt(p.mu)}${Math.tan(th) > p.mu ? ' → slīd' : ' → neslīd'}`],
+      [
+        'Paātrinājums',
+        'a = g·(sin α − μ·cos α)',
+        `a = 9,81 · (sin ${p.ang}° − ${qfmt(p.mu)} · cos ${p.ang}°) = ${qfmt(raw)} m/s²${raw <= 0 ? ' → klucis paliek vietā' : ''}`,
+      ],
+      [
+        'Vai klucis slīdēs?',
+        'slīd, ja tg α > μ',
+        `tg ${p.ang}° = ${qfmt(Math.tan(th))}${Math.tan(th) > p.mu ? ' > ' : ' ≤ '}${qfmt(p.mu)}${Math.tan(th) > p.mu ? ' → slīd' : ' → neslīd'}`,
+      ],
     ];
   },
   pendulum: (p) => {
@@ -694,10 +716,12 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
           ? `<label class="f">${esc(q.label)}<select data-cp="${q.id}">${q.options
               .map((o) => `<option value="${esc(o[0])}"${o[0] === p[q.id] ? ' selected' : ''}>${esc(o[1])}</option>`)
               .join('')}</select></label>`
-          : `<label class="f">${esc(q.label)} (${esc(q.unit || 'bez mērvienības')})<input type="number" data-cp="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.id]}"></label>`
+          : `<label class="f">${esc(q.label)} (${esc(q.unit || 'bez mērvienības')})<input type="number" data-cp="${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${p[q.id]}"></label>`,
       )
       .join('') +
-    (sim.bezLaika ? '' : '<label class="f">Laiks t (s)<input type="number" data-cp="calcTime" min="0" max="3600" step="0.1" value="1"></label>');
+    (sim.bezLaika
+      ? ''
+      : '<label class="f">Laiks t (s)<input type="number" data-cp="calcTime" min="0" max="3600" step="0.1" value="1"></label>');
 
   let st = sim.reset(p);
   let running = !sim.isStatic;
@@ -725,9 +749,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
     drawOnce();
   }
 
-  const ro = typeof ResizeObserver !== 'undefined' && cv.parentElement
-    ? new ResizeObserver(() => fit())
-    : null;
+  const ro = typeof ResizeObserver !== 'undefined' && cv.parentElement ? new ResizeObserver(() => fit()) : null;
   if (ro && cv.parentElement) ro.observe(cv.parentElement);
   else window.addEventListener('resize', fit);
 
@@ -783,7 +805,10 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
       (eqs.length
         ? "<h3 style='margin:0 0 8px'>Formulas un aprēķins</h3>" +
           eqs
-            .map((r) => `<div class="eq"><small>${esc(r[0])}</small><div class="formula">${esc(r[1])}</div><div class="eqnum">${esc(r[2])}</div></div>`)
+            .map(
+              (r) =>
+                `<div class="eq"><small>${esc(r[0])}</small><div class="formula">${esc(r[1])}</div><div class="eqnum">${esc(r[2])}</div></div>`,
+            )
             .join('')
         : '') +
       '</div>';
@@ -985,7 +1010,8 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
       `<div class="page-head"><h1>${esc(sim.title)}</h1><p>${esc(sim.desc)}</p></div>` +
       `<div class="card">${renderPaywallGate({
         title: `Simulācija „${sim.title}”`,
-        subtitle: 'Pirmās trīs simulācijas ir pieejamas bez maksas. Šī interaktīvā simulācija ar tiešsaistes formulām ir pieejama ar Physix Pro.',
+        subtitle:
+          'Pirmās trīs simulācijas ir pieejamas bez maksas. Šī interaktīvā simulācija ar tiešsaistes formulām ir pieejama ar Physix Pro.',
         preview: sim.theory,
       })}</div>`;
     return;

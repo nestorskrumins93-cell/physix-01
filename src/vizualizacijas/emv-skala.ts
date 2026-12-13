@@ -1,6 +1,6 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { line, text } from '../simulacijas/zimet';
+import { line, sup, text, vilnKrasa, zin } from '../simulacijas/zimet';
 
 // Elektromagnētisko viļņu skala: no radioviļņiem līdz gamma starojumam; izvēlētais viļņa garums un tā lietojums.
 
@@ -15,16 +15,6 @@ const JOSLAS: [string, number, number, string, string][] = [
   ['Gamma', 1e-15, 1e-11, '#4ade80', 'radioterapija, kodolprocesi'],
 ];
 const josla = (lam: number) => JOSLAS.find(([, a, b]) => lam >= a && lam < b) ?? (lam >= 1e5 ? JOSLAS[0] : JOSLAS[6]);
-const sup = (e: number) =>
-  String(e)
-    .replace('-', '⁻')
-    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
-const zin = (x: number) => {
-  const e = Math.floor(Math.log10(x) + 1e-9);
-  return `${fmt(+(x / 10 ** e).toPrecision(2))}·10${sup(e)}`;
-};
-/** Redzamās gaismas krāsa pēc viļņa garuma (nm). */
-const krasa = (nm: number) => `hsl(${Math.round(Math.max(0, Math.min(270, ((700 - nm) / 300) * 270)))},90%,55%)`;
 
 const sim: SimDef = {
   id: 'emv-skala',
@@ -52,7 +42,7 @@ const sim: SimDef = {
     });
     // redzamā gaisma kā varavīksne
     for (let nm = 380; nm < 760; nm += 4) {
-      ctx.fillStyle = krasa(nm);
+      ctx.fillStyle = vilnKrasa(nm);
       const xa = X(Math.log10((nm + 4) * 1e-9)),
         xb = X(Math.log10(nm * 1e-9));
       ctx.fillRect(xa, y, xb - xa + 0.5, 34);
@@ -72,7 +62,7 @@ const sim: SimDef = {
     }
     ctx.stroke();
     const [nos, , , , liet] = josla(lam);
-    text(ctx, `${nos}: λ = ${zin(lam)} m, f = ${zin(3e8 / lam)} Hz`, x0, 24, c.text, 13);
+    text(ctx, `${nos}: λ = ${zin(lam, 2)} m, f = ${zin(3e8 / lam, 2)} Hz`, x0, 24, c.text, 13);
     text(ctx, `Lieto: ${liet}`, x0, 44, c.muted, 12);
     text(ctx, '← garāki viļņi, mazāka enerģija', x0, H - 10, c.muted, 11);
     text(ctx, 'īsāki viļņi, lielāka enerģija →', W - 20, H - 10, c.muted, 11, 'right');

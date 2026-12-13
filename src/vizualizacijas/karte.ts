@@ -5,10 +5,9 @@ import { sims } from '../modules/sims';
 // Kura vizualizācija rādāma nodarbības solī: pirmā rinda, kuras atslēgvārds atrodas soļa tekstā;
 // ja neviena neder, meklē pēc nodarbības nosaukuma. Trešais elements – sākuma vērtības.
 
-const faili = import.meta.glob<{ default: SimDef<any> }>(['./*.ts', '!./karte.ts', '!./mini.ts'], { eager: true });
-const VIZ = Object.values(faili)
-  .map((m) => m.default)
-  .filter(Boolean);
+// vizualizācijas ielādē tikai tad, kad tās solis tiek atvērts; faila nosaukums = vizualizācijas id
+const faili = import.meta.glob<{ default: SimDef<any> }>(['./*.ts', '!./karte.ts', '!./mini.ts']);
+const ielade = Object.fromEntries(Object.entries(faili).map(([cels, f]) => [cels.slice(2, -3), f]));
 
 export const KARTE: [RegExp, string, Record<string, any>?][] = [
   // 12. klase (tēmas ar savām vizualizācijām – pirmās, lai tās neaizēno vispārīgākas rindas)
@@ -150,16 +149,17 @@ export const KARTE: [RegExp, string, Record<string, any>?][] = [
   [/mērvienīb|fizikāl\S* lielum|cm²|m²|m³/i, 'priedekli'],
 ];
 
+export type Izvele = { id: string; sakums: Record<string, any>; ielade: () => Promise<SimDef<any>> };
+
 /** Vizualizācija un tās sākuma vērtības solim ar doto tekstu nodarbībā ar doto nosaukumu.
  *  Priekšroka nodarbības tēmai: no rindām, kas atbilst nosaukumam, ņem to, kas atbilst arī soļa tekstam,
  *  citādi pirmo no tām; ja nosaukums nevienai neatbilst (kopsavilkumi), izvēlas pēc soļa teksta. */
-export function izvelies(teksts: string, nos: string): [SimDef<any>, Record<string, any>] | null {
-  const derigs = KARTE.filter(([, id]) => VIZ.some((v) => v.id === id) || sims.some((s) => s.id === id && !isSimLocked(s)));
+export function izvelies(teksts: string, nos: string): Izvele | null {
+  const derigs = KARTE.filter(([, id]) => id in ielade || sims.some((s) => s.id === id && !isSimLocked(s)));
   const temas = derigs.filter(([re]) => re.test(nos));
-  // pēc soļa teksta vien izvēlas tikai kopsavilkumos, kur nosaukums tēmu nenosaka
   const kopsavilkums = /kopsavilkum|pārbaudes darb|jaukti|atkārto/i.test(nos);
   const r = temas.find(([re]) => re.test(teksts)) ?? temas[0] ?? (kopsavilkums ? derigs.find(([re]) => re.test(teksts)) : undefined);
   if (!r) return null;
-  const sim = VIZ.find((v) => v.id === r[1]) ?? sims.find((s) => s.id === r[1])!;
-  return [sim, r[2] ?? {}];
+  const [, id, sakums = {}] = r;
+  return { id, sakums, ielade: id in ielade ? () => ielade[id]().then((m) => m.default) : async () => sims.find((s) => s.id === id)! };
 }

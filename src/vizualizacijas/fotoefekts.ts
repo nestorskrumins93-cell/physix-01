@@ -1,7 +1,6 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { arrow, dot, rnd, text } from '../simulacijas/zimet';
-import { vilnKrasa } from './interference';
+import { arrow, dot, rnd, text, vilnKrasa } from '../simulacijas/zimet';
 
 // Fotoefekts: fotons ar enerģiju E = h·f izsit elektronu, ja E > izejas darbs A; E_k = h·f − A.
 // Intensitāte maina elektronu skaitu, bet ne to ātrumu.

@@ -1,12 +1,10 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { line, text } from '../simulacijas/zimet';
+import { line, text, vilnKrasa } from '../simulacijas/zimet';
 
 // Interference un difrakcija: viļņi no spraugām pārklājas; uz ekrāna gaišas joslas, kur d·sin θ = k·λ.
 
 const L = 1; // attālums līdz ekrānam, m
-/** Redzamās gaismas krāsa pēc viļņa garuma (nm). */
-export const vilnKrasa = (nm: number, a = 1) => `hsla(${Math.round(Math.max(0, Math.min(270, ((700 - nm) / 300) * 270)))},90%,55%,${a})`;
 const intensitate = (p: any, y: number) => {
   const s = y / Math.hypot(y, L); // sin θ
   const lam = p.lam * 1e-9,

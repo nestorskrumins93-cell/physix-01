@@ -1,7 +1,6 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { dot, line, text } from '../simulacijas/zimet';
-import { vilnKrasa } from './interference';
+import { dot, line, text, vilnKrasa } from '../simulacijas/zimet';
 
 // Ūdeņraža atoma enerģijas līmeņi E_n = −13,6/n² eV; pārejot uz zemāku līmeni, atoms izstaro fotonu
 // ar hf = E_augšējais − E_apakšējais (emisijas spektrs); absorbcijā – otrādi.

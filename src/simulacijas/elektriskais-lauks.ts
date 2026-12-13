@@ -1,7 +1,7 @@
 import { icon } from '../core/icons';
 import { fmt } from '../core/store';
 import type { Palette, SimDef, SimEqFn } from '../types';
-import { arrow, dot, line, text } from './zimet';
+import { arrow, dot, line, text, zin as zinS } from './zimet';
 
 // Elektriskais lauks: Kulona likums divu lādiņu laukā un plakans kondensators.
 
@@ -9,15 +9,7 @@ const K = 9e9;
 const EPS0 = 8.85e-12;
 const EPS: Record<string, [string, number]> = { gaiss: ['Gaiss', 1], stikls: ['Stikls', 7], udens: ['Ūdens', 81], papirs: ['Papīrs', 2] };
 const sk = (x: number) => fmt(+x.toPrecision(3));
-const zin = (x: number) => {
-  if (x === 0) return '0';
-  const e = Math.floor(Math.log10(Math.abs(x)));
-  return e >= -2 && e < 5
-    ? sk(x)
-    : `${sk(x / 10 ** e)}·10${String(e)
-        .replace('-', '⁻')
-        .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d])}`;
-};
+const zin = (x: number) => zinS(x, 3, -2, 5);
 
 /** Kondensatora lielumi SI vienībās (S cm², d mm). */
 export function kond(p: any) {

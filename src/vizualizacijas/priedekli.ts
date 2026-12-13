@@ -1,6 +1,6 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { arrow, text } from '../simulacijas/zimet';
+import { arrow, text, zin } from '../simulacijas/zimet';
 
 // Priedēkļu kāpnes: viens lielums pierakstīts ar dažādiem priedēkļiem; katrs pakāpiens ×10 vai ×1000.
 
@@ -12,15 +12,7 @@ const PRIED: [string, string, number][] = [
   ['m', 'mili', -3],
   ['μ', 'mikro', -6],
 ];
-const ziniski = (x: number) => {
-  if (x === 0) return '0';
-  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
-  if (e >= -3 && e < 6) return fmt(+x.toPrecision(6));
-  const sup = String(e)
-    .replace('-', '⁻')
-    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
-  return `${fmt(+(x / 10 ** e).toPrecision(4))}·10${sup}`;
-};
+const ziniski = (x: number) => zin(x, 4, -3, 6);
 
 const sim: SimDef = {
   id: 'priedekli',

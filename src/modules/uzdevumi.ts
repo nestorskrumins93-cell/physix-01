@@ -1,6 +1,8 @@
 // Eksāmenu uzdevumi ar dzīves situācijām: skaitļi katru reizi citi, formula nav pateikta,
 // parasti vajag 2–3 soļus vai mērvienību pārveidošanu. Katrs uzdevums piesaistīts tematam (piem., '8.4').
 
+import { sup } from '../simulacijas/zimet';
+
 export type Uzd = { q: string; a: string };
 type Sablons = [temats: string, gen: () => Uzd];
 
@@ -10,9 +12,7 @@ export const sk = (x: number, z = 3) => String(+x.toPrecision(z)).replace('.', '
 /** Ļoti lieli vai mazi skaitļi formā a·10ⁿ. */
 const zin = (x: number) => {
   const e = Math.floor(Math.log10(Math.abs(x)));
-  return `${sk(x / 10 ** e)}·10${String(e)
-    .replace('-', '⁻')
-    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d])}`;
+  return `${sk(x / 10 ** e)}·10${sup(e)}`;
 };
 const G = 9.8;
 

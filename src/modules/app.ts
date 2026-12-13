@@ -1,15 +1,5 @@
 import { icon } from '../core/icons';
-import {
-  $,
-  $$,
-  esc,
-  invalidatePalette,
-  refreshSide,
-  setAchievementsProvider,
-  setRefreshSideHook,
-  store,
-  toast,
-} from '../core/store';
+import { $, $$, esc, invalidatePalette, refreshSide, setAchievementsProvider, setRefreshSideHook, store, toast } from '../core/store';
 import { createAchievements } from '../data/questions';
 import {
   getUserEmail,
@@ -20,14 +10,11 @@ import {
   renderAccountView,
   setRerouteHook,
 } from './account';
-import { renderAdminView } from './admin';
 import { renderLessonView, topicProgress, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { tasks } from './tests';
-import { renderEksameniView } from './eksameni';
-import { renderKursiView } from './kursi';
 import type { CleanupFn, ViewFn } from '../types';
 
 const achievements = createAchievements(() => sims.length);
@@ -104,7 +91,7 @@ function renderSidebarCard(): void {
   const loggedIn = isLoggedIn();
   const pro = isPro();
   const isLight = s.theme === 'light';
-  const activeRoute = (location.hash.replace(/^#\/?/, '').split('/')[0] || 'sakums');
+  const activeRoute = location.hash.replace(/^#\/?/, '').split('/')[0] || 'sakums';
   const onProfileRoute = /^(profils|konts|abonements|sasniegumi)$/.test(activeRoute);
 
   syncAdminNav();
@@ -117,8 +104,7 @@ function renderSidebarCard(): void {
         (pro
           ? `<div class="side-pro-status">${icon('diamond', 15)}<span>Physix Pro aktīvs</span></div>`
           : '<a class="btn primary side-cta" href="#/abonements">Physix Pro</a>')
-      : '<a class="btn primary side-cta" href="#/konts">Izveidot kontu</a>' +
-        '<a class="btn side-cta" href="#/konts">Pieteikties</a>';
+      : '<a class="btn primary side-cta" href="#/konts">Izveidot kontu</a>' + '<a class="btn side-cta" href="#/konts">Pieteikties</a>';
 
     sf.innerHTML =
       accountBlock +
@@ -150,9 +136,7 @@ function renderStartView(root: HTMLElement): void {
     '<a class="btn primary" href="#/kurss">Sākt mācīties</a>' +
     '<a class="btn" href="#/simulacijas">Atvērt simulācijas</a>' +
     '</div>' +
-    (resumeTopic
-      ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)}</a></p>`
-      : '') +
+    (resumeTopic ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)}</a></p>` : '') +
     '</section>' +
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
@@ -258,7 +242,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
         ([key, label]) =>
           `<button type="button" role="tab" aria-selected="${key === activeTab}" class="seg-tab${
             key === activeTab ? ' on' : ''
-          }" data-ptab="${key}">${esc(label)}</button>`
+          }" data-ptab="${key}">${esc(label)}</button>`,
       )
       .join('')}</div>` +
     '<section id="sec-profils">' +
@@ -415,7 +399,8 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
           store.addXP(20, 'dienas uzdevums');
           drawDaily();
         } else {
-          $<HTMLElement>('#dm', dc)!.innerHTML = `<span class="no">Nav gluži.</span> <span class="muted">${esc(tasks.hint(task, r.x))}</span>`;
+          $<HTMLElement>('#dm', dc)!.innerHTML =
+            `<span class="no">Nav gluži.</span> <span class="muted">${esc(tasks.hint(task, r.x))}</span>`;
         }
       };
       b.onclick = go;
@@ -426,6 +411,28 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     drawDaily();
   }
 }
+
+/* ---------- Lielie skati ielādējas tikai, kad tos atver ---------- */
+let ieladesKarta = 0;
+function lazy(ielade: () => Promise<ViewFn>): ViewFn {
+  return (root, rest) => {
+    const mana = ++ieladesKarta;
+    let tirit: CleanupFn | void;
+    root.innerHTML = '<p class="muted">Ielādē…</p>';
+    void ielade().then((view) => {
+      if (mana !== ieladesKarta) return; // lietotājs jau pārgāja uz citu lapu
+      root.innerHTML = '';
+      tirit = view(root, rest);
+    });
+    return () => {
+      ieladesKarta++;
+      tirit?.();
+    };
+  };
+}
+const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiView));
+const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
+const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
 
 const routes: Record<string, ViewFn> = {
   sakums: renderStartView,
@@ -465,8 +472,7 @@ export function route(): void {
   }
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const name = parts[0] || 'sakums';
-  const viewFn =
-    name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderStartView : routes[name] || renderStartView;
+  const viewFn = name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderStartView : routes[name] || renderStartView;
 
   document.body.classList.toggle('is-start-page', viewFn === renderStartView);
   syncAdminNav();

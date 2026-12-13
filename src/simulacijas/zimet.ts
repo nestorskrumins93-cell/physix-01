@@ -1,3 +1,4 @@
+import { fmt } from '../core/store';
 import type { Palette } from '../types';
 
 export const PI = Math.PI;
@@ -82,3 +83,20 @@ export const rnd = (i: number) => {
   const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
   return x - Math.floor(x);
 };
+
+/** Kāpinātājs augšrakstā: -12 → ⁻¹². */
+export const sup = (n: number) =>
+  String(n)
+    .replace('-', '⁻')
+    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
+
+/** Skaitlis formā a·10ⁿ ar z zīmīgajiem cipariem; ja 10ⁿ ir starp no un lidz, – parastā pierakstā. */
+export function zin(x: number, z = 3, no = 0, lidz = 0): string {
+  if (x === 0) return '0';
+  const e = Math.floor(Math.log10(Math.abs(x)) + 1e-9);
+  return e >= no && e < lidz ? fmt(+x.toPrecision(z)) : `${fmt(+(x / 10 ** e).toPrecision(z))}·10${sup(e)}`;
+}
+
+/** Redzamās gaismas krāsa pēc viļņa garuma (nm). */
+export const vilnKrasa = (nm: number, a = 1) => `hsla(${Math.round(Math.max(0, Math.min(270, ((700 - nm) / 300) * 270)))},90%,55%,${a})`;
+console.assert(sup(-12) === '⁻¹²' && zin(0) === '0');

@@ -1,17 +1,11 @@
 import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { line, text } from '../simulacijas/zimet';
+import { line, text, zin } from '../simulacijas/zimet';
 
 // Elektromagnētiskais vilnis: E un B svārstās perpendikulāri viens otram un izplatīšanās virzienam; λ = c / f.
 
 const C = 3e8;
-const ziniski = (x: number) => {
-  const e = Math.floor(Math.log10(x));
-  const sup = String(e)
-    .replace('-', '⁻')
-    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d]);
-  return e >= -2 && e < 4 ? fmt(+x.toPrecision(3)) : `${fmt(+(x / 10 ** e).toPrecision(3))}·10${sup}`;
-};
+const ziniski = (x: number) => zin(x, 3, -2, 4);
 
 const sim: SimDef<{ t: number }> = {
   id: 'em-vilnis',
