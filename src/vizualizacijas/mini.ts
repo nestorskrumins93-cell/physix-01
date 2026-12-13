@@ -51,7 +51,7 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
     });
   };
   const cikls = (t: number) => {
-    sim.step(st, p, Math.min(0.05, (t - last) / 1000));
+    sim.step(st, p, Math.min(0.05, Math.max(0, (t - last) / 1000))); // kadra laiks var būt agrāks par performance.now()
     last = t;
     zimet();
     raf = sim.isStatic || sim.isIdle?.(st, p) ? 0 : requestAnimationFrame(cikls);

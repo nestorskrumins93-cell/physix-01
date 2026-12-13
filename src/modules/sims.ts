@@ -863,7 +863,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
 
   function frame(now: number): void {
     raf = 0;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); // kadra laiks var būt agrāks par iepriekšējo mērījumu
     last = now;
     if (running) {
       sim.step(st, p, dt);
