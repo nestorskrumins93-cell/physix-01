@@ -2,6 +2,7 @@
 import { esc, store } from '../core/store';
 import type { ViewFn } from '../types';
 import { faili, KURSI, viktorina } from './kursi';
+import { genereti } from './uzdevumi';
 
 type Jaut = { q: string; a: string };
 
@@ -45,12 +46,24 @@ export function jautajumi(md: string): Jaut[] {
     for (const x of l.matchAll(/\((\d+)\)\s*([^()]+?\?)\s*\(([^()]{1,200})\.\)/g)) out.push({ q: x[2], a: x[3] });
     // "**Uzdevumi ar atbildēm.** 1) Marss: g ≈ 3,7 m/s². 2) …"
     if (uzdevumi && /\s1\)\s/.test(l))
-      for (const d of l.replace(/^\*\*[^*]+\*\*/, '').split(/\s\d+[a-z]?\)\s/).slice(1)) {
+      for (const d of l
+        .replace(/^\*\*[^*]+\*\*/, '')
+        .split(/\s\d+[a-z]?\)\s/)
+        .slice(1)) {
         const u = uzdevums(d);
         if (u) out.push(u);
       }
   }
   return out;
+}
+
+/** Eksāmenam tikai jautājumi, kuru atbilde nav acīmredzama: bez Jā/Nē un bez atbildes vārdiem jautājumā. */
+export function navAcimredzams({ q, a }: Jaut): boolean {
+  if (/^(Jā|Nē)(?=[,.;\s]|$)/.test(a)) return false;
+  if (q.replace(/\$[^$]*\$/g, '').length < 35) return false; // pārāk īss – bez nodarbības konteksta nav saprotams
+  // 1–2 vārdu atbilde bez skaitļiem, kuras vārds jau ir jautājumā (piem., "izobāriska … → Izobāra")
+  const vardi = a.toLowerCase().match(/[a-zā-ž]+/g) ?? [];
+  return /\d/.test(a) || vardi.length > 2 || !vardi.some((v) => v.length >= 5 && q.toLowerCase().includes(v.slice(0, 5)));
 }
 
 /* ---------- Labākie rezultāti ---------- */
@@ -74,13 +87,17 @@ function saglabat(key: string, proc: number): void {
 }
 const labakais = (key: string) => (key in rezultati() ? `Labākais: ${rezultati()[key]}%` : 'Vēl nav kārtots');
 // 10 ballu skala
-const atzime = (p: number) => (p >= 95 ? 10 : p >= 85 ? 9 : p >= 75 ? 8 : p >= 65 ? 7 : p >= 55 ? 6 : p >= 45 ? 5 : p >= 35 ? 4 : p >= 25 ? 3 : p >= 15 ? 2 : 1);
+const atzime = (p: number) =>
+  p >= 95 ? 10 : p >= 85 ? 9 : p >= 75 ? 8 : p >= 65 ? 7 : p >= 55 ? 6 : p >= 45 ? 5 : p >= 35 ? 4 : p >= 25 ? 3 : p >= 15 ? 2 : 1;
 
-const jaukt = <T,>(a: T[]): T[] => a.map((x) => [Math.random(), x] as const).sort((p, q) => p[0] - q[0]).map((x) => x[1]);
+const jaukt = <T>(a: T[]): T[] =>
+  a
+    .map((x) => [Math.random(), x] as const)
+    .sort((p, q) => p[0] - q[0])
+    .map((x) => x[1]);
 const KLASES = [...new Set(KURSI.map((k) => k[1]))];
 const klasesNr = (kl: string) => kl.replace('. klase', '');
-const ielasit = (ids: string[]) =>
-  Promise.all(ids.map(async (id) => ({ id, j: jautajumi(await faili[`../kursi/${id}.md`]()) })));
+const ielasit = (ids: string[]) => Promise.all(ids.map(async (id) => ({ id, j: jautajumi(await faili[`../kursi/${id}.md`]()) })));
 
 /* ---------- Skati ---------- */
 function saraksts(root: HTMLElement): void {
@@ -131,16 +148,23 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   root.innerHTML = '<p class="muted">Ielādē…</p>';
 
   const [{ marked }, dati] = await Promise.all([import('marked'), ielasit(ids)]);
-  const izlase = jaukt(dati.flatMap((d) => d.j)).slice(0, visi ? 20 : 15);
+  // apmēram puse – jauni dzīves situāciju uzdevumi ar citiem skaitļiem katrā reizē
+  const n = visi ? 20 : 15;
+  const jauni = genereti(visi ? [`${nr}.`] : [kas], visi ? 12 : 10);
+  const visiJ = dati.flatMap((d) => d.j);
+  // vispirms grūtie; ja to par maz (mazi temati), papildina ar pārējiem, izņemot Jā/Nē
+  const gruti = jaukt(visiJ.filter(navAcimredzams));
+  const parejie = jaukt(visiJ.filter((x) => !gruti.includes(x) && !/^(Jā|Nē)(?=[,.;\s]|$)/.test(x.a)));
+  const izlase = jaukt([...jauni, ...[...gruti, ...parejie].slice(0, n - jauni.length)]);
   root.innerHTML =
     `<div class="crumbs"><a href="#/eksameni">Eksāmeni</a> / <a href="#/eksameni/${nr}">${kl}</a></div>` +
-    `<div class="page-head"><h1>${esc(virsraksts)}</h1><p class="muted">${izlase.length} jautājumi. Atbildi uz visiem, tad redzēsi rezultātu un atzīmi.</p><div id="eks-josla"></div></div>` +
+    `<div class="page-head"><h1>${esc(virsraksts)}</h1><p class="muted">${izlase.length} jautājumi. Formulas nav dotas, skaitļi katrā mēģinājumā citi, katrai skaitliskai atbildei viens mēģinājums.</p><div id="eks-josla"></div></div>` +
     `<article class="card kurss-teksts"><ol class="eks-list">${izlase
       .map((x) => `<li>${marked.parseInline(x.q)} <span class="atb">(${esc(x.a)}.)</span></li>`)
       .join('')}</ol><div id="eks-rez"></div></article>`;
 
   const el = root.querySelector<HTMLElement>('.kurss-teksts')!;
-  viktorina(el, []);
+  viktorina(el, [], 1); // eksāmenā skaitliskai atbildei viens mēģinājums
   el.querySelector('.pasparb')?.remove();
   const josla = root.querySelector<HTMLElement>('#eks-josla')!;
   const atjaunot = () => {

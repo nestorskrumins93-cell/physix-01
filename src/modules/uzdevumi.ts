@@ -1,0 +1,929 @@
+// Eksāmenu uzdevumi ar dzīves situācijām: skaitļi katru reizi citi, formula nav pateikta,
+// parasti vajag 2–3 soļus vai mērvienību pārveidošanu. Katrs uzdevums piesaistīts tematam (piem., '8.4').
+
+export type Uzd = { q: string; a: string };
+type Sablons = [temats: string, gen: () => Uzd];
+
+const r = (no: number, lidz: number, solis = 1) => no + Math.floor(Math.random() * (Math.round((lidz - no) / solis) + 1)) * solis;
+/** Skaitlis latviski: 3 zīmīgie cipari, komats. */
+export const sk = (x: number, z = 3) => String(+x.toPrecision(z)).replace('.', ',');
+/** Ļoti lieli vai mazi skaitļi formā a·10ⁿ. */
+const zin = (x: number) => {
+  const e = Math.floor(Math.log10(Math.abs(x)));
+  return `${sk(x / 10 ** e)}·10${String(e)
+    .replace('-', '⁻')
+    .replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+d])}`;
+};
+const G = 9.8;
+
+export const SABLONI: Sablons[] = [
+  // ---------- 8. klase ----------
+  [
+    '8.1',
+    () => {
+      const n = r(20, 60, 5),
+        a = r(1, 3),
+        mk = r(100, 300, 10);
+      return {
+        q: `Kastē ir ${n} alumīnija kubiņi ar malu ${a} cm. Tukša kaste sver ${mk} g. Cik sver kaste ar kubiņiem? (ρ alumīnijam 2,7 g/cm³)`,
+        a: `m = ${sk(mk + n * a ** 3 * 2.7)} g`,
+      };
+    },
+  ],
+  [
+    '8.1',
+    () => {
+      const m = r(150, 400, 10),
+        v1 = r(40, 60, 2),
+        v2 = v1 + r(10, 30, 2);
+      return {
+        q: `Mērcilindrā bija ${v1} mL ūdens. Iegremdējot ${m} g smagu metāla atslēgu, līmenis pakāpās līdz ${v2} mL. Kāds ir metāla blīvums g/cm³?`,
+        a: `ρ = ${sk(m / (v2 - v1))} g/cm³`,
+      };
+    },
+  ],
+  [
+    '8.2',
+    () => {
+      const t = r(3, 12) / 2;
+      return {
+        q: `Zibens uzplaiksnījumu tu redzi, bet pērkonu dzirdi ${sk(t)} s vēlāk. Cik kilometru attālumā ir negaiss? (skaņa gaisā 340 m/s)`,
+        a: `s = ${sk((340 * t) / 1000)} km`,
+      };
+    },
+  ],
+  [
+    '8.2',
+    () => {
+      const t = r(2, 8) / 10;
+      return {
+        q: `Kuģa sonārs raida skaņas impulsu uz jūras dibenu un atbalsi uztver pēc ${sk(t)} s. Cik dziļa ir jūra? (skaņa ūdenī 1500 m/s)`,
+        a: `h = ${sk((1500 * t) / 2)} m`,
+      };
+    },
+  ],
+  [
+    '8.3',
+    () => {
+      const F = r(8, 20),
+        d = r(F + 5, 3 * F);
+      return {
+        q: `Ar lēcu, kuras fokusa attālums ir ${F} cm, uz ekrāna ${d} cm aiz lēcas iegūst asu sveces attēlu. Cik tālu no lēcas ir svece?`,
+        a: `d = ${sk(1 / (1 / F - 1 / d))} cm`,
+      };
+    },
+  ],
+  [
+    '8.3',
+    () => {
+      const D = -r(1, 5) / 2;
+      return {
+        q: `Brillēm uzrakstīts ${sk(D)} dioptrijas. Kāds ir lēcas fokusa attālums centimetros un kāda redzes problēma tiek labota?`,
+        a: `F = ${sk(100 / D)} cm; tuvredzība`,
+      };
+    },
+  ],
+  [
+    '8.4',
+    () => {
+      const V = r(10, 18) / 10,
+        t1 = r(10, 20),
+        P = r(18, 24, 2) * 100;
+      return {
+        q: `Elektriskajā tējkannā ir ${sk(V)} L ūdens ar ${t1} °C. Tējkannas jauda ${P} W, bet 20% siltuma aiziet apkārtnē. Pēc cik minūtēm ūdens sāks vārīties?`,
+        a: `t = ${sk((4200 * V * (100 - t1)) / (0.8 * P) / 60)} min`,
+      };
+    },
+  ],
+  [
+    '8.4',
+    () => {
+      const m = r(100, 500, 50),
+        t = r(5, 20);
+      return {
+        q: `Cik kilodžoulu siltuma vajag, lai ${m} g ledus ar −${t} °C pārvērstu ūdenī ar 20 °C? (c ledum 2100, c ūdenim 4200 J/(kg·°C), λ = 334 kJ/kg)`,
+        a: `Q = ${sk(((m / 1000) * (2100 * t + 334000 + 4200 * 20)) / 1000)} kJ`,
+      };
+    },
+  ],
+  [
+    '8.5',
+    () => {
+      const s1 = r(5, 15),
+        v1 = r(10, 15),
+        s2 = r(5, 15),
+        v2 = r(18, 30);
+      return {
+        q: `Velosipēdists pirmos ${s1} km brauc kalnā ar ${v1} km/h, bet nākamos ${s2} km no kalna ar ${v2} km/h. Kāds ir vidējais ātrums visā ceļā?`,
+        a: `v = ${sk((s1 + s2) / (s1 / v1 + s2 / v2))} km/h`,
+      };
+    },
+  ],
+  [
+    '8.5',
+    () => {
+      const v = r(36, 90, 6),
+        tr = r(8, 15) / 10;
+      return {
+        q: `Autovadītājs, braucot ar ${v} km/h, pamana šķērsli. Viņa reakcijas laiks ir ${sk(tr)} s. Cik metrus auto nobrauc, pirms vadītājs vispār sāk bremzēt?`,
+        a: `s = ${sk((v / 3.6) * tr)} m`,
+      };
+    },
+  ],
+  [
+    '8.6',
+    () => {
+      const F1 = r(20, 60) / 10,
+        F2 = +((F1 * r(3, 8)) / 10).toFixed(1);
+      return {
+        q: `Ķermenis uz dinamometra gaisā rāda ${sk(F1)} N, bet pilnībā iegremdēts ūdenī – ${sk(F2)} N. Kāds ir ķermeņa blīvums?`,
+        a: `ρ = ${sk((1000 * F1) / (F1 - F2))} kg/m³`,
+      };
+    },
+  ],
+  [
+    '8.6',
+    () => {
+      const m = r(60, 90, 5),
+        L = r(15, 20) / 10;
+      return {
+        q: `Slēpotājs ar masu ${m} kg stāv uz divām slēpēm; katra ir ${sk(L)} m gara un 8 cm plata. Kādu spiedienu viņš rada uz sniegu? (g = 10 N/kg)`,
+        a: `p = ${sk((m * 10) / (2 * L * 0.08))} Pa`,
+      };
+    },
+  ],
+  [
+    '8.6',
+    () => {
+      const m = r(800, 1500, 100),
+        S1 = r(2, 6),
+        F = r(150, 300, 10);
+      return {
+        q: `Ar hidraulisko domkratu paceļ ${m} kg smagu auto, mazajam virzulim (${S1} cm²) pieliekot ${F} N spēku. Cik lielam jābūt lielā virzuļa laukumam? (g = 10 N/kg)`,
+        a: `S = ${sk((S1 * m * 10) / F)} cm²`,
+      };
+    },
+  ],
+  // ---------- 9. klase ----------
+  [
+    '9.2',
+    () => {
+      const R1 = r(10, 40, 2),
+        U = r(6, 24, 3),
+        I = +(U / (R1 + r(10, 40, 2))).toFixed(2);
+      return {
+        q: `Virknē ar ${R1} Ω rezistoru slēgts nezināms rezistors. Pie ${U} V sprieguma ampērmetrs rāda ${sk(I)} A. Kāda ir nezināmā rezistora pretestība?`,
+        a: `R = ${sk(U / I - R1)} Ω`,
+      };
+    },
+  ],
+  [
+    '9.2',
+    () => {
+      const l = r(10, 50, 5),
+        S = r(5, 25, 5) / 10,
+        I = r(2, 10);
+      return {
+        q: `Pagarinātājs ir ${l} m garš vara vads ar ${sk(S)} mm² šķērsgriezumu (ρ = 0,017 Ω·mm²/m). Cik voltu "pazūd" vadā, ja caur to plūst ${I} A?`,
+        a: `U = ${sk((I * 0.017 * l) / S)} V`,
+      };
+    },
+  ],
+  [
+    '9.3',
+    () => {
+      const R1 = r(20, 60, 5),
+        R2 = r(20, 60, 5);
+      return {
+        q: `Divas lampas ar pretestību ${R1} Ω un ${R2} Ω pieslēgtas paralēli 12 V akumulatoram. Ko rāda ampērmetrs pirms sazarojuma?`,
+        a: `I = ${sk(12 / R1 + 12 / R2)} A`,
+      };
+    },
+  ],
+  [
+    '9.3',
+    () => {
+      const P = r(10, 25) * 100,
+        h = r(2, 6),
+        c = r(15, 30) / 100;
+      return {
+        q: `Sildītājs ar jaudu ${P} W ziemā ieslēgts ${h} stundas dienā. Cik eiro tas izmaksā mēnesī (30 dienas), ja 1 kW·h maksā ${sk(c)} €?`,
+        a: `izmaksas = ${sk((P / 1000) * h * 30 * c)} €`,
+      };
+    },
+  ],
+  [
+    '9.4',
+    () => {
+      const U2 = r(5, 24),
+        N1 = r(10, 30) * 100;
+      return {
+        q: `Telefona lādētājā transformators pārveido 230 V uz ${U2} V. Primārajā tinumā ir ${N1} vijumi. Cik vijumu ir sekundārajā tinumā?`,
+        a: `N = ${sk((N1 * U2) / 230)}`,
+      };
+    },
+  ],
+  [
+    '9.5',
+    () => {
+      const f = r(88, 108) / 1;
+      return {
+        q: `Radiostacija raida ${f} MHz frekvencē. Antenai jābūt ceturtdaļu viļņa garumā. Cik gara ir antena?`,
+        a: `L = ${sk(3e8 / (f * 1e6) / 4)} m`,
+      };
+    },
+  ],
+  [
+    '9.5',
+    () => {
+      const t = r(20, 200, 10);
+      return {
+        q: `Lidostas radara signāls no lidmašīnas atgriežas pēc ${t} μs. Cik kilometru attālumā ir lidmašīna?`,
+        a: `s = ${sk((3e8 * t * 1e-6) / 2 / 1000)} km`,
+      };
+    },
+  ],
+  [
+    '9.6',
+    () => {
+      const [nos, au] = [
+        ['Marss', 1.52],
+        ['Jupiters', 5.2],
+        ['Saturns', 9.58],
+        ['Venera', 0.72],
+      ][r(0, 3)] as [string, number];
+      return {
+        q: `${nos} atrodas ${sk(au)} astronomisko vienību attālumā no Saules (1 AU = 150 miljoni km). Cik minūtēs Saules gaisma nonāk līdz tam?`,
+        a: `t = ${sk((au * 1.5e11) / 3e8 / 60)} min`,
+      };
+    },
+  ],
+  // ---------- 10. klase ----------
+  [
+    '10.1',
+    () => {
+      const t1 = r(0, 15),
+        p1 = r(200, 250, 5),
+        t2 = r(35, 60);
+      return {
+        q: `No rīta pie ${t1} °C auto riepā spiediens ir ${p1} kPa. Saulē riepa uzsilst līdz ${t2} °C (tilpums gandrīz nemainās). Kāds kļūst spiediens?`,
+        a: `p = ${sk((p1 * (t2 + 273)) / (t1 + 273))} kPa`,
+      };
+    },
+  ],
+  [
+    '10.1',
+    () => {
+      const V = r(10, 50),
+        p = r(5, 20) * 100;
+      return {
+        q: `Metāla balonā ar tilpumu ${V} L ir gāze ar spiedienu ${p} kPa un temperatūru 27 °C. Cik molu gāzes ir balonā?`,
+        a: `ν = ${sk((p * 1000 * V * 1e-3) / (8.31 * 300))} mol`,
+      };
+    },
+  ],
+  [
+    '10.2',
+    () => {
+      const V1 = r(40, 80, 5),
+        t1 = r(50, 70),
+        V2 = r(20, 60, 5),
+        t2 = r(8, 15);
+      return {
+        q: `Vannā ielej ${V1} L ūdens ar ${t1} °C un ${V2} L ūdens no krāna ar ${t2} °C. Kāda būs ūdens temperatūra?`,
+        a: `t = ${sk((V1 * t1 + V2 * t2) / (V1 + V2))} °C`,
+      };
+    },
+  ],
+  [
+    '10.2',
+    () => {
+      const T1 = r(400, 600, 20),
+        T2 = r(20, 60, 5);
+      return {
+        q: `Siltuma dzinēja sildītāja temperatūra ir ${T1} °C, dzesētāja – ${T2} °C. Kāda ir lielākā iespējamā lietderība procentos?`,
+        a: `η = ${sk((1 - (T2 + 273) / (T1 + 273)) * 100)} %`,
+      };
+    },
+  ],
+  [
+    '10.4',
+    () => {
+      const k = r(2, 4),
+        n = r(2, 3);
+      return {
+        q: `Divas lādētas lodītes mijiedarbojas. Attālumu starp tām samazina ${k} reizes, bet vienas lodītes lādiņu palielina ${n} reizes. Cik reizes pieaug mijiedarbības spēks?`,
+        a: `${k * k * n} reizes`,
+      };
+    },
+  ],
+  [
+    '10.4',
+    () => {
+      const C = r(100, 500, 50),
+        U = r(200, 350, 10),
+        t = r(1, 5);
+      return {
+        q: `Fotozibspuldzes kondensators (${C} μF) uzlādēts līdz ${U} V un izlādējas ${t} ms laikā. Kāda ir vidējā izlādes jauda?`,
+        a: `P = ${sk((C * 1e-6 * U * U) / 2 / (t * 1e-3))} W`,
+      };
+    },
+  ],
+  [
+    '10.5',
+    () => {
+      const E = r(9, 12, 3) / 2,
+        rr = r(2, 10) / 10,
+        R = r(2, 10);
+      return {
+        q: `Kabatas lukturī ir baterija ar ${sk(E)} V EDS un ${sk(rr)} Ω iekšējo pretestību; spuldzes pretestība ${R} Ω. Kādu spriegumu rāda voltmetrs uz spuldzes?`,
+        a: `U = ${sk((E * R) / (R + rr))} V`,
+      };
+    },
+  ],
+  [
+    '10.6',
+    () => {
+      const m = r(1, 6),
+        I = r(2, 10);
+      return {
+        q: `Rotaslietu pārklāj ar varu, caur vara sulfāta šķīdumu laižot ${I} A strāvu. Cik minūtēs izdalīsies ${m} g vara? (k = 3,3·10⁻⁷ kg/C)`,
+        a: `t = ${sk((m * 1e-3) / (3.3e-7 * I) / 60)} min`,
+      };
+    },
+  ],
+  [
+    '10.7',
+    () => {
+      const v = r(2, 9) * 1e6,
+        B = r(1, 5) / 10;
+      return {
+        q: `Protons ar ātrumu ${sk(v / 1e6)}·10⁶ m/s ielido ${sk(B)} T magnētiskajā laukā perpendikulāri līnijām. Kāds ir riņķa rādiuss centimetros? (m = 1,67·10⁻²⁷ kg, q = 1,6·10⁻¹⁹ C)`,
+        a: `r = ${sk(((1.67e-27 * v) / (1.6e-19 * B)) * 100)} cm`,
+      };
+    },
+  ],
+  // ---------- 11. klase ----------
+  [
+    '11.2',
+    () => {
+      const v = r(36, 108, 18),
+        s = r(20, 80, 5);
+      return {
+        q: `Auto, braucot ar ${v} km/h, sāk bremzēt un apstājas ${s} m tālāk. Kāds ir bremzēšanas paātrinājums (modulis)?`,
+        a: `a = ${sk((v / 3.6) ** 2 / (2 * s))} m/s²`,
+      };
+    },
+  ],
+  [
+    '11.2',
+    () => {
+      const h = r(5, 45, 5),
+        v = r(3, 15);
+      return {
+        q: `No ${h} m augsta tilta horizontāli iemet upē akmeni ar ātrumu ${v} m/s. Cik tālu no tilta tas iekrīt ūdenī?`,
+        a: `L = ${sk(v * Math.sqrt((2 * h) / G))} m`,
+      };
+    },
+  ],
+  [
+    '11.2',
+    () => {
+      const v = r(8, 25);
+      return {
+        q: `Basketbolists izmet bumbu vertikāli augšup ar ${v} m/s. Cik augstu virs izmešanas vietas tā pacelsies un pēc cik sekundēm atgriezīsies?`,
+        a: `h = ${sk((v * v) / (2 * G))} m; t = ${sk((2 * v) / G)} s`,
+      };
+    },
+  ],
+  [
+    '11.2',
+    () => {
+      const rr = r(3, 8),
+        n = r(6, 15);
+      return {
+        q: `Karuselis ar ${rr} m rādiusu veic ${n} apgriezienus minūtē. Kāds ir paātrinājums sēdeklim karuseļa malā?`,
+        a: `a = ${sk((2 * Math.PI * rr * (n / 60)) ** 2 / rr)} m/s²`,
+      };
+    },
+  ],
+  [
+    '11.3',
+    () => {
+      const m = r(20, 60, 5),
+        F = r(150, 300, 10),
+        mu = r(2, 4) / 10;
+      return {
+        q: `Kasti ar masu ${m} kg velk pa grīdu horizontāli ar ${F} N spēku; berzes koeficients ${sk(mu)}. Ar kādu paātrinājumu kaste kustas?`,
+        a: `a = ${sk((F - mu * m * G) / m)} m/s²`,
+      };
+    },
+  ],
+  [
+    '11.3',
+    () => {
+      const m1 = r(40, 80, 5),
+        m2 = r(20, 40, 5),
+        v = r(1, 4);
+      return {
+        q: `Slidotājs (${m1} kg) un slidotāja (${m2} kg) stāv uz ledus un atgrūžas. Slidotājs aizslīd ar ${v} m/s. Ar kādu ātrumu aizslīd slidotāja?`,
+        a: `v = ${sk((m1 * v) / m2)} m/s`,
+      };
+    },
+  ],
+  [
+    '11.4',
+    () => {
+      const M = r(2, 8) / 2,
+        R = r(3, 6) / 2;
+      return {
+        q: `Planētas masa ir ${sk(M)} reizes lielāka par Zemes masu, rādiuss – ${sk(R)} reizes lielāks. Kāds tur ir brīvās krišanas paātrinājums?`,
+        a: `g = ${sk((9.8 * M) / (R * R))} m/s²`,
+      };
+    },
+  ],
+  [
+    '11.5',
+    () => {
+      const h = r(5, 30);
+      return {
+        q: `Ragavas bez berzes nobrauc no ${h} m augsta kalna. Cik km/h ir to ātrums kalna pakājē?`,
+        a: `v = ${sk(Math.sqrt(2 * G * h) * 3.6)} km/h`,
+      };
+    },
+  ],
+  [
+    '11.5',
+    () => {
+      const m = r(5, 20) * 100,
+        h = r(10, 40),
+        t = r(20, 60, 5);
+      return {
+        q: `Celtnis ${t} sekundēs paceļ ${m} kg kravu ${h} m augstumā. Kāda ir celtņa lietderīgā jauda kilovatos?`,
+        a: `P = ${sk((m * G * h) / t / 1000)} kW`,
+      };
+    },
+  ],
+  [
+    '11.5',
+    () => {
+      const m = r(20, 60, 5),
+        h = r(1, 3),
+        l = h * r(3, 5),
+        F = Math.round(((m * G * h) / l) * (r(13, 18) / 10));
+      return {
+        q: `Kasti (${m} kg) pa ${l} m garu slīpni uzvelk ${h} m augstumā, velkot ar ${F} N spēku. Kāda ir slīpnes lietderība procentos?`,
+        a: `η = ${sk(((m * G * h) / (F * l)) * 100)} %`,
+      };
+    },
+  ],
+  [
+    '11.5',
+    () => {
+      const m1 = r(10, 30) * 1000,
+        m2 = r(10, 30) * 1000,
+        v = r(1, 4);
+      return {
+        q: `Vagons (${m1 / 1000} t) ar ātrumu ${v} m/s uzbrauc stāvošam vagonam (${m2 / 1000} t), un tie sakabinās. Ar kādu ātrumu tie turpina kustību?`,
+        a: `v = ${sk((m1 * v) / (m1 + m2))} m/s`,
+      };
+    },
+  ],
+  // ---------- 12. klase ----------
+  [
+    '12.1',
+    () => {
+      const R = r(20, 200, 10);
+      return {
+        q: `Sildelements ar ${R} Ω pretestību pieslēgts kontaktligzdai (230 V). Kāda ir strāvas amplitūda (maksimālā vērtība)?`,
+        a: `I = ${sk((Math.SQRT2 * 230) / R)} A`,
+      };
+    },
+  ],
+  [
+    '12.2',
+    () => {
+      const L = r(1, 10),
+        C = r(10, 100, 10);
+      return {
+        q: `Radio uztvērēja kontūrā ir ${L} mH spole un ${C} nF kondensators. Uz kādu frekvenci (kHz) uztvērējs noskaņots?`,
+        a: `f = ${sk(1 / (2 * Math.PI * Math.sqrt(L * 1e-3 * C * 1e-9)) / 1000)} kHz`,
+      };
+    },
+  ],
+  [
+    '12.3',
+    () => {
+      const n = r(133, 242, 1) / 100;
+      return {
+        q: `Gaisma iet no vielas ar laušanas koeficientu ${sk(n)} uz gaisu. Pie kāda krišanas leņķa gaisma vairs neiziet ārā?`,
+        a: `α = ${sk((Math.asin(1 / n) * 180) / Math.PI)} °`,
+      };
+    },
+  ],
+  [
+    '12.5',
+    () => {
+      const N = r(3, 6) * 100,
+        lam = r(45, 70, 5) * 10;
+      return {
+        q: `Uz difrakcijas režģi ar ${N} līnijām milimetrā krīt ${lam} nm gaisma. Kādā leņķī novēro pirmās kārtas maksimumu?`,
+        a: `φ = ${sk((Math.asin(lam * 1e-9 * N * 1e3) * 180) / Math.PI)} °`,
+      };
+    },
+  ],
+  [
+    '12.6',
+    () => {
+      const lam = r(20, 45, 1) * 10,
+        A = [2.3, 2.1, 2.0][r(0, 2)];
+      const Ek = 1240 / lam - A;
+      if (Ek <= 0.1)
+        return {
+          q: `Uz nātrija virsmu (izejas darbs 2,3 eV) krīt sarkana gaisma ar 650 nm. Vai notiek fotoefekts? Kāda ir fotona enerģija eV?`,
+          a: `nē; E = 1,91 eV`,
+        };
+      return {
+        q: `Uz metāla ar izejas darbu ${sk(A)} eV krīt ${lam} nm gaisma. Kāda ir izsisto elektronu maksimālā kinētiskā enerģija eV?`,
+        a: `E = ${sk(Ek)} eV`,
+      };
+    },
+  ],
+  [
+    '12.6',
+    () => {
+      const P = r(1, 5),
+        lam = r(53, 65, 1) * 10;
+      return {
+        q: `Lāzera rādītāja jauda ir ${P} mW, viļņa garums ${lam} nm. Cik fotonu tas izstaro sekundē?`,
+        a: `N = ${sk((P * 1e-3 * lam * 1e-9) / (6.63e-34 * 3e8) / 1e15)}·10¹⁵`,
+      };
+    },
+  ],
+  [
+    '12.8',
+    () => {
+      const T = r(5, 30),
+        k = r(2, 5),
+        N0 = r(1, 9) * 1000;
+      return {
+        q: `Paraugā sākumā ir ${N0} radioaktīvu kodolu, pussabrukšanas periods ${T} dienas. Cik kodolu nebūs sabrukuši pēc ${T * k} dienām?`,
+        a: `N = ${sk(N0 / 2 ** k)}`,
+      };
+    },
+  ],
+  [
+    '12.9',
+    () => {
+      const b = r(6, 9) / 10,
+        tau = r(2, 10);
+      return {
+        q: `Kosmiskais kuģis lido ar ${sk(b * 100)}% no gaismas ātruma. Kuģī paiet ${tau} gadi. Cik gadu paiet uz Zemes?`,
+        a: `t = ${sk(tau / Math.sqrt(1 - b * b))} gadi`,
+      };
+    },
+  ],
+  [
+    '12.9',
+    () => {
+      const v = r(5, 50) * 1000;
+      return {
+        q: `Galaktikas spektrs rāda, ka tā attālinās ar ${v} km/s. Cik megaparseku tālu tā atrodas? (H₀ = 70 km/s uz Mpc)`,
+        a: `d = ${sk(v / 70)} Mpc`,
+      };
+    },
+  ],
+  // ---------- papildu uzdevumi tematiem ar maz jautājumiem ----------
+  [
+    '9.1',
+    () => {
+      const m1 = r(2, 4) / 10,
+        t1 = r(80, 95),
+        m2 = r(3, 10) / 100,
+        t2 = r(4, 8);
+      return {
+        q: `Krūzē ir ${sk(m1)} kg tējas ar ${t1} °C. Tajā ielej ${sk(m2)} kg piena no ledusskapja (${t2} °C). Kāda kļūst dzēriena temperatūra? (abu īpatnējā siltumietilpība praktiski vienāda)`,
+        a: `t = ${sk((m1 * t1 + m2 * t2) / (m1 + m2))} °C`,
+      };
+    },
+  ],
+  [
+    '9.1',
+    () => {
+      const V = r(1, 3),
+        dt = r(60, 85),
+        eta = r(30, 60) / 100;
+      const m = ((4200 * V * dt) / (eta * 44e6)) * 1000;
+      return {
+        q: `Uz gāzes plīts ${V} L ūdens sasilda par ${dt} °C, sadedzinot ${sk(m)} g dabasgāzes (q = 44 MJ/kg). Kāda ir plīts lietderība procentos?`,
+        a: `η = ${sk(eta * 100)} %`,
+      };
+    },
+  ],
+  [
+    '9.1',
+    () => {
+      const m = r(100, 900, 50);
+      return {
+        q: `Šķidrs svins (${m} g, 327 °C) sacietē un atdziest līdz 27 °C. Cik kilodžoulu siltuma tas atdod? (λ = 25 kJ/kg, c = 130 J/(kg·°C))`,
+        a: `Q = ${sk(((m / 1000) * (25000 + 130 * 300)) / 1000)} kJ`,
+      };
+    },
+  ],
+  [
+    '9.2',
+    () => {
+      const q = r(30, 300, 10),
+        t = r(1, 5);
+      return {
+        q: `Caur lukturīša spuldzi ${t} minūtēs izplūst ${q} C lādiņš. Cik elektronu sekundē iziet caur spuldzi? (e = 1,6·10⁻¹⁹ C)`,
+        a: `N = ${zin(q / (60 * t) / 1.6e-19)}`,
+      };
+    },
+  ],
+  [
+    '9.3',
+    () => {
+      const P1 = r(18, 22) * 100,
+        P2 = r(8, 12) * 100;
+      const I = (P1 + P2) / 230;
+      return {
+        q: `Virtuvē no vienas 10 A drošinātāja ķēdes vienlaikus ieslēdz tējkannu (${P1} W) un mikroviļņu krāsni (${P2} W). Kāda ir kopējā strāva un vai drošinātājs to izturēs?`,
+        a: `I = ${sk(I)} A; ${I > 10 ? 'nē' : 'jā'}`,
+      };
+    },
+  ],
+  [
+    '9.4',
+    () => {
+      const n = r(10, 40) * 100;
+      return {
+        q: `Divu polu ģenerators griežas ar ${n} apgriezieniem minūtē. Kādas frekvences maiņstrāvu tas dod?`,
+        a: `f = ${sk(n / 60)} Hz`,
+      };
+    },
+  ],
+  [
+    '9.5',
+    () => {
+      const f = r(24, 58) / 10;
+      return {
+        q: `Wi-Fi rūteris strādā ${sk(f)} GHz frekvencē. Kāds ir šo radioviļņu garums centimetros?`,
+        a: `λ = ${sk((3e8 / (f * 1e9)) * 100)} cm`,
+      };
+    },
+  ],
+  [
+    '9.6',
+    () => {
+      const g = r(4, 600);
+      return {
+        q: `Zvaigznes gaisma līdz mums nāk ${g} gadus. Cik kilometru attālumā ir zvaigzne? (gaismas gads ≈ 9,46·10¹² km)`,
+        a: `s = ${zin(g * 9.46e12)} km`,
+      };
+    },
+  ],
+  [
+    '11.1',
+    () => {
+      const v1 = r(15, 30) / 10,
+        v2 = r(3, 10) / 10,
+        s = r(200, 900, 50);
+      return {
+        q: `Laivinieks airē ar ${sk(v1)} m/s attiecībā pret ūdeni, upes straume ir ${sk(v2)} m/s. Cik minūtēs viņš pret straumi veiks ${s} m?`,
+        a: `t = ${sk(s / (v1 - v2) / 60)} min`,
+      };
+    },
+  ],
+  [
+    '11.1',
+    () => {
+      const s = r(50, 200, 10),
+        v1 = r(60, 100, 10),
+        v2 = r(60, 100, 10);
+      return {
+        q: `Divi auto izbrauc vienlaikus viens otram pretī no pilsētām ${s} km attālumā ar ${v1} km/h un ${v2} km/h. Pēc cik minūtēm tie satiksies?`,
+        a: `t = ${sk((s / (v1 + v2)) * 60)} min`,
+      };
+    },
+  ],
+  [
+    '11.1',
+    () => {
+      const x = Array.from({ length: 4 }, () => r(136, 148) / 100);
+      const vid = x.reduce((a, b) => a + b, 0) / 4;
+      const dx = Math.max(...x.map((v) => Math.abs(v - vid)));
+      return {
+        q: `Svārsta periodu izmērīja četras reizes: ${x.map((v) => sk(v)).join(' s; ')} s. Kāda ir vidējā vērtība un absolūtā nenoteiktība (lielākā novirze no vidējā)?`,
+        a: `T = ${sk(vid)} s; ΔT = ${sk(Math.max(dx, 0.005), 2)} s`,
+      };
+    },
+  ],
+  [
+    '11.3',
+    () => {
+      const m = r(400, 900, 50),
+        a = r(5, 20) / 10;
+      return {
+        q: `Lifts ar pasažieriem (kopā ${m} kg) sāk kustēties uz augšu ar paātrinājumu ${sk(a)} m/s². Ar kādu spēku trose velk liftu?`,
+        a: `F = ${sk(m * (G + a))} N`,
+      };
+    },
+  ],
+  [
+    '11.3',
+    () => {
+      const m = r(160, 170),
+        F = r(200, 600, 50),
+        t = r(5, 15);
+      return {
+        q: `Hokeja ripai (${m} g) sitienā ${t} ms laikā pieliek vidēji ${F} N spēku. Kāds ir ripas ātrums pēc sitiena?`,
+        a: `v = ${sk((F * t * 1e-3) / (m / 1000))} m/s`,
+      };
+    },
+  ],
+  [
+    '11.4',
+    () => {
+      const h = r(300, 2000, 100);
+      return {
+        q: `Pavadonis riņķo ${h} km augstumā virs Zemes. Kāds ir tā ātrums km/s? (R_Z = 6370 km, g = 9,8 m/s²)`,
+        a: `v = ${sk(Math.sqrt((9.8 * 6.37e6 ** 2) / ((6370 + h) * 1e3)) / 1000)} km/s`,
+      };
+    },
+  ],
+  [
+    '11.4',
+    () => {
+      const h = r(300, 6000, 100);
+      return {
+        q: `Cik reizes Zemes pievilkšanās spēks kosmonautam ${h} km augstumā ir mazāks nekā uz Zemes virsmas? (R_Z = 6370 km)`,
+        a: `${sk(((6370 + h) / 6370) ** 2)} reizes`,
+      };
+    },
+  ],
+  [
+    '12.2',
+    () => {
+      const f = r(500, 1500, 50),
+        L = r(1, 5) / 10;
+      return {
+        q: `Vidējo viļņu radio jānoskaņo uz ${f} kHz. Spoles induktivitāte ${sk(L)} mH. Kādai jābūt kondensatora kapacitātei nanofarados?`,
+        a: `C = ${sk((1 / (4 * Math.PI ** 2 * (f * 1e3) ** 2 * L * 1e-3)) * 1e9)} nF`,
+      };
+    },
+  ],
+  [
+    '12.3',
+    () => {
+      const a = r(20, 70, 5);
+      return {
+        q: `Saules stars krīt uz ezera virsmas ${a}° leņķī pret perpendikulu. Kādā leņķī tas virzās ūdenī? (n = 1,33)`,
+        a: `β = ${sk((Math.asin(Math.sin((a * Math.PI) / 180) / 1.33) * 180) / Math.PI)} °`,
+      };
+    },
+  ],
+  [
+    '12.3',
+    () => {
+      const d = r(1, 10);
+      return {
+        q: `Cik pikosekundēs gaisma izies cauri ${d} cm biezai stikla plāksnei (n = 1,5)?`,
+        a: `t = ${sk((((d / 100) * 1.5) / 3e8) * 1e12)} ps`,
+      };
+    },
+  ],
+  [
+    '12.4',
+    () => {
+      const F = r(5, 15),
+        d = F + r(1, 4) / 2;
+      const f = (F * d) / (d - F);
+      return {
+        q: `Projektora lēcas fokusa attālums ${F} cm, slaids atrodas ${sk(d)} cm no lēcas. Cik reizes uz ekrāna attēls lielāks par slaidu?`,
+        a: `${sk(f / d)} reizes`,
+      };
+    },
+  ],
+  [
+    '12.4',
+    () => {
+      const I = r(100, 600, 50),
+        h = r(10, 20) / 10,
+        d = r(5, 15) / 10;
+      return {
+        q: `Lampa (${I} cd) karājas ${sk(h)} m virs galda. Kāds apgaismojums ir tieši zem lampas un ${sk(d)} m sāņus no šīs vietas?`,
+        a: `E = ${sk(I / (h * h))} lx; ${sk((I * h) / (h * h + d * d) ** 1.5)} lx`,
+      };
+    },
+  ],
+  [
+    '12.4',
+    () => {
+      const F = r(2, 10);
+      return {
+        q: `Pulksteņmeistara lupas fokusa attālums ir ${F} cm. Cik reizes tā palielina, ja labākās redzes attālums 25 cm?`,
+        a: `Γ = ${sk(25 / F)}`,
+      };
+    },
+  ],
+  [
+    '12.6',
+    () => {
+      const U = r(20, 150, 10);
+      return {
+        q: `Rentgenlampā elektronus paātrina ar ${U} kV spriegumu. Kāds ir īsākais rentgenstarojuma viļņa garums pikometros?`,
+        a: `λ = ${sk(1240 / U)} pm`,
+      };
+    },
+  ],
+  [
+    '12.7',
+    () => {
+      const b = r(1, 3),
+        a = b + r(1, 3);
+      return {
+        q: `Ūdeņraža atomā elektrons pāriet no ${a}. līmeņa uz ${b}. līmeni. Kāds ir izstarotā fotona viļņa garums nanometros?`,
+        a: `λ = ${sk(1240 / (13.6 * (1 / (b * b) - 1 / (a * a))))} nm`,
+      };
+    },
+  ],
+  [
+    '12.7',
+    () => {
+      const U = r(10, 500, 10);
+      return {
+        q: `Elektronu mikroskopā elektronus paātrina ar ${U} V spriegumu. Kāds ir elektronu de Brojī viļņa garums nanometros? (h = 6,63·10⁻³⁴ J·s, m = 9,11·10⁻³¹ kg)`,
+        a: `λ = ${sk((6.63e-34 / Math.sqrt(2 * 9.11e-31 * 1.6e-19 * U)) * 1e9)} nm`,
+      };
+    },
+  ],
+  [
+    '12.8',
+    () => {
+      const T = r(2, 30),
+        k = r(2, 5);
+      return {
+        q: `Pussabrukšanas periods ir ${T} stundas. Pēc cik stundām paliks ${sk(100 / 2 ** k)}% no sākotnējā kodolu skaita?`,
+        a: `t = ${T * k} h`,
+      };
+    },
+  ],
+  [
+    '12.8',
+    () => {
+      const m = r(1, 10);
+      return {
+        q: `Vienā urāna-235 kodola dalīšanās reizē izdalās ap 200 MeV. Cik džoulu izdalās, sašķeļot ${m} g urāna-235? (N_A = 6,02·10²³, 1 MeV = 1,6·10⁻¹³ J)`,
+        a: `E = ${zin((m / 235) * 6.02e23 * 200 * 1.6e-13)} J`,
+      };
+    },
+  ],
+  [
+    '9.1',
+    () => {
+      const V = r(30, 60, 5),
+        dt = r(5, 15),
+        P = r(10, 25) * 100;
+      return {
+        q: `Istabā ir ${V} m³ gaisa (ρ = 1,29 kg/m³, c = 1000 J/(kg·°C)). Pēc cik minūtēm ${P} W sildītājs to sasildīs par ${dt} °C, ja siltums neaizplūst?`,
+        a: `t = ${sk((1.29 * V * 1000 * dt) / P / 60)} min`,
+      };
+    },
+  ],
+  [
+    '9.1',
+    () => {
+      const m = r(20, 60, 10),
+        m2 = r(300, 500, 50),
+        t = r(20, 30);
+      return {
+        q: `Glāzē ar ${m2} g limonādes (${t} °C, c = 4200 J/(kg·°C)) iemet ${m} g ledus ar 0 °C. Ledus izkūst pilnībā. Kāda ir dzēriena gala temperatūra? (λ = 334 kJ/kg)`,
+        a: `t = ${sk((4200 * m2 * t - 334000 * m) / (4200 * (m + m2)))} °C`,
+      };
+    },
+  ],
+  [
+    '9.1',
+    () => {
+      const m1 = r(5, 15) / 10,
+        V = r(1, 4),
+        t1 = r(10, 20);
+      return {
+        q: `Alumīnija katlā (${sk(m1)} kg, c = 920 J/(kg·°C)) ir ${V} L ūdens ar ${t1} °C. Cik kilodžoulu vajag, lai katlu ar ūdeni uzsildītu līdz vārīšanās temperatūrai?`,
+        a: `Q = ${sk(((920 * m1 + 4200 * V) * (100 - t1)) / 1000)} kJ`,
+      };
+    },
+  ],
+];
+
+/** Ģenerē n uzdevumus tematiem, kuru id sākas ar kādu no doti prefiksiem (piem., '8.' vai '8.4'). */
+// temati, kuriem der arī cita temata uzdevumi (tā pati fizika citā klasē)
+const RADNIECIGI: Record<string, string> = { '9.1': '8.4' };
+
+export function genereti(prefiksi: string[], n: number): Uzd[] {
+  prefiksi = [...prefiksi, ...prefiksi.map((p) => RADNIECIGI[p]).filter(Boolean)];
+  const derigi = SABLONI.filter(([t]) => prefiksi.some((p) => t === p || t.startsWith(p)));
+  const jauc = derigi.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]);
+  return jauc.slice(0, n).map(([, [, gen]]) => gen());
+}

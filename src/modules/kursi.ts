@@ -316,7 +316,7 @@ function pasaule(kur: HTMLElement, atbilde: string): void {
   if (t) kur.insertAdjacentHTML('beforeend', `<span class="pasaule"><b>Pasaulē:</b> ${esc(t)}</span>`);
 }
 
-export function viktorina(el: HTMLElement, _pool: string[]): void {
+export function viktorina(el: HTMLElement, _pool: string[], meginajumiSkaitlim = 2): void {
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
   el.querySelectorAll('p').forEach((p) => {
     if (!/^Pārbaudi sevi\./.test(p.textContent || '') || !p.querySelector('.atb')) return;
@@ -397,7 +397,7 @@ export function viktorina(el: HTMLElement, _pool: string[]): void {
       if (!ta.value.trim()) return ta.focus();
       if (parbaude(ta.value, pilna)) return beigt(true);
       if (skaitliska) {
-        if (++meginajumi < 2) {
+        if (++meginajumi < meginajumiSkaitlim) {
           ta.value = '';
           ta.placeholder = 'Nav pareizi. Mēģini vēlreiz';
           return ta.focus();
