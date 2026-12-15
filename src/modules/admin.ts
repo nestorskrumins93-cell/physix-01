@@ -1,6 +1,6 @@
 import { icon } from '../core/icons';
 import { $, esc, toast } from '../core/store';
-import { callSupabaseRpc, getAccessToken, hasVerifiedClientSession, isAdmin, isLoggedIn, refreshPremiumStatus } from './account';
+import { api, isAdmin, isLoggedIn, refreshPremiumStatus } from './account';
 
 interface AdminUserRow {
   id: string;
@@ -19,31 +19,8 @@ function formatLvDate(iso: string | null): string {
   return d.toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-async function apiRequest<T>(url: string, opts: { method: string; body?: unknown }): Promise<{ ok: boolean; status: number; data: T }> {
-  const sendWithToken = async (token: string | null) => {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(url, {
-      method: opts.method,
-      headers,
-      body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
-    });
-    const data = (await res.json().catch(() => ({}))) as T;
-    return { ok: res.ok, status: res.status, data };
-  };
-
-  try {
-    const first = await sendWithToken(await getAccessToken(false));
-    if (first.status === 401) {
-      const freshToken = await getAccessToken(true);
-      if (freshToken) {
-        return await sendWithToken(freshToken);
-      }
-    }
-    return first;
-  } catch {
-    return { ok: false, status: 503, data: {} as T };
-  }
+function apiRequest<T>(url: string, opts: { method: string; body?: unknown }) {
+  return api<T>(opts.method, url, opts.body);
 }
 
 export function renderAdminView(root: HTMLElement): void {
@@ -91,44 +68,21 @@ export function renderAdminView(root: HTMLElement): void {
     const res = await apiRequest<{
       users?: AdminUserRow[];
       error?: string;
-      schemaHasExpiryColumn?: boolean;
+      message?: string;
     }>('/api/admin/users', { method: 'GET' });
 
-    let users: AdminUserRow[] = [];
-    let schemaHasExpiryColumn = res.data.schemaHasExpiryColumn;
-
-    if (res.ok) {
-      users = res.data.users || [];
-    } else if (res.status !== 403 && (res.status !== 401 || (await hasVerifiedClientSession()))) {
-      // Fallback to JWT-verified Supabase SECURITY DEFINER RPC when /api is unavailable or using a mismatched env URL
-      const rpcRes = await callSupabaseRpc<AdminUserRow[]>('admin_list_users');
-      if (rpcRes.error) {
-        const apiErrHtml = res.data.error ? `<p class="no">${esc(res.data.error)}</p>` : '';
-        usersEl.innerHTML =
-          apiErrHtml +
-          '<p class="no">Administratora serviss vēl nav konfigurēts Vercel/Supabase pusē.</p>' +
-          '<p class="muted">Pārliecinies, ka: (1) <b>Vercel / Secrets</b> ir iestatīts pareizais <code>SUPABASE_URL</code> (<code>https://tmwfoaopkkftncurdlds.supabase.co</code>) un <code>SUPABASE_SERVICE_ROLE_KEY</code>, vai (2) Supabase <b>SQL Editor</b> palaists fails <code>supabase/admin_premium.sql</code>.</p>';
-        return;
-      }
-      users = Array.isArray(rpcRes.data) ? rpcRes.data : [];
-      schemaHasExpiryColumn = true;
-    } else {
-      usersEl.innerHTML = `<p class="no">${esc(res.data.error || 'Neizdevās ielādēt lietotājus.')}</p>`;
+    if (!res.ok) {
+      usersEl.innerHTML = `<p class="no">${esc(res.data.error || res.data.message || 'Neizdevās ielādēt lietotājus.')}</p>`;
       return;
     }
+    const users = res.data.users || [];
 
     if (!users.length) {
       usersEl.innerHTML = '<p class="muted">Vēl nav reģistrētu lietotāju.</p>';
       return;
     }
 
-    const schemaHint =
-      schemaHasExpiryColumn === false
-        ? '<p class="muted" style="font-size:.84rem;margin-bottom:10px">Piezīme: termiņš tiek glabāts Supabase lietotāja metadatos. Lai redzētu arī <code>premium_lidz</code> kolonnu <code>profili</code> tabulā, palaid <code>supabase/admin_premium.sql</code>.</p>'
-        : '';
-
     usersEl.innerHTML =
-      schemaHint +
       '<table><tr><th>E-pasts</th><th>Statuss</th><th>Derīgs līdz</th><th>Darbības</th></tr>' +
       users
         .map((u) => {
@@ -177,29 +131,13 @@ export function renderAdminView(root: HTMLElement): void {
       { method: 'POST', body: { email, months } }
     );
 
-    let grantedEmail = res.data.email || email;
-    let expiresAt = res.data.expiresAt || null;
+    const grantedEmail = res.data.email || email;
+    const expiresAt = res.data.expiresAt || null;
 
+    if (busyBtn) busyBtn.disabled = false;
     if (!res.ok) {
-      if (res.status !== 403 && (res.status !== 401 || (await hasVerifiedClientSession()))) {
-        const rpcRes = await callSupabaseRpc<{ email?: string; expiresAt?: string }>('admin_grant_premium', {
-          target_email: email,
-          months,
-        });
-        if (busyBtn) busyBtn.disabled = false;
-        if (rpcRes.error) {
-          msgEl.innerHTML = `<span class="no">${esc(res.data.error || rpcRes.error.message || 'Neizdevās piešķirt Pro.')}</span>`;
-          return;
-        }
-        grantedEmail = rpcRes.data?.email || email;
-        expiresAt = rpcRes.data?.expiresAt || null;
-      } else {
-        if (busyBtn) busyBtn.disabled = false;
-        msgEl.innerHTML = `<span class="no">${esc(res.data.error || 'Neizdevās piešķirt Pro.')}</span>`;
-        return;
-      }
-    } else if (busyBtn) {
-      busyBtn.disabled = false;
+      msgEl.innerHTML = `<span class="no">${esc(res.data.error || (res.data as any).message || 'Neizdevās piešķirt Pro.')}</span>`;
+      return;
     }
 
     const untilText = formatLvDate(expiresAt);
@@ -218,21 +156,10 @@ export function renderAdminView(root: HTMLElement): void {
       body: { email },
     });
 
+    if (busyBtn) busyBtn.disabled = false;
     if (!res.ok) {
-      if (res.status !== 403 && (res.status !== 401 || (await hasVerifiedClientSession()))) {
-        const rpcRes = await callSupabaseRpc('admin_revoke_premium', { target_email: email });
-        if (busyBtn) busyBtn.disabled = false;
-        if (rpcRes.error) {
-          msgEl.innerHTML = `<span class="no">${esc(res.data.error || rpcRes.error.message || 'Neizdevās noņemt Pro.')}</span>`;
-          return;
-        }
-      } else {
-        if (busyBtn) busyBtn.disabled = false;
-        msgEl.innerHTML = `<span class="no">${esc(res.data.error || 'Neizdevās noņemt Pro.')}</span>`;
-        return;
-      }
-    } else if (busyBtn) {
-      busyBtn.disabled = false;
+      msgEl.innerHTML = `<span class="no">${esc(res.data.error || (res.data as any).message || 'Neizdevās noņemt Pro.')}</span>`;
+      return;
     }
 
     msgEl.innerHTML = `<span class="ok">Pro piekļuve noņemta kontam <b>${esc(email)}</b>.</span>`;
