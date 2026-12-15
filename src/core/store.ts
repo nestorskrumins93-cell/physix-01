@@ -159,6 +159,7 @@ export const store = {
     writeStorage();
   },
   visit(entry: { route: string; title: string }): void {
+    document.title = `${entry.title} – Physix`;
     state.visited = [entry].concat(state.visited.filter((v) => v.route !== entry.route)).slice(0, 5);
     store.touchDay();
     writeStorage();
@@ -178,6 +179,12 @@ export const store = {
     state = defaults();
   },
 };
+
+// Navigācija bez lapas pārlādes (History API)
+export function iet(cels: string): void {
+  history.pushState(null, '', cels);
+  dispatchEvent(new PopStateEvent('popstate'));
+}
 
 export const $ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document): T | null =>
   r.querySelector<T>(q);

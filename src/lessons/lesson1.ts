@@ -491,8 +491,8 @@ const steps: LessonStep[] = [
           .map((x) => `<div class="st">${x}</div>`)
           .join('') +
         '</div><p class="mt">Atgriezies pie sākuma jautājumiem: pie kuras nozares tie pieder? (1 — skaņa un gaisma, 2 — mehānika un siltums, 3 — mehānika.)</p>' +
-        '<p class="muted">Nākamajā 8. klases tēmā: <a href="#/tema/siltums"><b>Siltums un termodinamika</b></a></p>' +
-        `<div class="row mt">${done ? '<span class="tag good">✓ Tēma pabeigta</span>' : '<button class="btn primary" id="fin">✓ Pabeigt tēmu</button>'}<a class="btn" href="#/uzdevumi">Uz testiem</a><a class="btn" href="#/simulacijas">Uz simulācijām</a></div>`;
+        '<p class="muted">Nākamajā 8. klases tēmā: <a href="/tema/siltums"><b>Siltums un termodinamika</b></a></p>' +
+        `<div class="row mt">${done ? '<span class="tag good">✓ Tēma pabeigta</span>' : '<button class="btn primary" id="fin">✓ Pabeigt tēmu</button>'}<a class="btn" href="/uzdevumi">Uz testiem</a><a class="btn" href="/simulacijas">Uz simulācijām</a></div>`;
       const f = $<HTMLButtonElement>('#fin', r);
       if (f) {
         f.onclick = () => {

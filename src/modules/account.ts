@@ -1,4 +1,4 @@
-import { $, esc, setOnSaveHook, store, toast } from '../core/store';
+import { $, esc, iet, setOnSaveHook, store, toast } from '../core/store';
 import { setPaywallAccountState } from './paywall';
 
 const ADRESE =
@@ -6,7 +6,7 @@ const ADRESE =
 const ATSLEGA =
   ((import.meta as any).env?.VITE_SUPABASE_ANON_KEY as string | undefined) ||
   'sb_publishable_2wRTPLdt0P2KITC_cEWhLw_L7Q1ht5S';
-const SITE_URL = ((import.meta as any).env?.VITE_SITE_URL as string | undefined) || 'https://physix-01-two.vercel.app';
+const SITE_URL = ((import.meta as any).env?.VITE_SITE_URL as string | undefined) || 'https://physixlv.com';
 const ADMIN_EMAIL = (((import.meta as any).env?.VITE_ADMIN_EMAIL as string | undefined) || 'nestorsgames1337@gmail.com')
   .trim()
   .toLowerCase();
@@ -15,9 +15,9 @@ const AT = 'fizikalv:atjaunot';
 function getAuthRedirectUrl(recovery = false): string {
   const base =
     typeof location !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
-      ? `${location.origin}${location.pathname}`
+      ? `${location.origin}/`
       : `${SITE_URL.replace(/\/$/, '')}/`;
-  return recovery ? `${base}?recovery=1#/konts` : `${base}#/konts`;
+  return recovery ? `${base}konts?recovery=1` : `${base}konts`;
 }
 
 interface SupabaseUserLike {
@@ -40,12 +40,6 @@ interface SupabaseClientLike {
     signUp: (args: any) => Promise<{ data?: { session?: unknown }; error: { message: string } | null }>;
     resetPasswordForEmail: (email: string, opts: { redirectTo: string }) => Promise<{ error: { message: string } | null }>;
   };
-}
-
-declare global {
-  interface Window {
-    supabase?: { createClient: (url: string, key: string, opts?: any) => SupabaseClientLike };
-  }
 }
 
 let sb: SupabaseClientLike | null = null;
@@ -293,7 +287,7 @@ export async function refreshPremiumStatus(): Promise<boolean> {
     premium: prem.active,
     premiumUntil: prem.until,
   });
-  if (changed && !location.hash.startsWith('#/admin')) {
+  if (changed && !location.pathname.startsWith('/admin')) {
     rerouteCb?.();
   }
   return prem.active;
@@ -347,12 +341,12 @@ function wireClient(client: SupabaseClientLike): void {
       jaunaParole = true;
       try {
         if (location.search.includes('code=') || location.hash.includes('access_token=')) {
-          history.replaceState(null, '', `${location.pathname}#/konts`);
+          history.replaceState(null, '', '/konts');
         } else {
-          location.hash = '#/konts';
+          iet('/konts');
         }
       } catch {
-        location.hash = '#/konts';
+        iet('/konts');
       }
       setTimeout(() => rerouteCb?.(), 0);
     }
@@ -368,31 +362,13 @@ function loadSupabase(): Promise<SupabaseClientLike | null> {
   if (sb) return Promise.resolve(sb);
   if (loadPromise) return loadPromise;
 
-  loadPromise = new Promise((resolve) => {
-    if (window.supabase?.createClient) {
-      wireClient(window.supabase.createClient(ADRESE, ATSLEGA, { auth: { flowType: 'pkce' } }));
-      resolve(sb);
-      return;
-    }
-    const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1';
-    script.async = true;
-    const timer = setTimeout(() => resolve(null), 6000);
-    script.onload = () => {
-      clearTimeout(timer);
-      if (window.supabase?.createClient) {
-        wireClient(window.supabase.createClient(ADRESE, ATSLEGA, { auth: { flowType: 'pkce' } }));
-        resolve(sb);
-      } else {
-        resolve(null);
-      }
-    };
-    script.onerror = () => {
-      clearTimeout(timer);
-      resolve(null);
-    };
-    document.head.appendChild(script);
-  });
+  // bibliotēka ir bundle, bet ielādējas atsevišķi tikai tad, kad vajag kontu
+  loadPromise = import('@supabase/supabase-js')
+    .then(({ createClient }) => {
+      wireClient(createClient(ADRESE, ATSLEGA, { auth: { flowType: 'pkce' } }) as unknown as SupabaseClientLike);
+      return sb;
+    })
+    .catch(() => null);
 
   return loadPromise;
 }
@@ -415,7 +391,7 @@ export function initAccountSyncBackground(): void {
   const hasAuthCallback =
     /[?&]code=/.test(location.search) ||
     /access_token=|type=recovery/.test(location.hash) ||
-    location.hash.startsWith('#/admin') ||
+    location.pathname.startsWith('/admin') ||
     hasStoredSupabaseSession();
   if (hasAuthCallback) {
     void loadSupabase();
@@ -438,7 +414,7 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
     root.innerHTML = `${galva('Konts')}<div class="card"><p class="muted">Pieslēdzas konta servisam…</p></div>`;
     void loadSupabase().then((client) => {
       if (!client) {
-        root.innerHTML = `${galva('Konts')}<div class="card"><p>Konts nav pieejams bez interneta vai mākoņa savienojuma.</p><p class="mt"><a href="#/sakums">Turpināt lokāli</a></p></div>`;
+        root.innerHTML = `${galva('Konts')}<div class="card"><p>Konts nav pieejams bez interneta vai mākoņa savienojuma.</p><p class="mt"><a href="/">Turpināt lokāli</a></p></div>`;
         return;
       }
       renderAccountView(root, opts);
@@ -483,7 +459,7 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
       await sutit();
       await sb!.auth.signOut();
       store.reset();
-      location.hash = '#/sakums';
+      iet('/');
       location.reload();
     };
     return;
@@ -495,8 +471,8 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
     '<label class="f">Parole<input type="password" id="pa" autocomplete="current-password"></label>' +
     '<div class="row mt"><button class="btn primary" id="pi">Pieteikties</button><button class="btn" id="re">Reģistrēties</button><button class="btn" id="ai">Aizmirsu paroli</button></div>' +
     '<div id="zin" class="mt"></div>' +
-    '<p class="muted" style="font-size:.82rem;margin-top:12px">Izveidojot kontu, tu apliecini, ka tev ir vismaz 13 gadi (vai vecāku piekrišana) un piekrīti <a href="#/noteikumi">lietošanas noteikumiem</a> un <a href="#/privatums">privātuma politikai</a>.</p>' +
-    '<p class="mt"><a href="#/sakums">Turpināt kā viesis</a></p></div>';
+    '<p class="muted" style="font-size:.82rem;margin-top:12px">Izveidojot kontu, tu apliecini, ka tev ir vismaz 13 gadi (vai vecāku piekrišana) un piekrīti <a href="/noteikumi">lietošanas noteikumiem</a> un <a href="/privatums">privātuma politikai</a>.</p>' +
+    '<p class="mt"><a href="/">Turpināt kā viesis</a></p></div>';
 
   const dati = () => ({
     email: $<HTMLInputElement>('#ep', root)!.value.trim(),

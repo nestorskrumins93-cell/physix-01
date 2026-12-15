@@ -48,7 +48,7 @@ Copy `.env.example` if overriding optional client/server settings:
 
 Authentication and cloud sync connect to Supabase in `src/modules/account.ts`:
 
-- **Auth URL Configuration**: In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to `https://physix-01-two.vercel.app` and add `https://physix-01-two.vercel.app/**`, preview URLs, and `http://localhost:3000/**` under **Redirect URLs** so email verification and password reset redirects (PKCE flow) return to the app.
+- **Auth URL Configuration**: In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to `https://physixlv.com` and add `https://physixlv.com/**`, preview URLs, and `http://localhost:3000/**` under **Redirect URLs** so email verification and password reset redirects (PKCE flow) return to the app.
 - **Database Tables**:
   - `public.progress` (`lietotajs_id`, `dati`, `atjaunots`) — stores synced user progress JSON with per-user RLS policies.
   - `public.profili` (`id`, `premium`, `premium_lidz`, `stripe_klients`) — stores subscription status; users have read-only access to their own `premium` flag while your Stripe webhook or backend admin API updates it server-side.
