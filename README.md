@@ -1,6 +1,6 @@
 # ⚛️ Physix
 
-An interactive Latvian-language physics learning platform built with **Vite + TypeScript** on a **Laravel** backend. It includes 10 structured lessons, 9 interactive Canvas 2D simulations with built-in formula calculators, adaptive quizzes, an offline physics tutor, cloud progress sync via a Laravel backend, and a **Physix Pro** paywall.
+An interactive Latvian-language physics learning platform built with **Vite + TypeScript**. It includes 10 structured lessons, 9 interactive Canvas 2D simulations with built-in formula calculators, adaptive quizzes, an offline physics tutor, cloud progress sync via Supabase, and a **Physix Pro** paywall.
 
 ## Features
 
@@ -18,32 +18,44 @@ An interactive Latvian-language physics learning platform built with **Vite + Ty
 - **9 Interactive Simulations (`#/simulacijas`)**: Free fall, uniform motion, Newton's 2nd law (all free), plus inclined plane, mathematical pendulum, light refraction, waves, series/parallel electrical circuits, and ideal gas (Pro), each paired with a live formula calculator.
 - **Quizzes & Error Review (`#/uzdevumi`)**: Easy (free), Medium, and Hard (Pro) difficulty modes with optional countdown timers and topic-by-topic mastery breakdown.
 - **Offline Physics Tutor (`#/skolotajs`)**: Answers conceptual questions at 3 depth levels and recognizes word problems typed in Latvian.
-- **Unified Profile Hub (`#/profils`) — Settings, Cloud Sync, Physix Pro & Achievements**: Local progress (`localStorage` key `fizikalv:v2`), optional account + cloud sync (Laravel), Physix Pro subscription view (`#/abonements`), and achievement badges (`#/sasniegumi`) combined into one tabbed page.
+- **Unified Profile Hub (`#/profils`) — Settings, Cloud Sync, Physix Pro & Achievements**: Local progress (`localStorage` key `fizikalv:v2`), optional Supabase Auth + cloud sync (`progress` & `profili.premium`), Physix Pro subscription view (`#/abonements`), and achievement badges (`#/sasniegumi`) combined into one tabbed page.
 
-## Getting Started (Laravel)
+## Getting Started
 
-Requires **PHP 8.3+**, **Composer** and **Node.js 20+**.
+Requires **Node.js 20+**.
 
 ```bash
-composer run setup     # .env, key, SQLite DB + migrations, npm install, npm run build
-php artisan serve      # http://localhost:8000  (run `npm run dev` alongside for hot reload)
-php artisan test       # backend tests (also run on GitHub Actions)
+npm install
+npm run dev
 ```
 
-Admin: set `ADMIN_EMAIL` in `.env` (comma-separated). The admin must confirm their email before `#/admin` works.
-Without a browser: `php artisan pro email@example.com 3` (or `--nonemt`).
-Purchase link: `VITE_PURCHASE_URL` in `.env`.
+The development server runs at `http://localhost:3000`.
 
-## Backend (Laravel)
+### Type Checking & Production Build
 
-| File | Purpose |
-|---|---|
-| `routes/web.php` | All routes: app page, login/register/password reset, `/api/progress`, `/api/me/premium`, `/api/admin/*` |
-| `app/Models/User.php` | `premium`, `premium_lidz`, `stripe_klients`; Pro and admin rules (`irPro`, `pieskirtPro`, `irAdmins`) |
-| `app/Http/Controllers` | `Auth/*` (session login), `ProgressController`, `AdminController` |
-| `resources/views/lietotne.blade.php` | App shell (was `index.html`); passes the user to `window.PHYSIX` |
-| `config/physix.php` | Admin emails from `ADMIN_EMAIL` |
-| `tests/Feature` | Accounts, progress, Pro/admin |
+```bash
+npm run lint   # TypeScript type check (tsc --noEmit)
+npm run build  # Production bundle output to dist/
+```
+
+## Environment Variables & Purchases
+
+Copy `.env.example` if overriding optional client/server settings:
+
+- `VITE_PURCHASE_URL` — Subscription purchase URL (defaults to `https://jalatvia.lv/katalogs/physix`)
+
+## Supabase Configuration
+
+Authentication and cloud sync connect to Supabase in `src/modules/account.ts`:
+
+- **Auth URL Configuration**: In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to `https://physix-01-two.vercel.app` and add `https://physix-01-two.vercel.app/**`, preview URLs, and `http://localhost:3000/**` under **Redirect URLs** so email verification and password reset redirects (PKCE flow) return to the app.
+- **Database Tables**:
+  - `public.progress` (`lietotajs_id`, `dati`, `atjaunots`) — stores synced user progress JSON with per-user RLS policies.
+  - `public.profili` (`id`, `premium`, `premium_lidz`, `stripe_klients`) — stores subscription status; users have read-only access to their own `premium` flag while your Stripe webhook or backend admin API updates it server-side.
+- **Admin 1-Month Pro Grant (`#/admin` & `/api/admin/*`)**:
+  - Set `SUPABASE_SERVICE_ROLE_KEY` (and optional `ADMIN_EMAIL`, `ADMIN_SECRET`) in server environment variables (AI Studio Secrets or Vercel Environment Variables — never prefix with `VITE_`).
+  - Optionally run `supabase/admin_premium.sql` in Supabase SQL Editor to add the `premium_lidz` column and `grant_premium_by_email` SQL helper.
+  - Sign in with the admin email to access `#/admin` in the app, or call `POST /api/admin/grant-premium` with `{ "email": "user@example.com", "months": 1 }` and `x-admin-secret: <ADMIN_SECRET>`.
 
 ## Project Structure
 
@@ -62,7 +74,7 @@ Purchase link: `VITE_PURCHASE_URL` in `.env`.
 | `src/modules/lessons.ts` | Topic registry, progress calculation, and step-by-step lesson renderer |
 | `src/modules/tutor.ts` | Offline browser physics tutor |
 | `src/modules/paywall.ts` | Physix Pro paywall gates, pricing section, and Demo Pro toggle |
-| `src/modules/account.ts` | Laravel session login, cloud progress merge, and Pro status |
+| `src/modules/account.ts` | Supabase Auth, cloud progress merge, and `profili.premium` verification |
 | `src/modules/app.ts` | Hash router (`#/`), dashboard, filterable topic catalog, and unified profile hub (`#/profils`) |
 
 ## Extending Content

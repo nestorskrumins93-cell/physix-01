@@ -5,7 +5,7 @@ import { refreshPremiumStatus } from './account';
 
 const DEFAULT_PURCHASE_URL = 'https://jalatvia.lv/katalogs/physix';
 
-let serverPremium = false;
+let supabasePremium = false;
 let accountPremiumUntil: string | null = null;
 let accountLoggedIn = false;
 let accountEmail = '';
@@ -17,26 +17,26 @@ export function setPaywallAccountState(opts: {
   premium?: boolean;
   premiumUntil?: string | null;
 }): boolean {
-  const prevPro = serverPremium;
+  const prevPro = supabasePremium;
   accountLoggedIn = opts.loggedIn;
   accountEmail = opts.email || '';
   if (!opts.loggedIn) {
-    serverPremium = false;
+    supabasePremium = false;
     accountPremiumUntil = null;
   } else {
     if (typeof opts.premium === 'boolean') {
-      serverPremium = opts.premium;
+      supabasePremium = opts.premium;
     }
     if (opts.premiumUntil !== undefined) {
       accountPremiumUntil = opts.premiumUntil;
     }
   }
   refreshSide();
-  return prevPro !== serverPremium;
+  return prevPro !== supabasePremium;
 }
 
 export function isPro(): boolean {
-  return serverPremium;
+  return supabasePremium;
 }
 
 export function isStepLocked(topic: TopicDef, stepIdx: number): boolean {
@@ -95,7 +95,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     ? new Date(accountPremiumUntil).toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit', year: 'numeric' })
     : '';
 
-  const proBadge = serverPremium
+  const proBadge = supabasePremium
     ? `<span class="tag good">✓ Aktīvs mākoņa abonements${untilFormatted ? ` līdz ${esc(untilFormatted)}` : ''}</span>`
     : '<span class="tag">Bezmaksas plāns</span>';
 
@@ -113,7 +113,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
         : 'Vispirms piesakies kontā, lai pēc apmaksas Pro piekļuve uzreiz piesaistītos tavam kontam.'
     }</p></div>` +
     `<div class="row">${
-      accountLoggedIn && !serverPremium
+      accountLoggedIn && !supabasePremium
         ? `<button class="btn sm" id="refresh-sub">${icon('refresh', 14)} Pārbaudīt statusu</button>`
         : ''
     }${accountLoggedIn ? '' : `<a class="btn sm primary" href="#/konts">${icon('user', 14)} Pieteikties kontā</a>`}</div></div>` +
@@ -125,7 +125,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     '<p class="muted">Piemērots ātrai sagatavošanai kontroldarbam vai eksāmenam.</p>' +
     '<ul class="paywall-list"><li>✓ Visas tēmas un interaktīvie soļi</li><li>✓ Visas 9 fizikas simulācijas</li><li>✓ Vidējie un grūtie testi</li><li>✓ Atceļams jebkurā brīdī</li></ul>' +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-month">${
-      serverPremium ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
+      supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
     }</button></div></div>` +
     '<div class="card glow plan-card featured">' +
     '<span class="tag good">Ietaupi 50%</span>' +
@@ -134,7 +134,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     '<p class="muted">Pilna piekļuve visam mācību gadam — tikai ~2,50 € mēnesī.</p>' +
     '<ul class="paywall-list"><li>✓ Viss, kas iekļauts mēneša plānu</li><li>✓ Jaunās tēmas uzreiz pēc iznākšanas</li><li>✓ Progresa sinhronizācija mākonī</li><li>✓ Labākā vērtība skolēniem</li></ul>' +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-year">${
-      serverPremium ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
+      supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
     }</button></div></div></div>` +
     '<div id="checkout-msg" class="mt"></div>' +
     '<div class="card mt2"><h2>Plānu salīdzinājums</h2>' +
@@ -149,7 +149,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
   const msg = $<HTMLElement>('#checkout-msg', root)!;
 
   function handleCheckout(plan: 'monthly' | 'yearly'): void {
-    if (serverPremium) {
+    if (supabasePremium) {
       toast('Physix Pro jau ir aktīvs tavā kontā!', 'good');
       return;
     }
