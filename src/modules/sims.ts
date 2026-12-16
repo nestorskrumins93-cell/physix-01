@@ -37,8 +37,8 @@ export const sims: SimDef<any>[] = [
     theory: 'h = g·t²/2 · v = g·t',
     free: true,
     params: [
-      { id: 'h', label: 'Augstums', unit: 'm', min: 0.1, max: 100000, step: 1, value: 45 },
-      { id: 'g', label: 'Brīvās krišanas paātrinājums g', unit: 'm/s²', min: 0.1, max: 1000, step: 0.01, value: 9.81 },
+      { id: 'h', label: 'Augstums', unit: 'm', min: 0.1, max: Infinity, step: 1, value: 45 },
+      { id: 'g', label: 'Brīvās krišanas paātrinājums g', unit: 'm/s²', min: 0.1, max: Infinity, step: 0.01, value: 9.81 },
     ],
     reset: () => ({ t: 0, hold: 0 }),
     step(st, p, dt) {
@@ -119,8 +119,8 @@ export const sims: SimDef<any>[] = [
         ],
         value: 'salidzinat',
       },
-      { id: 'v', label: 'Sākuma ātrums v₀', unit: 'm/s', min: 0, max: 100000, step: 1, value: 10 },
-      { id: 'a', label: 'Paātrinājums a', unit: 'm/s²', min: 0, max: 10000, step: 0.5, value: 2 },
+      { id: 'v', label: 'Sākuma ātrums v₀', unit: 'm/s', min: 0, max: Infinity, step: 1, value: 10 },
+      { id: 'a', label: 'Paātrinājums a', unit: 'm/s²', min: 0, max: Infinity, step: 0.5, value: 2 },
     ],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
@@ -284,9 +284,9 @@ export const sims: SimDef<any>[] = [
     theory: 'a = (F − Fberzes) / m',
     free: true,
     params: [
-      { id: 'F', label: 'Vilcēja spēks F', unit: 'N', min: 0, max: 1000000, step: 1, value: 20 },
-      { id: 'Fb', label: 'Berzes spēks', unit: 'N', min: 0, max: 1000000, step: 1, value: 6 },
-      { id: 'm', label: 'Masa m', unit: 'kg', min: 0.1, max: 100000, step: 1, value: 4 },
+      { id: 'F', label: 'Vilcēja spēks F', unit: 'N', min: 0, max: Infinity, step: 1, value: 20 },
+      { id: 'Fb', label: 'Berzes spēks', unit: 'N', min: 0, max: Infinity, step: 1, value: 6 },
+      { id: 'm', label: 'Masa m', unit: 'kg', min: 0.1, max: Infinity, step: 1, value: 4 },
     ],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
@@ -338,7 +338,7 @@ export const sims: SimDef<any>[] = [
     theory: 'a = g·(sin α − μ·cos α)',
     params: [
       { id: 'ang', label: 'Leņķis α', unit: '°', min: 0, max: 89, step: 1, value: 30 },
-      { id: 'mu', label: 'Berzes koeficients μ', unit: '', min: 0, max: 5, step: 0.01, value: 0.2 },
+      { id: 'mu', label: 'Berzes koeficients μ', unit: '', min: 0, max: Infinity, step: 0.01, value: 0.2 },
     ],
     reset: () => ({ s: 0, v: 0, hold: 0 }),
     acc: (p) => {
@@ -414,8 +414,8 @@ export const sims: SimDef<any>[] = [
     desc: 'Maini auklas garumu un gravitāciju — kā mainās svārstību periods?',
     theory: 'T = 2π·√(L / g)',
     params: [
-      { id: 'L', label: 'Auklas garums L', unit: 'm', min: 0.1, max: 10000, step: 0.05, value: 1.5 },
-      { id: 'g', label: 'Gravitācija g', unit: 'm/s²', min: 0.1, max: 1000, step: 0.01, value: 9.81 },
+      { id: 'L', label: 'Auklas garums L', unit: 'm', min: 0.1, max: Infinity, step: 0.05, value: 1.5 },
+      { id: 'g', label: 'Gravitācija g', unit: 'm/s²', min: 0.1, max: Infinity, step: 0.01, value: 9.81 },
       { id: 'a0', label: 'Sākuma leņķis', unit: '°', min: 1, max: 89, step: 1, value: 30 },
     ],
     reset: (p) => ({ th: (p.a0 * PI) / 180, w: 0 }),
@@ -460,8 +460,8 @@ export const sims: SimDef<any>[] = [
     bezLaika: true,
     isStatic: true,
     params: [
-      { id: 'n1', label: 'Laušanas koeficients n₁ (augšā)', unit: '', min: 1, max: 10, step: 0.01, value: 1 },
-      { id: 'n2', label: 'Laušanas koeficients n₂ (lejā)', unit: '', min: 1, max: 10, step: 0.01, value: 1.5 },
+      { id: 'n1', label: 'Laušanas koeficients n₁ (augšā)', unit: '', min: 1, max: Infinity, step: 0.01, value: 1 },
+      { id: 'n2', label: 'Laušanas koeficients n₂ (lejā)', unit: '', min: 1, max: Infinity, step: 0.01, value: 1.5 },
       { id: 'al', label: 'Krišanas leņķis α', unit: '°', min: 0, max: 89, step: 1, value: 40 },
     ],
     reset: () => ({}),
@@ -516,9 +516,9 @@ export const sims: SimDef<any>[] = [
     desc: 'Maini frekvenci, amplitūdu un ātrumu — redzi viļņa garumu un periodu.',
     theory: 'λ = v / f · T = 1 / f',
     params: [
-      { id: 'f', label: 'Frekvence f', unit: 'Hz', min: 0.05, max: 10000, step: 0.1, value: 1 },
-      { id: 'A', label: 'Amplitūda A', unit: 'cm', min: 0.1, max: 1000, step: 0.5, value: 5 },
-      { id: 'v', label: 'Viļņa ātrums v', unit: 'm/s', min: 0.1, max: 100000, step: 0.5, value: 4 },
+      { id: 'f', label: 'Frekvence f', unit: 'Hz', min: 0.05, max: Infinity, step: 0.1, value: 1 },
+      { id: 'A', label: 'Amplitūda A', unit: 'cm', min: 0.1, max: Infinity, step: 0.5, value: 5 },
+      { id: 'v', label: 'Viļņa ātrums v', unit: 'm/s', min: 0.1, max: Infinity, step: 0.5, value: 4 },
     ],
     reset: () => ({ t: 0 }),
     step(st, _p, dt) {
@@ -721,7 +721,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
       .join('') +
     (sim.bezLaika
       ? ''
-      : '<label class="f">Laiks t (s)<input type="number" data-cp="calcTime" min="0" max="3600" step="0.1" value="1"></label>');
+      : '<label class="f">Laiks t (s)<input type="number" data-cp="calcTime" min="0" step="0.1" value="1"></label>');
 
   let st = sim.reset(p);
   let running = !sim.isStatic;
@@ -925,10 +925,10 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
     }
     const timeField = $<HTMLInputElement>('[data-cp="calcTime"]', calcBox);
     const timeValue = timeField ? parseNum(timeField.value) : 0;
-    if (timeField && (!isFinite(timeValue) || timeValue < 0 || timeValue > 3600)) {
+    if (timeField && (!isFinite(timeValue) || timeValue < 0)) {
       calcError = true;
       skeletonBuilt = false;
-      calcResult.innerHTML = '<p class="no">Laikam jābūt no 0 līdz 3600 sekundēm.</p>';
+      calcResult.innerHTML = '<p class="no">Laiks nevar būt negatīvs.</p>';
       return;
     }
     calcError = false;
