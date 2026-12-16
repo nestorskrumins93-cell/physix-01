@@ -108,7 +108,7 @@ function interaktivs(el: HTMLElement, pool: string[], terms: string[], teksts: s
 }
 
 /* ---------- Soli pa solim ---------- */
-const JAUNS_SOLIS = /^(Pārbaudi sevi|Uzdevumi|Piemēr|Pārbaudes darb|Praktiski|Eksperiments|Atkārtojums)/;
+const JAUNS_SOLIS = /^(Papilduzdevumi|Pārbaudi sevi|Uzdevumi|Piemēr|Pārbaudes darb|Praktiski|Eksperiments|Atkārtojums)/;
 
 function soli(el: HTMLElement, terms: string[], gatavs: () => void, nodNos: string): void {
   const galv = el.querySelector(':scope > .galvenais');
