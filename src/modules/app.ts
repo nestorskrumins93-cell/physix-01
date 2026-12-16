@@ -433,6 +433,7 @@ function lazy(ielade: () => Promise<ViewFn>): ViewFn {
 const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiView));
 const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
 const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
+const renderFormulasView = lazy(() => import('./formulas').then((m) => m.renderFormulasView));
 
 function renderNotFound(root: HTMLElement): void {
   document.title = 'Lapa nav atrasta – Physix';
@@ -447,6 +448,7 @@ const routes: Record<string, ViewFn> = {
   kurss: renderKursiView,
   tema: renderLessonView,
   simulacijas: renderSimsView,
+  formulas: renderFormulasView,
   uzdevumi: renderEksameniView,
   eksameni: renderEksameniView,
   skolotajs: renderKursiView,

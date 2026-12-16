@@ -10,42 +10,9 @@ import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
 
 export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
 
-// [id, klase, nosaukums, nodarbību skaits]
-export const KURSI: [string, string, string, number][] = [
-  ['8.1', '8. klase', 'Ko mācās fizikā?', 10],
-  ['8.2', '8. klase', 'Skaņa ikdienā', 8],
-  ['8.3', '8. klase', 'Gaisma un krāsas', 12],
-  ['8.4', '8. klase', 'Siltuma procesi', 14],
-  ['8.5', '8. klase', 'Kustība', 8],
-  ['8.6', '8. klase', 'Spēks un drošība', 12],
-  ['9.1', '9. klase', 'Kā siltums izplatās un maina ķermeņu īpašības?', 12],
-  ['9.2', '9. klase', 'Kur un kā rodas elektrība?', 10],
-  ['9.3', '9. klase', 'Kā mēs ikdienā izmantojam elektrību?', 11],
-  ['9.4', '9. klase', 'Kā magnētisms darbojas cilvēku labā?', 9],
-  ['9.5', '9. klase', 'Kā elektromagnētiskie viļņi palīdz uztvert pasauli?', 12],
-  ['9.6', '9. klase', 'Kur es atrodos Visumā?', 10],
-  ['10.1', '10. klase', 'Vielas uzbūve. Gāzu likumi', 10],
-  ['10.2', '10. klase', 'Siltums un darbs', 10],
-  ['10.3', '10. klase', 'Vielu siltumīpašības', 9],
-  ['10.4', '10. klase', 'Elektriskie lādiņi un elektriskais lauks', 10],
-  ['10.5', '10. klase', 'Elektriskā strāva', 9],
-  ['10.6', '10. klase', 'Vielu elektrovadītspēja', 8],
-  ['10.7', '10. klase', 'Magnētisms', 10],
-  ['11.1', '11. klase', 'Ievads pētniecībā. Vienmērīga un nevienmērīga kustība', 12],
-  ['11.2', '11. klase', 'Vienmērīgi paātrināta kustība', 14],
-  ['11.3', '11. klase', 'Mijiedarbība un spēki', 15],
-  ['11.4', '11. klase', 'Gravitācijas lauks un kustība', 10],
-  ['11.5', '11. klase', 'Enerģija un darbs', 13],
-  ['12.1', '12. klase', 'Maiņstrāva', 9],
-  ['12.2', '12. klase', 'Elektromagnētiskie viļņi', 6],
-  ['12.3', '12. klase', 'Gaismas izplatīšanās', 5],
-  ['12.4', '12. klase', 'Apgaismojums un attēli', 9],
-  ['12.5', '12. klase', 'Gaismas interference un polarizācija', 6],
-  ['12.6', '12. klase', 'Gaismas kvanti', 8],
-  ['12.7', '12. klase', 'Atoms', 5],
-  ['12.8', '12. klase', 'Atoma kodols', 9],
-  ['12.9', '12. klase', 'Visums un daļiņas', 7],
-];
+import { KURSI } from '../data/kursi-saraksts';
+
+export { KURSI };
 
 /* ---------- Progress (pārlūka krātuvē) ---------- */
 const PROG = 'physix-kursi';
