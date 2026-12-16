@@ -104,28 +104,52 @@ function attalumsLidzNogrieznim(px: number, py: number, [ax, ay]: [number, numbe
   return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
-// Lineāras sistēmas Y·v = b atrisināšana (Gausa metode ar galveno elementu)
-function atrisinat(Y: number[][], b: number[]): number[] {
-  const n = b.length;
+// LU sadalījums ar galveno elementu: matricu sadala vienreiz, pēc tam katru soli risina ātri
+function sadalitLU(Y: number[][]) {
+  const n = Y.length;
+  const p = Array.from({ length: n }, (_, i) => i);
   for (let k = 0; k < n; k++) {
-    let p = k;
-    for (let r = k + 1; r < n; r++) if (Math.abs(Y[r][k]) > Math.abs(Y[p][k])) p = r;
-    [Y[k], Y[p]] = [Y[p], Y[k]];
-    [b[k], b[p]] = [b[p], b[k]];
+    let m = k;
+    for (let r = k + 1; r < n; r++) if (Math.abs(Y[r][k]) > Math.abs(Y[m][k])) m = r;
+    [Y[k], Y[m]] = [Y[m], Y[k]];
+    [p[k], p[m]] = [p[m], p[k]];
     for (let r = k + 1; r < n; r++) {
-      const f = Y[r][k] / Y[k][k];
-      if (!f) continue;
-      for (let c = k; c < n; c++) Y[r][c] -= f * Y[k][c];
-      b[r] -= f * b[k];
+      const f = (Y[r][k] /= Y[k][k]);
+      if (f) for (let c = k + 1; c < n; c++) Y[r][c] -= f * Y[k][c];
     }
   }
-  const v = new Array(n).fill(0);
+  return { LU: Y, p };
+}
+
+function atrisinatLU(LU: number[][], p: number[], b: number[]): number[] {
+  const n = b.length;
+  const v = p.map((i) => b[i]);
+  for (let k = 0; k < n; k++) for (let c = 0; c < k; c++) v[k] -= LU[k][c] * v[c];
   for (let k = n - 1; k >= 0; k--) {
-    let s = b[k];
-    for (let c = k + 1; c < n; c++) s -= Y[k][c] * v[c];
-    v[k] = s / Y[k][k];
+    for (let c = k + 1; c < n; c++) v[k] -= LU[k][c] * v[c];
+    v[k] /= LU[k][k];
   }
   return v;
+}
+
+interface Elements {
+  a: number;
+  b: number;
+  G: number;
+  id: string;
+  tips?: ModulaTips;
+}
+
+// Sadalītā matrica atkarīga tikai no shēmas, soļa h un diožu stāvokļiem, tāpēc to glabā kešā
+interface Kese {
+  moduli: KedesModulis[];
+  vadi: Vads[];
+  h: number;
+  rezims: Rezims;
+  atslega: string;
+  el: Elements[];
+  LU: number[][];
+  p: number[];
 }
 
 interface SimStavoklis {
@@ -137,64 +161,79 @@ interface SimStavoklis {
   nobide: Record<string, number>; // elektronu punktu nobīde vados
   avotaU: number;
   vesture: { t: number; u: number; i: number }[];
+  kese: Kese | null;
 }
 
-export const jaunsStavoklis = (): SimStavoklis => ({ laiks: 0, uC: {}, iL: {}, vada: {}, strav: {}, nobide: {}, avotaU: 0, vesture: [] });
+export const jaunsStavoklis = (): SimStavoklis => ({ laiks: 0, uC: {}, iL: {}, vada: {}, strav: {}, nobide: {}, avotaU: 0, vesture: [], kese: null });
+
+function sagatavot(moduli: KedesModulis[], vadi: Vads[], st: SimStavoklis, h: number, rezims: Rezims): Kese | null {
+  const avotsVada = rezims !== 'taisn' || st.vada.avots !== false;
+  const atslega = moduli.map((m) => (m.tips === 'diode' && st.vada[m.id] ? 1 : 0)).join('') + (avotsVada ? 1 : 0);
+  const k = st.kese;
+  if (k && k.moduli === moduli && k.vadi === vadi && k.h === h && k.rezims === rezims && k.atslega === atslega) return k;
+
+  const idx = new Map<string, number>();
+  for (const m of moduli) kontakti(m).forEach((_, i) => idx.set(`${m.id}:${i}`, idx.size));
+  const n = idx.size;
+  if (!n) return null;
+
+  const el: Elements[] = [];
+  const pievienot = (a: string, b: string, G: number, id: string, tips?: ModulaTips) => {
+    const ia = idx.get(a);
+    const ib = idx.get(b);
+    if (ia !== undefined && ib !== undefined && ia !== ib) el.push({ a: ia, b: ib, G, id, tips });
+  };
+  for (const v of vadi) pievienot(v.a, v.b, G_VADS, v.id);
+  for (const m of moduli) {
+    const a = `${m.id}:0`;
+    const b = `${m.id}:1`;
+    if (m.tips === 'rezistors' || m.tips === 'spuldze') pievienot(a, b, 1 / m.vertiba, m.id);
+    else if (m.tips === 'sledzis') { if (!m.atverts) pievienot(a, b, G_VADS, m.id); }
+    else if (m.tips === 'drosinatajs') { if (!m.pargajis) pievienot(a, b, G_VADS, m.id); }
+    else if (m.tips === 'ampermetrs') pievienot(a, b, G_VADS, m.id);
+    else if (m.tips === 'kondensators') pievienot(a, b, (m.vertiba * 1e-3) / h, m.id, m.tips);
+    else if (m.tips === 'spole') pievienot(a, b, h / m.vertiba, m.id, m.tips);
+    else if (m.tips === 'diode') pievienot(a, b, st.vada[m.id] ? 10 : 1e-7, m.id);
+    else if (m.tips === 'mezgls') for (const i of [1, 2, 3]) pievienot(a, `${m.id}:${i}`, G_VADS, `${m.id}~${i}`);
+    // Iekšējā pretestība 0,05 Ω; taisngriezis (tilts) neļauj strāvai plūst atpakaļ avotā
+    else if (m.tips === 'avots') pievienot(a, b, avotsVada ? 20 : 1e-7, m.id, m.tips);
+  }
+
+  const Y = Array.from({ length: n }, () => new Array(n).fill(0));
+  for (let i = 0; i < n; i++) Y[i][i] = 1e-9; // neliela noplūde, lai nesavienoti kontakti nesabojā sistēmu
+  const zeme = idx.get('avots:1');
+  if (zeme !== undefined) Y[zeme][zeme] += 1e6;
+  for (const e of el) {
+    Y[e.a][e.a] += e.G;
+    Y[e.b][e.b] += e.G;
+    Y[e.a][e.b] -= e.G;
+    Y[e.b][e.a] -= e.G;
+  }
+  return (st.kese = { moduli, vadi, h, rezims, atslega, el, ...sadalitLU(Y) });
+}
 
 // Viens laika solis h ar mezglu potenciālu metodi (rezistīvi aizvietotāji C un L)
 export function simulacijasSolis(moduli: KedesModulis[], vadi: Vads[], st: SimStavoklis, uE: number, h: number, rezims: Rezims) {
-  const idx = new Map<string, number>();
-  for (const m of moduli) kontakti(m).forEach((_, k) => idx.set(`${m.id}:${k}`, idx.size));
-  const n = idx.size;
-  if (!n) return;
-  const zeme = idx.get('avots:1');
-
   for (let iter = 0; iter < 6; iter++) {
-    const el: { a: number; b: number; G: number; J: number; id: string }[] = [];
-    const pievienot = (a: string, b: string, G: number, J: number, id: string) => {
-      const ia = idx.get(a);
-      const ib = idx.get(b);
-      if (ia !== undefined && ib !== undefined && ia !== ib) el.push({ a: ia, b: ib, G, J, id });
-    };
-    for (const v of vadi) pievienot(v.a, v.b, G_VADS, 0, v.id);
-    for (const m of moduli) {
-      const a = `${m.id}:0`;
-      const b = `${m.id}:1`;
-      if (m.tips === 'rezistors' || m.tips === 'spuldze') pievienot(a, b, 1 / m.vertiba, 0, m.id);
-      else if (m.tips === 'sledzis') { if (!m.atverts) pievienot(a, b, G_VADS, 0, m.id); }
-      else if (m.tips === 'drosinatajs') { if (!m.pargajis) pievienot(a, b, G_VADS, 0, m.id); }
-      else if (m.tips === 'ampermetrs') pievienot(a, b, G_VADS, 0, m.id);
-      else if (m.tips === 'kondensators') { const G = (m.vertiba * 1e-3) / h; pievienot(a, b, G, -G * (st.uC[m.id] || 0), m.id); }
-      else if (m.tips === 'spole') pievienot(a, b, h / m.vertiba, st.iL[m.id] || 0, m.id);
-      else if (m.tips === 'diode') pievienot(a, b, st.vada[m.id] ? 10 : 1e-7, 0, m.id);
-      else if (m.tips === 'mezgls') for (const k of [1, 2, 3]) pievienot(a, `${m.id}:${k}`, G_VADS, 0, `${m.id}~${k}`);
-      else if (m.tips === 'avots') {
-        // Iekšējā pretestība 0,05 Ω; taisngriezis (tilts) neļauj strāvai plūst atpakaļ avotā
-        const G = rezims !== 'taisn' || st.vada.avots !== false ? 20 : 1e-7;
-        pievienot(a, b, G, -G * uE, m.id);
-      }
-    }
-
-    const Y = Array.from({ length: n }, () => new Array(n).fill(0));
-    const rhs = new Array(n).fill(0);
-    for (let i = 0; i < n; i++) Y[i][i] = 1e-9; // neliela noplūde, lai nesavienoti kontakti nesabojā sistēmu
-    if (zeme !== undefined) Y[zeme][zeme] += 1e6;
-    for (const e of el) {
-      Y[e.a][e.a] += e.G;
-      Y[e.b][e.b] += e.G;
-      Y[e.a][e.b] -= e.G;
-      Y[e.b][e.a] -= e.G;
-      rhs[e.a] -= e.J;
-      rhs[e.b] += e.J;
-    }
-    const v = atrisinat(Y, rhs);
+    const k = sagatavot(moduli, vadi, st, h, rezims);
+    if (!k) return;
+    // Strāvas avoti J: kondensatora lādiņš, spoles strāva, avota EDS
+    const J = k.el.map((e) =>
+      e.tips === 'kondensators' ? -e.G * (st.uC[e.id] || 0) : e.tips === 'spole' ? st.iL[e.id] || 0 : e.tips === 'avots' ? -e.G * uE : 0
+    );
+    const rhs = new Array(k.p.length).fill(0);
+    k.el.forEach((e, i) => {
+      rhs[e.a] -= J[i];
+      rhs[e.b] += J[i];
+    });
+    const v = atrisinatLU(k.LU, k.p, rhs);
 
     const strav: Record<string, number> = {};
     const spr: Record<string, number> = {};
-    for (const e of el) {
+    k.el.forEach((e, i) => {
       spr[e.id] = v[e.a] - v[e.b];
-      strav[e.id] = e.G * spr[e.id] + e.J;
-    }
+      strav[e.id] = e.G * spr[e.id] + J[i];
+    });
 
     let mainijas = false;
     for (const m of moduli) {
@@ -479,6 +518,8 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
 
     let animacijaId = 0;
     let ieprieksejaisLaiks = performance.now();
+    let uzkrats = 0;
+    const H = 0.002;
     let platums = 640;
     let augstums = 460;
 
@@ -714,10 +755,11 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       const avotaU = (t: number) => (aktRez === 'dc' ? U0 : aktRez === 'ac' ? U0 * Math.sin(omega * t) : Math.abs(U0 * Math.sin(omega * t)));
 
       if (aktiva && dt > 0) {
-        const soli = Math.ceil(dt / 0.002);
-        for (let k = 0; k < soli; k++) {
-          st.laiks += dt / soli;
-          simulacijasSolis(aktModuli, aktVadi, st, avotaU(st.laiks), dt / soli, aktRez);
+        // Fiksēts solis H, lai sadalītā matrica paliek kešā starp kadriem
+        uzkrats += dt;
+        for (; uzkrats >= H; uzkrats -= H) {
+          st.laiks += H;
+          simulacijasSolis(aktModuli, aktVadi, st, avotaU(st.laiks), H, aktRez);
         }
         for (const v of aktVadi) st.nobide[v.id] = (st.nobide[v.id] || 0) + (st.strav[v.id] || 0) * dt * 36;
       }
