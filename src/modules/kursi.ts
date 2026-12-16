@@ -16,15 +16,26 @@ export { KURSI };
 
 /* ---------- Progress (pārlūka krātuvē) ---------- */
 const PROG = 'physix-kursi';
+// ielikta jauna nodarbība: [versija, temats, no kura indeksa vecie pabīdās par vienu]
+const PARBIDES: [string, string, number][] = [
+  ['v2', '8.1', 5], // Skaitļa normālforma
+  ['v3', '8.5', 5], // Pārvietojums un paātrinājums
+  ['v3', '8.7', 7], // Svira
+  ['v3', '9.6', 5], // Zvaigznāji
+];
 function lasa(): string[] {
   try {
-    const p: string[] = JSON.parse(localStorage.getItem(PROG) || '[]');
-    // 2026-12: 8.1 temā pēc 5. nodarbības ielikta "Skaitļa normālforma", tāpēc vecie 8.1/5+ pabīdās par vienu
-    if (!localStorage.getItem(PROG + '-v2')) {
-      const jauns = p.map((k) => (/^8\.1\/([5-9])$/.test(k) ? `8.1/${+k.slice(4) + 1}` : k));
-      localStorage.setItem(PROG, JSON.stringify(jauns));
-      localStorage.setItem(PROG + '-v2', '1');
-      return jauns;
+    let p: string[] = JSON.parse(localStorage.getItem(PROG) || '[]');
+    for (const v of new Set(PARBIDES.map((x) => x[0]))) {
+      if (localStorage.getItem(`${PROG}-${v}`)) continue;
+      for (const [, id, no] of PARBIDES.filter((x) => x[0] === v)) {
+        p = p.map((k) => {
+          const [kid, nr] = k.split('/');
+          return kid === id && +nr >= no ? `${id}/${+nr + 1}` : k;
+        });
+      }
+      localStorage.setItem(PROG, JSON.stringify(p));
+      localStorage.setItem(`${PROG}-${v}`, '1');
     }
     return p;
   } catch {
