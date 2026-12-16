@@ -78,10 +78,10 @@ export const FORMULAS: Formula[] = [
   F(0, 'W_k = \\frac{mv^2}{2}', '11.5/2', v('W_k|kinētiskā enerģija|J|0; m|masa|kg|2; v|ātrums|m/s|10', ([W, m, b]) => [W, (m * b * b) / 2])),
   F(0, 'W_p = mgh', '11.5/1', v(`W_p|potenciālā enerģija|J|0; m|masa|kg|2; ${g}; h|augstums|m|10`, ([W, m, gg, hh]) => [W, m * gg * hh])),
   F(0, 'W_p = \\frac{kx^2}{2}', '11.5/1', v('W_p|potenciālā enerģija|J|0; k|stingums|N/m|200; x|deformācija|m|0.1', ([W, k, x]) => [W, (k * x * x) / 2])),
-  F(0, 'x = x_m \\cos\\omega t', '8.5/5', v('x|koordināta|m|0; x_m|amplitūda|m|0.1; \\omega|cikliskā frekvence|rad/s|3.14; t|laiks|s|0.5', ([x, m, w, t]) => [x, m * Math.cos(w * t)])),
-  F(0, 'T = 2\\pi\\sqrt{\\frac{l}{g}}', '8.5/5', v(`T|periods|s|0; l|svārsta garums|m|1; ${g}`, ([T, l, gg]) => [T, 2 * PI * sqrt(l / gg)])),
-  F(0, 'T = 2\\pi\\sqrt{\\frac{m}{k}}', '8.5/5', v('T|periods|s|0; m|masa|kg|0.5; k|stingums|N/m|50', ([T, m, k]) => [T, 2 * PI * sqrt(m / k)])),
-  F(0, '\\lambda = vT', '9.5/1', v('\\lambda|viļņa garums|m|0; v|viļņa ātrums|m/s|340; T|periods|s|0.002', ([l, b, T]) => [l, b * T])),
+  F(0, 'x = x_m \\cos\\omega t', '11.6/1', v('x|koordināta|m|0; x_m|amplitūda|m|0.1; \\omega|cikliskā frekvence|rad/s|3.14; t|laiks|s|0.5', ([x, m, w, t]) => [x, m * Math.cos(w * t)])),
+  F(0, 'T = 2\\pi\\sqrt{\\frac{l}{g}}', '11.6/2', v(`T|periods|s|0; l|svārsta garums|m|1; ${g}`, ([T, l, gg]) => [T, 2 * PI * sqrt(l / gg)])),
+  F(0, 'T = 2\\pi\\sqrt{\\frac{m}{k}}', '11.6/3', v('T|periods|s|0; m|masa|kg|0.5; k|stingums|N/m|50', ([T, m, k]) => [T, 2 * PI * sqrt(m / k)])),
+  F(0, '\\lambda = vT', '11.6/7', v('\\lambda|viļņa garums|m|0; v|viļņa ātrums|m/s|340; T|periods|s|0.002', ([l, b, T]) => [l, b * T])),
 
   /* ---------- Molekulārfizika un termodinamika ---------- */
   F(1, 'M = m_0 N_A', '10.1/1', v(`M|molmasa|kg/mol|0; m_0|molekulas masa|kg|2.99e-26; ${NA}`, ([M, m, n]) => [M, m * n])),
@@ -92,7 +92,7 @@ export const FORMULAS: Formula[] = [
     v(`n|vielas daudzums|mol|0; N|molekulu skaits|—|1.204e24; ${NA}`, ([n, N, A]) => [n, N / A], 'n = \\frac{N}{N_A}'),
     v('n|vielas daudzums|mol|0; m|masa|kg|0.036; M|molmasa|kg/mol|0.018', ([n, m, M]) => [n, m / M], 'n = \\frac{m}{M}'),
   ),
-  F(1, '\\rho = \\frac{m}{V}', '8.1/7', v('\\rho|blīvums|kg/m³|0; m|masa|kg|2.7; V|tilpums|m³|0.001', ([r, m, V]) => [r, m / V])),
+  F(1, '\\rho = \\frac{m}{V}', '8.1/8', v('\\rho|blīvums|kg/m³|0; m|masa|kg|2.7; V|tilpums|m³|0.001', ([r, m, V]) => [r, m / V])),
   F(1, 'p = \\frac{1}{3}\\frac{N}{V} m_0 \\overline{v^2}', '10.1/7', v('p|spiediens|Pa|0; N|molekulu skaits|—|2.7e25; V|tilpums|m³|1; m_0|molekulas masa|kg|4.65e-26; \\overline{v^2}|ātruma kvadrāta vidējā vērtība|m²/s²|2.5e5', ([p, N, V, m, b]) => [p, (N / V) * m * b / 3])),
   F(1, 'p = \\frac{N}{V} kT', '10.1/8', v(`p|spiediens|Pa|0; N|molekulu skaits|—|2.7e25; V|tilpums|m³|1; ${kB}; T|absolūtā temperatūra|K|273`, ([p, N, V, k, T]) => [p, (N / V) * k * T])),
   F(1, '\\overline{W_k} = \\frac{3}{2} kT', '10.1/8', v(`\\overline{W_k}|molekulas vidējā kinētiskā enerģija|J|0; ${kB}; T|absolūtā temperatūra|K|300`, ([W, k, T]) => [W, 1.5 * k * T])),

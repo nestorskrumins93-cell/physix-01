@@ -1,11 +1,12 @@
 // [id, klase, nosaukums, nodarbību skaits]
 export const KURSI: [string, string, string, number][] = [
-  ['8.1', '8. klase', 'Ko mācās fizikā?', 10],
+  ['8.1', '8. klase', 'Ko mācās fizikā?', 11],
   ['8.2', '8. klase', 'Skaņa ikdienā', 8],
   ['8.3', '8. klase', 'Gaisma un krāsas', 12],
   ['8.4', '8. klase', 'Siltuma procesi', 14],
   ['8.5', '8. klase', 'Kustība', 8],
   ['8.6', '8. klase', 'Spēks un drošība', 12],
+  ['8.7', '8. klase', 'Darbs, jauda un enerģija (1. daļa)', 8],
   ['9.1', '9. klase', 'Kā siltums izplatās un maina ķermeņu īpašības?', 12],
   ['9.2', '9. klase', 'Kur un kā rodas elektrība?', 10],
   ['9.3', '9. klase', 'Kā mēs ikdienā izmantojam elektrību?', 11],
@@ -23,7 +24,8 @@ export const KURSI: [string, string, string, number][] = [
   ['11.2', '11. klase', 'Vienmērīgi paātrināta kustība', 14],
   ['11.3', '11. klase', 'Mijiedarbība un spēki', 15],
   ['11.4', '11. klase', 'Gravitācijas lauks un kustība', 10],
-  ['11.5', '11. klase', 'Enerģija un darbs', 13],
+  ['11.5', '11. klase', 'Enerģija un darbs (2. daļa)', 13],
+  ['11.6', '11. klase', 'Mehāniskās svārstības un viļņi', 10],
   ['12.1', '12. klase', 'Maiņstrāva', 9],
   ['12.2', '12. klase', 'Elektromagnētiskie viļņi', 6],
   ['12.3', '12. klase', 'Gaismas izplatīšanās', 5],
@@ -33,4 +35,5 @@ export const KURSI: [string, string, string, number][] = [
   ['12.7', '12. klase', 'Atoms', 5],
   ['12.8', '12. klase', 'Atoma kodols', 9],
   ['12.9', '12. klase', 'Visums un daļiņas', 7],
+  ['12.10', '12. klase', 'Mehānisku procesu modelēšana', 6],
 ];

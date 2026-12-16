@@ -18,7 +18,15 @@ export { KURSI };
 const PROG = 'physix-kursi';
 function lasa(): string[] {
   try {
-    return JSON.parse(localStorage.getItem(PROG) || '[]');
+    const p: string[] = JSON.parse(localStorage.getItem(PROG) || '[]');
+    // 2026-12: 8.1 temā pēc 5. nodarbības ielikta "Skaitļa normālforma", tāpēc vecie 8.1/5+ pabīdās par vienu
+    if (!localStorage.getItem(PROG + '-v2')) {
+      const jauns = p.map((k) => (/^8\.1\/([5-9])$/.test(k) ? `8.1/${+k.slice(4) + 1}` : k));
+      localStorage.setItem(PROG, JSON.stringify(jauns));
+      localStorage.setItem(PROG + '-v2', '1');
+      return jauns;
+    }
+    return p;
   } catch {
     return [];
   }
