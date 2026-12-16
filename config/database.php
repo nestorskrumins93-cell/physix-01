@@ -101,6 +101,16 @@ return [
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
 
+        // vecā Supabase datubāze, tikai komandai supabase:importet
+        'supabase' => [
+            'driver' => 'pgsql',
+            'url' => env('SUPABASE_DB_URL'),
+            'charset' => 'utf8',
+            'prefix' => '',
+            'search_path' => 'public',
+            'sslmode' => 'require',
+        ],
+
         'sqlsrv' => [
             'driver' => 'sqlsrv',
             'url' => env('DB_URL'),

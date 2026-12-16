@@ -34,6 +34,8 @@ Admin: set `ADMIN_EMAIL` in `.env` (comma-separated). The admin must confirm the
 Without a browser: `php artisan pro email@example.com 3` (or `--nonemt`).
 Purchase link: `VITE_PURCHASE_URL` in `.env`.
 
+Moving users from Supabase (once): put the Supabase connection string in `SUPABASE_DB_URL`, then `php artisan supabase:importet`. It copies accounts (passwords keep working), Pro status and progress; running it twice is safe.
+
 ## Backend (Laravel)
 
 | File | Purpose |
