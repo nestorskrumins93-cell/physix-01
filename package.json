@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "esbuild scripts/parbaude-formulas.ts --bundle --platform=node --format=esm --log-level=warning --outfile=node_modules/.tmp/parbaude.mjs && node node_modules/.tmp/parbaude.mjs"
+    "test": "esbuild scripts/parbaude-formulas.ts --bundle --platform=node --format=esm --external:katex --log-level=warning --outfile=node_modules/.tmp/parbaude.mjs && node node_modules/.tmp/parbaude.mjs"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.1",
