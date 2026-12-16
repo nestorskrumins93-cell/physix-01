@@ -359,8 +359,8 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
           const link =
             p < 70
               ? TAG_STEP[t]
-                ? `<a href="#/tema/ko-maca-fizika/${TAG_STEP[t]}">Atkārtot teoriju</a>`
-                : '<a href="#/simulacijas">Atvērt simulācijas</a>'
+                ? `<a href="/tema/ko-maca-fizika/${TAG_STEP[t]}">Atkārtot teoriju</a>`
+                : '<a href="/simulacijas">Atvērt simulācijas</a>'
               : '';
           return `<tr><td>${esc(t)}</td><td><span class="tag ${p >= 70 ? 'good' : 'bad'}">${p >= 70 ? 'Saprot' : 'Jāatkārto'}</span></td><td>${tg[t].ok} / ${tg[t].n}</td><td>${link}</td></tr>`;
         })
@@ -379,7 +379,7 @@ export function renderTestsView(root: HTMLElement): CleanupFn {
   function start(d: DiffKey): void {
     if (isDiffLocked(d)) {
       root.innerHTML =
-        `<div class="crumbs"><a href="#/uzdevumi" id="back-tests">← Visi testi</a></div>` +
+        `<div class="crumbs"><a href="/uzdevumi" id="back-tests">← Visi testi</a></div>` +
         `<div class="page-head"><h1>${DIFF[d].name} tests</h1></div>` +
         `<div class="card">${renderPaywallGate({
           title: `${DIFF[d].name} grūtības pakāpe`,

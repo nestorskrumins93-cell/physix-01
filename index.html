@@ -7,18 +7,22 @@
     <meta name="description" content="Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, testi un skolotājs." />
     <meta property="og:title" content="Physix – fizikas mācību platforma" />
     <meta property="og:description" content="Interaktīva fizikas mācību platforma latviešu valodā: teorija, simulācijas, testi un skolotājs." />
-    <meta property="og:url" content="https://physix-01-two.vercel.app/" />
+    <meta property="og:url" content="https://physixlv.com/" />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://physixlv.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="lv_LV" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="canonical" href="https://physix-01-two.vercel.app/" />
+    <link rel="canonical" href="https://physixlv.com/" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#000000" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"EducationalOrganization","name":"Physix","url":"https://physixlv.com/","logo":"https://physixlv.com/logo.svg","description":"Interaktīva fizikas mācību platforma latviešu valodā 8.–12. klasei.","inLanguage":"lv"}
+    </script>
   </head>
   <body>
     <div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -27,21 +31,21 @@
       <button id="menu-btn" class="icon-btn" aria-label="Izvēlne" aria-expanded="false">
         <svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
-      <a class="brand-mini" href="#/sakums"><img src="/logo.svg" alt="" />Physix</a>
+      <a class="brand-mini" href="/"><img src="/logo.svg" alt="" />Physix</a>
       <button id="theme-btn-top" class="icon-btn" aria-label="Mainīt motīvu" title="Tumšais / gaišais režīms"></button>
     </div>
 
     <div class="app">
       <aside class="sidebar" id="sidebar">
-        <a class="brand" href="#/sakums">
+        <a class="brand" href="/">
           <img src="/logo.svg" alt="" width="28" />
           <span><b>Physix</b></span>
         </a>
         <nav id="nav" aria-label="Galvenā navigācija">
-          <a href="#/sakums" data-route="sakums"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg></span><span>Sākums</span></a>
-          <a href="#/kurss" data-route="kurss"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg></span><span>Nodarbības</span></a>
-          <a href="#/simulacijas" data-route="simulacijas"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg></span><span>Simulācijas</span></a>
-          <a href="#/eksameni" data-route="eksameni"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.8-5"/></svg></span><span>Eksāmeni</span></a>
+          <a href="/" data-route="sakums"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg></span><span>Sākums</span></a>
+          <a href="/kurss" data-route="kurss"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/></svg></span><span>Nodarbības</span></a>
+          <a href="/simulacijas" data-route="simulacijas"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg></span><span>Simulācijas</span></a>
+          <a href="/eksameni" data-route="eksameni"><span class="nav-ic"><svg class="mono-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8.5 12 2.5 2.5 4.8-5"/></svg></span><span>Eksāmeni</span></a>
         </nav>
         <div class="side-footer" id="side-footer"></div>
       </aside>
@@ -59,16 +63,17 @@
               aria-label="Junior Achievement Latvia — Skolēnu mācību uzņēmums"
             >
               <img
-                src="/assets/aistudio/JA_SMU_final-01_eb80ea6b.png"
+                src="/assets/aistudio/JA_SMU_final-01_eb80ea6b.webp"
+                loading="lazy"
                 alt="Junior Achievement Latvia — Skolēnu mācību uzņēmums"
                 class="footer-ja-logo"
               />
             </a>
           </div>
           <nav class="row" aria-label="Juridiskā informācija" style="gap:14px">
-            <a href="#/noteikumi">Lietošanas noteikumi</a>
-            <a href="#/privatums">Privātuma politika</a>
-            <a href="#/sikdatnes">Sīkdatņu politika</a>
+            <a href="/noteikumi">Lietošanas noteikumi</a>
+            <a href="/privatums">Privātuma politika</a>
+            <a href="/sikdatnes">Sīkdatņu politika</a>
           </nav>
         </footer>
       </div>

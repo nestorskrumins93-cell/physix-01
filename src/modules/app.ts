@@ -1,5 +1,5 @@
 import { icon } from '../core/icons';
-import { $, $$, esc, invalidatePalette, refreshSide, setAchievementsProvider, setRefreshSideHook, store, toast } from '../core/store';
+import { $, $$, esc, iet, invalidatePalette, refreshSide, setAchievementsProvider, setRefreshSideHook, store, toast } from '../core/store';
 import { createAchievements } from '../data/questions';
 import {
   getUserEmail,
@@ -74,7 +74,7 @@ function syncAdminNav(): void {
   if (isLoggedIn() && isAdmin()) {
     if (!existing && nav) {
       const a = document.createElement('a');
-      a.href = '#/admin';
+      a.href = '/admin';
       a.dataset.route = 'admin';
       a.id = 'nav-admin';
       a.innerHTML = `<span class="nav-ic">${icon('crown', 18)}</span><span>Administrators</span>`;
@@ -91,7 +91,7 @@ function renderSidebarCard(): void {
   const loggedIn = isLoggedIn();
   const pro = isPro();
   const isLight = s.theme === 'light';
-  const activeRoute = location.hash.replace(/^#\/?/, '').split('/')[0] || 'sakums';
+  const activeRoute = location.pathname.split('/')[1] || 'sakums';
   const onProfileRoute = /^(profils|konts|abonements|sasniegumi)$/.test(activeRoute);
 
   syncAdminNav();
@@ -100,11 +100,11 @@ function renderSidebarCard(): void {
   if (sf) {
     const displayName = s.name.trim() || getUserEmail() || 'Mans profils';
     const accountBlock = loggedIn
-      ? `<a class="side-user-link${onProfileRoute ? ' active' : ''}" href="#/profils">${icon('user', 17)}<span>${esc(displayName)}</span></a>` +
+      ? `<a class="side-user-link${onProfileRoute ? ' active' : ''}" href="/profils">${icon('user', 17)}<span>${esc(displayName)}</span></a>` +
         (pro
           ? `<div class="side-pro-status">${icon('diamond', 15)}<span>Physix Pro aktīvs</span></div>`
-          : '<a class="btn primary side-cta" href="#/abonements">Physix Pro</a>')
-      : '<a class="btn primary side-cta" href="#/konts">Izveidot kontu</a>' + '<a class="btn side-cta" href="#/konts">Pieteikties</a>';
+          : '<a class="btn primary side-cta" href="/abonements">Physix Pro</a>')
+      : '<a class="btn primary side-cta" href="/konts">Izveidot kontu</a>' + '<a class="btn side-cta" href="/konts">Pieteikties</a>';
 
     sf.innerHTML =
       accountBlock +
@@ -124,7 +124,7 @@ function renderStartView(root: HTMLElement): void {
   const s = store.get();
   const prog = overallProgress();
   const loggedIn = isLoggedIn();
-  const resumeHref = s.lastTopic ? `#/tema/${s.lastTopic}/${s.lastStep}` : '';
+  const resumeHref = s.lastTopic ? `/tema/${s.lastTopic}/${s.lastStep}` : '';
   const resumeTopic = s.lastTopic ? topics.find((t) => t.id === s.lastTopic) : null;
 
   root.innerHTML =
@@ -133,17 +133,17 @@ function renderStartView(root: HTMLElement): void {
     '<h1>Mācies fiziku vienkārši un uzskatāmi</h1>' +
     '<p class="start-lead">Physix ir Latvijas skolēnu mācību uzņēmuma veidota fizikas platforma 8.–12. klasei. Teorija soli pa solim, reāllaika simulācijas un testi vienā sakārtotā vidē.</p>' +
     '<div class="start-actions">' +
-    '<a class="btn primary" href="#/kurss">Sākt mācīties</a>' +
-    '<a class="btn" href="#/simulacijas">Atvērt simulācijas</a>' +
+    '<a class="btn primary" href="/kurss">Sākt mācīties</a>' +
+    '<a class="btn" href="/simulacijas">Atvērt simulācijas</a>' +
     '</div>' +
     (resumeTopic ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)}</a></p>` : '') +
     '</section>' +
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-3">' +
-    `<a class="start-card" href="#/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>33 temati un vairāk nekā 300 nodarbību 8.–12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
-    `<a class="start-card" href="#/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
-    `<a class="start-card" href="#/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
+    `<a class="start-card" href="/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>33 temati un vairāk nekā 300 nodarbību 8.–12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
+    `<a class="start-card" href="/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
+    `<a class="start-card" href="/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
     '<section class="start-section start-about">' +
     '<div class="start-about-copy">' +
@@ -159,8 +159,8 @@ function renderStartView(root: HTMLElement): void {
     '</div></section>' +
     '<section class="start-cta-band">' +
     (loggedIn
-      ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="#/profils">Atvērt manu profilu</a>`
-      : '<div><h2>Gatavs sākt savā tempā?</h2><p>Pirmās tēmas un pamata simulācijas ir pieejamas bez maksas uzreiz.</p></div><a class="btn primary" href="#/konts">Pieteikties vai izveidot kontu</a>') +
+      ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
+      : '<div><h2>Gatavs sākt savā tempā?</h2><p>Pirmās tēmas un pamata simulācijas ir pieejamas bez maksas uzreiz. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>') +
     '</section>';
 }
 
@@ -184,7 +184,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     renderPricingView(secPro, { embedded: true });
 
     secPro.addEventListener('click', (e) => {
-      const link = (e.target as Element).closest('a[href="#/konts"]');
+      const link = (e.target as Element).closest('a[href="/konts"]');
       if (!link) return;
       e.preventDefault();
       secKonts.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -294,7 +294,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
   renderPricingView(secPro, { embedded: true });
 
   secPro.addEventListener('click', (e) => {
-    const link = (e.target as Element).closest('a[href="#/konts"]');
+    const link = (e.target as Element).closest('a[href="/konts"]');
     if (!link) return;
     e.preventDefault();
     if (secKonts.style.display === 'none') {
@@ -367,7 +367,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
         '<div class="row"><button class="btn danger sm" id="rs-yes">Jā, dzēst visu</button><button class="btn sm" id="rs-no">Atcelt</button></div>';
       $<HTMLButtonElement>('#rs-yes', resetWrap)!.onclick = () => {
         store.reset();
-        location.hash = '#/sakums';
+        iet('/');
         location.reload();
       };
       $<HTMLButtonElement>('#rs-no', resetWrap)!.onclick = () => {
@@ -434,6 +434,13 @@ const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiVi
 const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
 const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
 
+function renderNotFound(root: HTMLElement): void {
+  document.title = 'Lapa nav atrasta – Physix';
+  root.innerHTML =
+    '<div class="page-head"><h1>Lapa nav atrasta</h1><p>Šāda lapa neeksistē vai ir pārvietota.</p></div>' +
+    '<div class="row"><a class="btn primary" href="/kurss">Uz nodarbībām</a><a class="btn" href="/">Uz sākumu</a></div>';
+}
+
 const routes: Record<string, ViewFn> = {
   sakums: renderStartView,
   temas: renderKursiView,
@@ -470,9 +477,11 @@ export function route(): void {
     }
     cleanup = null;
   }
-  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const parts = location.pathname.replace(/^\/|\/$/g, '').split('/').map(decodeURIComponent);
   const name = parts[0] || 'sakums';
-  const viewFn = name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderStartView : routes[name] || renderStartView;
+  const viewFn = name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderStartView : routes[name] || renderNotFound;
+  document.title = 'Physix – fizikas mācību platforma';
+  $<HTMLLinkElement>('link[rel="canonical"]')!.href = location.origin + location.pathname;
 
   document.body.classList.toggle('is-start-page', viewFn === renderStartView);
   syncAdminNav();
@@ -518,7 +527,18 @@ export function initApp(): void {
   });
   $('#scrim')?.addEventListener('click', closeMenu);
 
-  window.addEventListener('hashchange', route);
+  // vecās #/ saites (grāmatzīmes, e-pasti) pārvērš par parastiem URL
+  if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
+  window.addEventListener('popstate', route);
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a');
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const h = a.getAttribute('href');
+    if (!h?.startsWith('/') || h.startsWith('//') || h.startsWith('/api/') || a.target || a.hasAttribute('download')) return;
+    e.preventDefault();
+    if (h !== location.pathname) iet(h);
+    else closeMenu();
+  });
   route();
   initCookieBanner();
   initAccountSyncBackground();

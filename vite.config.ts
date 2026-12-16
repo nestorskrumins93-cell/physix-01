@@ -27,6 +27,31 @@ export default defineConfig(() => {
           }
         },
       },
+      {
+        // sitemap.xml no kursu failiem un simulācijām, lai Google atrod visas lapas
+        name: 'sitemap',
+        apply: 'build',
+        closeBundle(): void {
+          const lasit = (f: string) => fs.readFileSync(path.resolve(__dirname, f), 'utf8');
+          const celi = ['/', '/kurss', '/simulacijas', '/eksameni', '/noteikumi', '/privatums', '/sikdatnes'];
+          for (const f of fs.readdirSync(path.resolve(__dirname, 'src/kursi')).sort()) {
+            const id = f.replace(/\.md$/, '');
+            const skaits = (lasit(`src/kursi/${f}`).match(/\n### /g) || []).length;
+            celi.push(`/kurss/${id}`, ...Array.from({ length: skaits }, (_, j) => `/kurss/${id}/${j}`));
+          }
+          const simId = [...lasit('src/modules/sims.ts').matchAll(/^ {4}id: '([\w-]+)'/gm)].map((m) => m[1]);
+          for (const f of fs.readdirSync(path.resolve(__dirname, 'src/simulacijas'))) {
+            const m = lasit(`src/simulacijas/${f}`).match(/^ {2}id: '([\w-]+)'/m);
+            if (m) simId.push(m[1]);
+          }
+          celi.push(...simId.map((id) => `/simulacijas/${id}`));
+          const xml = celi.map((c) => `  <url><loc>https://physixlv.com${c}</loc></url>`).join('\n');
+          fs.writeFileSync(
+            path.resolve(__dirname, 'dist/sitemap.xml'),
+            `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`,
+          );
+        },
+      },
     ],
     resolve: {
       alias: {

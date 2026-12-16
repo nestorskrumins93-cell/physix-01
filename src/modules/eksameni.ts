@@ -108,7 +108,7 @@ function saraksts(root: HTMLElement): void {
     KLASES.map((kl) => {
       const nr = klasesNr(kl);
       const n = KURSI.filter((k) => k[1] === kl).length;
-      return `<a class="card link glow" href="#/eksameni/${nr}"><h2>${kl}</h2><p class="muted">${n} temati</p><small>${labakais(nr)}</small></a>`;
+      return `<a class="card link glow" href="/eksameni/${nr}"><h2>${kl}</h2><p class="muted">${n} temati</p><small>${labakais(nr)}</small></a>`;
     }).join('') +
     '</div>';
 }
@@ -121,16 +121,16 @@ async function klase(root: HTMLElement, nr: string): Promise<void> {
   const dati = await ielasit(temati.map((k) => k[0]));
   const kopa = dati.reduce((s, d) => s + d.j.length, 0);
   root.innerHTML =
-    `<div class="crumbs"><a href="#/eksameni">Eksāmeni</a> / ${kl}</div>` +
+    `<div class="crumbs"><a href="/eksameni">Eksāmeni</a> / ${kl}</div>` +
     `<div class="page-head"><h1>${kl}</h1></div>` +
-    `<a class="card link glow tagad" href="#/eksameni/${nr}/visi"><small class="muted">Klases eksāmens</small><h2>${Math.min(20, kopa)} jautājumi no visiem tematiem</h2><small>${labakais(nr)}</small><br><span class="btn primary mt">Sākt eksāmenu</span></a>` +
+    `<a class="card link glow tagad" href="/eksameni/${nr}/visi"><small class="muted">Klases eksāmens</small><h2>${Math.min(20, kopa)} jautājumi no visiem tematiem</h2><small>${labakais(nr)}</small><br><span class="btn primary mt">Sākt eksāmenu</span></a>` +
     '<h2>Temata pārbaudes darbi</h2><div class="grid auto">' +
     temati
       .map(([id, , nos]) => {
         const n = dati.find((d) => d.id === id)!.j.length;
         return n < 3
           ? `<div class="card"><h3>${id} ${esc(nos)}</h3><p class="muted">Šim tematam vēl nav pietiekami daudz jautājumu.</p></div>`
-          : `<a class="card link" href="#/eksameni/${nr}/${id}"><h3>${id} ${esc(nos)}</h3><p class="muted">${Math.min(15, n)} jautājumi</p><small>${labakais(id)}</small></a>`;
+          : `<a class="card link" href="/eksameni/${nr}/${id}"><h3>${id} ${esc(nos)}</h3><p class="muted">${Math.min(15, n)} jautājumi</p><small>${labakais(id)}</small></a>`;
       })
       .join('') +
     '</div>';
@@ -157,7 +157,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   const parejie = jaukt(visiJ.filter((x) => !gruti.includes(x) && !/^(Jā|Nē)(?=[,.;\s]|$)/.test(x.a)));
   const izlase = jaukt([...jauni, ...[...gruti, ...parejie].slice(0, n - jauni.length)]);
   root.innerHTML =
-    `<div class="crumbs"><a href="#/eksameni">Eksāmeni</a> / <a href="#/eksameni/${nr}">${kl}</a></div>` +
+    `<div class="crumbs"><a href="/eksameni">Eksāmeni</a> / <a href="/eksameni/${nr}">${kl}</a></div>` +
     `<div class="page-head"><h1>${esc(virsraksts)}</h1><p class="muted">${izlase.length} jautājumi. Formulas nav dotas, skaitļi katrā mēģinājumā citi, katrai skaitliskai atbildei viens mēģinājums.</p><div id="eks-josla"></div></div>` +
     `<article class="card kurss-teksts"><ol class="eks-list">${izlase
       .map((x) => `<li>${marked.parseInline(x.q)} <span class="atb">(${esc(x.a)}.)</span></li>`)
@@ -176,7 +176,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
     saglabat(key, proc);
     el.querySelector<HTMLElement>('#eks-rez')!.innerHTML =
       `<div class="galvenais eks-gala"><h2>Rezultāts: ${pareizi} no ${izlase.length} (${proc}%)</h2><p>Atzīme: <b>${atzime(proc)}</b><i class="sep"></i>${labakais(key)}</p>` +
-      `<a class="btn primary" href="#/eksameni/${nr}/${kas}?${Date.now()}">Mēģināt vēlreiz</a> <a class="btn" href="#/eksameni/${nr}">Uz ${nr}. klasi</a></div>`;
+      `<a class="btn primary" href="/eksameni/${nr}/${kas}?${Date.now()}">Mēģināt vēlreiz</a> <a class="btn" href="/eksameni/${nr}">Uz ${nr}. klasi</a></div>`;
     el.querySelector('#eks-rez')!.scrollIntoView({ behavior: 'smooth' });
   };
   el.addEventListener('atbildets', atjaunot);

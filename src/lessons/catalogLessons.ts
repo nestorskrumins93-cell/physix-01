@@ -1450,7 +1450,7 @@ function renderPart(
     '</div>';
 
   const simBanner = part.sim
-    ? `<div class="card glow row between mt"><div><b>Interaktīvā laboratorija</b><p class="muted" style="margin:2px 0 0">Pārbaudi šīs nodaļas likumus kustībā!</p></div><a class="btn primary sm" href="#/simulacijas/${esc(part.sim.id)}">${esc(part.sim.label)}</a></div>`
+    ? `<div class="card glow row between mt"><div><b>Interaktīvā laboratorija</b><p class="muted" style="margin:2px 0 0">Pārbaudi šīs nodaļas likumus kustībā!</p></div><a class="btn primary sm" href="/simulacijas/${esc(part.sim.id)}">${esc(part.sim.label)}</a></div>`
     : '';
 
   const formattedAns = part.uzdevums.atbilde
@@ -1474,7 +1474,7 @@ function renderPart(
       (done
         ? '<span class="tag good">✓ Tēma pabeigta</span>'
         : '<button class="btn primary" id="fin-topic">✓ Pabeigt tēmu</button>') +
-      '<a class="btn" href="#/eksameni">Uz eksāmeniem</a>' +
+      '<a class="btn" href="/eksameni">Uz eksāmeniem</a>' +
       '</div></div>'
     : '';
 

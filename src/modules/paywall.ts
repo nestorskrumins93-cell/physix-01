@@ -76,8 +76,8 @@ export function renderPaywallGate(opts: {
     (opts.preview ? `<div class="formula" style="margin-bottom:14px">${esc(opts.preview)}</div>` : '') +
     `<ul class="paywall-list">${features.map((f) => `<li>✓ ${esc(f)}</li>`).join('')}</ul>` +
     '<div class="row mt" style="justify-content:center">' +
-    `<a class="btn primary" href="#/abonements">${icon('diamond', 16)} Atbloķēt ar Physix Pro</a>` +
-    (accountLoggedIn ? '' : `<a class="btn" href="#/konts">${icon('user', 16)} Pieteikties kontā</a>`) +
+    `<a class="btn primary" href="/abonements">${icon('diamond', 16)} Atbloķēt ar Physix Pro</a>` +
+    (accountLoggedIn ? '' : `<a class="btn" href="/konts">${icon('user', 16)} Pieteikties kontā</a>`) +
     '</div></div>'
   );
 }
@@ -116,7 +116,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
       accountLoggedIn && !supabasePremium
         ? `<button class="btn sm" id="refresh-sub">${icon('refresh', 14)} Pārbaudīt statusu</button>`
         : ''
-    }${accountLoggedIn ? '' : `<a class="btn sm primary" href="#/konts">${icon('user', 14)} Pieteikties kontā</a>`}</div></div>` +
+    }${accountLoggedIn ? '' : `<a class="btn sm primary" href="/konts">${icon('user', 14)} Pieteikties kontā</a>`}</div></div>` +
     '<div class="grid cols-2 mt2">' +
     '<div class="card plan-card">' +
     '<span class="tag">Elastīgs</span>' +
@@ -144,7 +144,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     '<tr><td>Interaktīvās simulācijas</td><td>4 pamata</td><td>✓ Visas 9</td></tr>' +
     '<tr><td>Testu grūtības pakāpes</td><td>Viegla</td><td>✓ Viegla, Vidēja, Grūta</td></tr>' +
     '<tr><td>Simulāciju kalkulators un skolotājs</td><td>✓ Iekļauts</td><td>✓ Iekļauts</td></tr></table></div>' +
-    '<p class="muted center mt" style="font-size:.84rem">Visas cenas norādītas EUR. Atceļams jebkurā brīdī. Iegādājoties <b>Physix Pro</b>, piemērojami <a href="#/noteikumi">lietošanas noteikumi</a> (t.sk. ES 14 dienu atteikuma tiesību nosacījumi digitālajam saturam), <a href="#/privatums">privātuma politika</a> un <a href="#/sikdatnes">sīkdatņu politika</a>.</p>';
+    '<p class="muted center mt" style="font-size:.84rem">Visas cenas norādītas EUR. Atceļams jebkurā brīdī. Iegādājoties <b>Physix Pro</b>, piemērojami <a href="/noteikumi">lietošanas noteikumi</a> (t.sk. ES 14 dienu atteikuma tiesību nosacījumi digitālajam saturam), <a href="/privatums">privātuma politika</a> un <a href="/sikdatnes">sīkdatņu politika</a>.</p>';
 
   const msg = $<HTMLElement>('#checkout-msg', root)!;
 
@@ -161,7 +161,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
         '<h3>Vispirms piesakies kontā</h3>' +
         '<p class="muted">Lai pēc pirkuma JA Latvia katalogā Physix Pro tiktu aktivizēts tavā kontā, vispirms piesakies vai izveido kontu. ' +
         'Vari arī doties uz katalogu uzreiz un pirkumā norādīt to pašu e-pastu, ar kuru reģistrēsies.</p>' +
-        `<div class="row mt"><a class="btn primary" href="#/konts">${icon('user', 16)} Pieteikties kontā</a>` +
+        `<div class="row mt"><a class="btn primary" href="/konts">${icon('user', 16)} Pieteikties kontā</a>` +
         `<a class="btn" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Pirkt JA Latvia katalogā (${esc(planLabel)})</a>` +
         '</div></div>';
       msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

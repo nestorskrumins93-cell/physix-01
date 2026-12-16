@@ -2,7 +2,7 @@ import { $, esc } from '../core/store';
 
 const COOKIE_KEY = 'physix:cookie_notice';
 const CONTACT_EMAIL = 'nestorskrumins93@gmail.com';
-const SITE_URL = 'https://physix-01-two.vercel.app';
+const SITE_URL = 'https://physixlv.com';
 
 export function renderTermsView(root: HTMLElement): void {
   root.innerHTML =
@@ -25,7 +25,7 @@ export function renderTermsView(root: HTMLElement): void {
     '<p>Visi mācību materiāli, simulācijas un platformas kods ir paredzēti personīgai mācīšanās vai skolotāju mācību darba lietošanai. Aizliegts automātiski kopēt, pārdot tālāk vai bojāt platformas darbību.</p>' +
     '<h2>6. Kontakti</h2>' +
     '<p>Jautājumos par noteikumiem, maksājumiem vai atbalstu raksti uz: <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</p>' +
-    '<p class="mt"><a href="#/privatums">Privātuma politika</a><i class="sep" aria-hidden="true"></i><a href="#/sikdatnes">Sīkdatņu politika</a></p>' +
+    '<p class="mt"><a href="/privatums">Privātuma politika</a><i class="sep" aria-hidden="true"></i><a href="/sikdatnes">Sīkdatņu politika</a></p>' +
     '</div>';
 }
 
@@ -43,12 +43,12 @@ export function renderPrivacyView(root: HTMLElement): void {
     '<li><b>Apmaksas dati:</b> Abonementa pirkums un apmaksa notiek ārējā platformā <b>JA Latvia</b> (<code>jalatvia.lv/katalogs/physix</code>). Physix nekad neredz un neglabā tavas bankas kartes datus — mēs saņemam tikai pasūtījuma apstiprinājumu, lai aktivizētu Pro piekļuvi tavam e-pastam.</li>' +
     '</ul>' +
     '<h2>3. Datu apstrādes pamats un partneri</h2>' +
-    '<p>Datus apstrādājam līguma izpildei (konta un mācību progresa nodrošināšanai) un pamatotām interesēm (pakalpojuma drošībai). Dati var tikt apstrādāti pie šādiem uzticamiem pakalpojumu sniedzējiem: <b>Vercel</b> (vietnes mitināšana), <b>Supabase</b> (autentifikācija un datubāze), <b>JA Latvia</b> (katalogs un pasūtījumu apstrāde) un <b>Google Fonts</b> (burtveidolu ielāde).</p>' +
+    '<p>Datus apstrādājam līguma izpildei (konta un mācību progresa nodrošināšanai) un pamatotām interesēm (pakalpojuma drošībai). Dati var tikt apstrādāti pie šādiem uzticamiem pakalpojumu sniedzējiem: <b>Vercel</b> (vietnes mitināšana), <b>Supabase</b> (autentifikācija un datubāze), <b>JA Latvia</b> (katalogs un pasūtījumu apstrāde) un <b>PhET, Kolorādo Universitāte</b> (dažās nodarbībās iegultās simulācijas, kas tiek ielādētas no phet.colorado.edu). Burtveidoli un bibliotēkas tiek ielādētas no Physix servera, nevis no trešajām pusēm.</p>' +
     '<h2>4. Glabāšanas ilgums un tavas tiesības</h2>' +
     '<p>Konta datus glabājam tik ilgi, kamēr konts ir aktīvs. Tev saskaņā ar VDAR ir tiesības piekļūt saviem datiem, tos labot, eksportēt vai pieprasīt dzēšanu. Lai dzēstu savu kontu un visus mākoņa datus, raksti uz <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a> no sava reģistrētā e-pasta.</p>' +
     '<h2>5. Bērnu privātums</h2>' +
     '<p>Konta izveide paredzēta lietotājiem no 13 gadu vecuma (vai ar vecāku/aizbildņu piekrišanu atbilstoši attiecīgās ES dalībvalsts likumiem).</p>' +
-    '<p class="mt"><a href="#/noteikumi">Lietošanas noteikumi</a><i class="sep" aria-hidden="true"></i><a href="#/sikdatnes">Sīkdatņu politika</a></p>' +
+    '<p class="mt"><a href="/noteikumi">Lietošanas noteikumi</a><i class="sep" aria-hidden="true"></i><a href="/sikdatnes">Sīkdatņu politika</a></p>' +
     '</div>';
 }
 
@@ -102,13 +102,10 @@ export function initCookieBanner(forceShow = false): void {
   banner.setAttribute('aria-label', 'Sīkdatņu un vietējās krātuves paziņojums');
   banner.innerHTML =
     '<div class="cookie-text">' +
-    '<b>Sīkdatnes un vietējā krātuve:</b> Physix izmanto tikai nepieciešamo pārlūka krātuvi progresa, iestatījumu un konta sesijas saglabāšanai — bez reklāmu vai izsekošanas sīkdatnēm. ' +
-    '<a href="#/sikdatnes">Uzzināt vairāk</a><i class="sep" aria-hidden="true"></i><a href="#/privatums">Privātums</a><i class="sep" aria-hidden="true"></i><a href="#/noteikumi">Noteikumi</a>' +
+    'Physix glabā tikai progresu un iestatījumus tavā pārlūkā — bez izsekošanas. ' +
+    '<a href="/sikdatnes">Vairāk</a><a href="/privatums">Privātums</a>' +
     '</div>' +
-    '<div class="row" style="flex-wrap:nowrap">' +
-    '<button type="button" class="btn sm" id="cookie-essential">Tikai nepieciešamās</button>' +
-    '<button type="button" class="btn sm primary" id="cookie-accept">Sapratu</button>' +
-    '</div>';
+    '<button type="button" class="btn sm primary" id="cookie-accept">Sapratu</button>';
 
   const close = (choice: string) => {
     try {
@@ -119,7 +116,6 @@ export function initCookieBanner(forceShow = false): void {
     banner.remove();
   };
 
-  banner.querySelector('#cookie-essential')?.addEventListener('click', () => close('essential'));
   banner.querySelector('#cookie-accept')?.addEventListener('click', () => close('accepted'));
   document.body.appendChild(banner);
 }
