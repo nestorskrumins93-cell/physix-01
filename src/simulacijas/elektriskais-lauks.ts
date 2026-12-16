@@ -1,7 +1,7 @@
 import { icon } from '../core/icons';
 import { fmt } from '../core/store';
 import type { Palette, SimDef, SimEqFn } from '../types';
-import { arrow, dot, line, text, zin as zinS } from './zimet';
+import { PI, arrow, dot, likne, line, text, zin as zinS } from './zimet';
 
 // Elektriskais lauks: Kulona likums divu lādiņu laukā un plakans kondensators.
 
@@ -24,7 +24,7 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
   id: 'elektriskais-lauks',
   icon: icon('bolt', 24),
   title: 'Elektriskais lauks un kondensators',
-  desc: 'Maini lādiņus un attālumu – redzi Kulona spēku un lauka bultas. Kondensatora režīmā maini klājumu laukumu, attālumu un dielektriķi.',
+  desc: 'Maini lādiņus un attālumu – redzi Kulona spēku, spēka līnijas un potenciālu. Kondensatora režīmā maini klājumu laukumu, attālumu un dielektriķi.',
   theory: 'F = k·|q₁q₂| / (ε·r²) · E = U / d · C = εε₀S / d · W = CU² / 2',
   free: true,
   bezLaika: true,
@@ -72,7 +72,7 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
     if (p.rezims === 'kond') {
       const { E, q } = kond(p);
       const dala = p.U > 0 ? 1 - Math.exp(-st.t / 0.8) : 0; // kondensators lādējas
-      const gap = 30 + Math.min(1, Math.log10(1 + p.d) / 2) * 150,
+      const gap = 80 + Math.min(1, Math.log10(1 + p.d) / 2) * 150,
         pl = 50 + Math.min(1, Math.log10(p.S) / 4) * 100;
       const x1 = W / 2 - gap / 2,
         x2 = W / 2 + gap / 2,
@@ -107,6 +107,38 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       }
       line(ctx, x1, y0, x1, y0 + pl, c.bad, 6);
       line(ctx, x2, y0, x2, y0 + pl, c.accent, 6);
+      const eps = EPS[p.vide][1];
+      // ekvipotenciālās virsmas starp klājumiem (+ klājumam potenciāls U, − klājumam 0)
+      if (dala > 0.98 && p.U > 0) {
+        ctx.setLineDash([3, 4]);
+        for (let k = 1; k < 4; k++) {
+          const x = x1 + (gap * k) / 4;
+          line(ctx, x, y0, x, y0 + pl, c.muted, 1);
+          text(ctx, `${sk(p.U * (1 - k / 4))} V`, x, y0 - 6, c.muted, 10, 'center');
+        }
+        ctx.setLineDash([]);
+      }
+      // dielektriķa molekulas polarizējas: + gals pret − klājumu
+      if (eps > 1) {
+        const kol = Math.max(1, Math.floor(gap / 24)), rin = Math.max(1, Math.floor(pl / 22));
+        for (let i = 0; i < kol; i++)
+          for (let j = 0; j < rin; j++) {
+            const mx = x1 + ((i + 0.5) * gap) / kol, my = y0 + ((j + 0.5) * pl) / rin;
+            const a = (1 - dala) * ((i * 7 + j * 3) % 6); // nesakārtoti, līdz lauks tās pagriež
+            const dx = Math.cos(a) * 4, dy = Math.sin(a) * 4;
+            dot(ctx, mx - dx, my - dy, 2.2, c.accent);
+            dot(ctx, mx + dx, my + dy, 2.2, c.bad);
+          }
+      }
+      // elektrons starp klājumiem paātrinās uz + klājumu: F = e·E
+      if (dala > 0.98 && p.U > 0 && gap > 40) {
+        const T = 1.6, tau = (st.t % T) / T;
+        const ex = x2 - 8 - (gap - 16) * tau * tau, ey = y0 + pl * 0.5;
+        dot(ctx, ex, ey, 5, c.accent);
+        text(ctx, '−', ex, ey + 4, '#fff', 10, 'center');
+        arrow(ctx, ex - 7, ey, ex - 30, ey, c.good, 2.5);
+        text(ctx, 'F = e·E', ex, ey - 10, c.good, 10, 'center');
+      }
       const n = Math.max(2, Math.min(10, Math.round(pl / 16)));
       const redz = Math.round(n * dala);
       for (let i = 0; i < n; i++) {
@@ -132,23 +164,50 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       [ax, p.q1],
       [bx, p.q2],
     ];
-    for (let gx = 20; gx < W; gx += 34)
-      for (let gy = 16; gy < H; gy += 30) {
-        let ex = 0,
-          ey = 0;
-        for (const [x, qq] of q) {
-          const dx = gx - x,
-            dy = gy - y,
-            r2 = dx * dx + dy * dy + 100;
-          ex += (qq * dx) / r2 ** 1.5;
-          ey += (qq * dy) / r2 ** 1.5;
-        }
-        const m = Math.hypot(ex, ey);
-        if (m < 1e-9) continue;
-        const a = Math.min(1, Math.sqrt(m) * 4);
-        ctx.globalAlpha = 0.35 + 0.65 * a;
-        arrow(ctx, gx - (ex / m) * 7, gy - (ey / m) * 7, gx + (ex / m) * 7, gy + (ey / m) * 7, c.muted, 1.2);
+    const maxQ = Math.max(Math.abs(p.q1), Math.abs(p.q2)) || 1;
+    const lauks = (gx: number, gy: number) => {
+      let ex = 0, ey = 0, fi = 0;
+      for (const [x, qq] of q) {
+        const dx = gx - x, dy = gy - y, r = Math.sqrt(dx * dx + dy * dy + 100);
+        ex += (qq * dx) / r ** 3;
+        ey += (qq * dy) / r ** 3;
+        fi += qq / r;
       }
+      return [ex, ey, (fi / maxQ) * 30];
+    };
+    // potenciāls φ: sarkans ap +, zils ap −
+    for (let gx = 0; gx < W; gx += 8)
+      for (let gy = 0; gy < H; gy += 8) {
+        const fi = lauks(gx + 4, gy + 4)[2];
+        if (Math.abs(fi) < 0.03) continue;
+        ctx.fillStyle = fi > 0 ? c.bad : c.accent;
+        ctx.globalAlpha = Math.min(0.3, Math.abs(fi) * 0.3);
+        ctx.fillRect(gx, gy, 8, 8);
+      }
+    ctx.globalAlpha = 0.75;
+    // spēka līnijas: no lielākā lādiņa (pretēji lādiņi) vai no abiem (vienādi lādiņi)
+    const pretejie = p.q1 * p.q2 < 0;
+    q.forEach(([x0, q0], i) => {
+      if (!q0 || (pretejie && Math.abs(q0) < Math.abs(q[1 - i][1]))) return;
+      const zime = Math.sign(q0), skaits = Math.max(4, Math.round((14 * Math.abs(q0)) / maxQ));
+      for (let l = 0; l < skaits; l++) {
+        const leņķis = (2 * PI * (l + 0.5)) / skaits;
+        const pts: [number, number][] = [[x0 + Math.cos(leņķis) * 16, y + Math.sin(leņķis) * 16]];
+        for (let k = 0; k < 400; k++) {
+          const [lx, ly] = pts[pts.length - 1];
+          const [ex, ey] = lauks(lx, ly), m = Math.hypot(ex, ey);
+          if (!m) break;
+          pts.push([lx + (zime * 4 * ex) / m, ly + (zime * 4 * ey) / m]);
+          if (lx < -20 || lx > W + 20 || ly < -20 || ly > H + 20 || q.some(([qx, qq], j) => j !== i && qq && Math.hypot(lx - qx, ly - y) < 14)) break;
+        }
+        likne(ctx, pts, c.warn, 1.2);
+        // bulta rāda lauka virzienu (no + uz −)
+        if (pts.length > 32) {
+          const [[ax, ay], [bx, by]] = zime > 0 ? [pts[30], pts[31]] : [pts[31], pts[30]];
+          arrow(ctx, ax, ay, bx, by, c.warn, 1.2);
+        }
+      }
+    });
     ctx.globalAlpha = 1;
     const F = kulons({ ...p, r: st.r });
     const garums = Math.min(100, 30 + Math.log10(1 + F) * 25);
@@ -185,6 +244,7 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
         ['Lādiņš q', `${zin(q)} C`],
         ['Lauka intensitāte E', `${zin(E)} V/m`],
         ['Enerģija W', `${zin(W)} J`],
+        ['Spēks uz elektronu F = e·E', `${zin(1.6e-19 * E)} N`],
       ];
     }
     return [
