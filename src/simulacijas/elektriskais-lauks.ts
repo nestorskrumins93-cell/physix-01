@@ -18,13 +18,27 @@ export function kond(p: any) {
 }
 // pārbaude: 100 cm², 1 mm, gaiss → C = 8,85·10⁻¹¹ F
 console.assert(Math.abs(kond({ vide: 'gaiss', S: 100, d: 1, U: 1 }).C - 8.85e-11) < 1e-14);
+// Attālums r (cm) ↔ pikseļi uz ekrāna: pie 1 cm lodītes (r = 14 px) saskaras
+const attPx = (r: number) => 28 + (332 * (r - 1)) / (r + 29);
+const attCm = (px: number) => {
+  const a = Math.min(355, Math.max(28, px));
+  return (332 + 29 * (a - 28)) / (360 - a);
+};
+type St = { t: number; r: number; v: number; poz: number[] | null; vilk: number };
+/** Lādiņu centri pikseļos: simetriski ap viduspunktu pa savienojošo taisni. */
+function pozicijas(st: St, W: number, H: number): [number, number][] {
+  const [x1, y1, x2, y2] = st.poz ?? [W / 2 - 1, H / 2, W / 2 + 1, H / 2];
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, l = Math.hypot(x2 - x1, y2 - y1) || 1;
+  const ux = (x2 - x1) / l, uy = (y2 - y1) / l, a = attPx(st.r) / 2;
+  return [[mx - ux * a, my - uy * a], [mx + ux * a, my + uy * a]];
+}
 const kulons = (p: any) => (K * Math.abs(p.q1 * p.q2) * 1e-12) / (EPS[p.vide][1] * (p.r / 100) ** 2);
 
-const sim: SimDef<{ t: number; r: number; v: number }> = {
+const sim: SimDef<St> = {
   id: 'elektriskais-lauks',
   icon: icon('bolt', 24),
   title: 'Elektriskais lauks un kondensators',
-  desc: 'Maini lādiņus un attālumu – redzi Kulona spēku, spēka līnijas un potenciālu. Kondensatora režīmā maini klājumu laukumu, attālumu un dielektriķi.',
+  desc: 'Velc lādiņus ar peli vai pirkstu, maini to lielumu – redzi Kulona spēku, spēka līnijas un potenciālu. Kondensatora režīmā maini klājumu laukumu, attālumu un dielektriķi.',
   theory: 'F = k·|q₁q₂| / (ε·r²) · E = U / d · C = εε₀S / d · W = CU² / 2',
   free: true,
   bezLaika: true,
@@ -53,10 +67,10 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
     { id: 'd', label: 'Attālums starp klājumiem d', unit: 'mm', min: 0.1, max: 100, step: 0.1, value: 1 },
     { id: 'U', label: 'Spriegums U', unit: 'V', min: 0, max: 10000, step: 10, value: 100 },
   ],
-  reset: (p) => ({ t: 0, r: p.r, v: 0 }),
+  reset: (p) => ({ t: 0, r: p.r, v: 0, poz: null, vilk: -1 }),
   step(st, p, dt) {
     st.t += dt;
-    if (p.rezims === 'kond' || st.t < 0.6 || !(p.q1 * p.q2)) return;
+    if (p.rezims === 'kond' || st.t < 0.6 || !(p.q1 * p.q2) || st.vilk >= 0) return;
     // lādiņi kustas Kulona spēka ietekmē (paātrinājums ~ 1/r²); laika mērogs izvēlēts, lai kustība ilgst ~2 s
     const a = 0.31 * p.r * (p.r / st.r) ** 2 * (p.q1 * p.q2 < 0 ? -1 : 1);
     st.v += a * dt;
@@ -67,7 +81,31 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       st.v = 0;
     }
   },
-  isIdle: (st, p) => (p.rezims === 'kond' ? st.t > 5 : st.t > 0.6 && (st.v === 0 || !(p.q1 * p.q2))),
+  isIdle: (st, p) => (p.rezims === 'kond' ? st.t > 5 : st.vilk < 0 && st.t > 0.6 && (st.v === 0 || !(p.q1 * p.q2))),
+  // Lādiņus var pārvilkt ar peli vai pirkstu; pēc atlaišanas tie atkal kustas Kulona spēka ietekmē
+  pointer(st, p, tips, x, y, W, H) {
+    if (p.rezims === 'kond') return false;
+    const poz = pozicijas(st, W, H);
+    if (tips === 'down') {
+      st.vilk = poz.findIndex(([qx, qy]) => Math.hypot(x - qx, y - qy) < 24);
+      if (st.vilk < 0) return false;
+      st.poz = poz.flat();
+      st.v = 0;
+      return true;
+    }
+    if (st.vilk < 0) return false;
+    if (tips === 'up') {
+      st.vilk = -1;
+      st.t = 0;
+      return true;
+    }
+    const cits = poz[1 - st.vilk];
+    const jauns: [number, number] = [Math.min(W - 16, Math.max(16, x)), Math.min(H - 16, Math.max(16, y))];
+    const pari = st.vilk === 0 ? [jauns, cits] : [cits, jauns];
+    st.poz = pari.flat();
+    st.r = attCm(Math.hypot(pari[1][0] - pari[0][0], pari[1][1] - pari[0][1]));
+    return true;
+  },
   draw(ctx, W, H, p, st, c: Palette) {
     if (p.rezims === 'kond') {
       const { E, q } = kond(p);
@@ -156,18 +194,13 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       return;
     }
     // divi lādiņi kustas: pretēji pievelkas, vienādi atgrūžas
-    const att = 28 + (332 * (st.r - 1)) / (st.r + 29); // pie 1 cm lodītes (r = 14 px) saskaras
-    const ax = W / 2 - att / 2,
-      bx = W / 2 + att / 2;
-    const y = H / 2;
-    const q = [
-      [ax, p.q1],
-      [bx, p.q2],
-    ];
+    const q: [number, number, number][] = pozicijas(st, W, H).map(([x, y], i) => [x, y, i ? p.q2 : p.q1]);
+    // atgrūšanās apstājas pie audekla malas (step nezina audekla izmēru)
+    if (st.v > 0 && q.some(([x, y]) => x < 14 || x > W - 14 || y < 14 || y > H - 14)) st.v = 0;
     const maxQ = Math.max(Math.abs(p.q1), Math.abs(p.q2)) || 1;
     const lauks = (gx: number, gy: number) => {
       let ex = 0, ey = 0, fi = 0;
-      for (const [x, qq] of q) {
+      for (const [x, y, qq] of q) {
         const dx = gx - x, dy = gy - y, r = Math.sqrt(dx * dx + dy * dy + 100);
         ex += (qq * dx) / r ** 3;
         ey += (qq * dy) / r ** 3;
@@ -187,18 +220,18 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
     ctx.globalAlpha = 0.75;
     // spēka līnijas: no lielākā lādiņa (pretēji lādiņi) vai no abiem (vienādi lādiņi)
     const pretejie = p.q1 * p.q2 < 0;
-    q.forEach(([x0, q0], i) => {
-      if (!q0 || (pretejie && Math.abs(q0) < Math.abs(q[1 - i][1]))) return;
+    q.forEach(([x0, y0, q0], i) => {
+      if (!q0 || (pretejie && Math.abs(q0) < Math.abs(q[1 - i][2]))) return;
       const zime = Math.sign(q0), skaits = Math.max(4, Math.round((14 * Math.abs(q0)) / maxQ));
       for (let l = 0; l < skaits; l++) {
         const leņķis = (2 * PI * (l + 0.5)) / skaits;
-        const pts: [number, number][] = [[x0 + Math.cos(leņķis) * 16, y + Math.sin(leņķis) * 16]];
+        const pts: [number, number][] = [[x0 + Math.cos(leņķis) * 16, y0 + Math.sin(leņķis) * 16]];
         for (let k = 0; k < 400; k++) {
           const [lx, ly] = pts[pts.length - 1];
           const [ex, ey] = lauks(lx, ly), m = Math.hypot(ex, ey);
           if (!m) break;
           pts.push([lx + (zime * 4 * ex) / m, ly + (zime * 4 * ey) / m]);
-          if (lx < -20 || lx > W + 20 || ly < -20 || ly > H + 20 || q.some(([qx, qq], j) => j !== i && qq && Math.hypot(lx - qx, ly - y) < 14)) break;
+          if (lx < -20 || lx > W + 20 || ly < -20 || ly > H + 20 || q.some(([qx, qy, qq], j) => j !== i && qq && Math.hypot(lx - qx, ly - qy) < 14)) break;
         }
         likne(ctx, pts, c.warn, 1.2);
         // bulta rāda lauka virzienu (no + uz −)
@@ -212,9 +245,11 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
     const F = kulons({ ...p, r: st.r });
     const garums = Math.min(100, 30 + Math.log10(1 + F) * 25);
     const pievelk = p.q1 * p.q2 < 0;
-    q.forEach(([x, qq], i) => {
-      const virz = (i ? -1 : 1) * (pievelk ? 1 : -1);
-      if (qq && p.q1 * p.q2 && !(pievelk && st.v === 0 && st.t > 0.6)) arrow(ctx, x + virz * 14, y, x + virz * (14 + garums), y, c.warn, 3);
+    const [[ax, ay], [bx, by]] = q, l = Math.hypot(bx - ax, by - ay) || 1;
+    q.forEach(([x, y, qq], i) => {
+      // spēks vērsts pa savienojošo taisni: uz otru lādiņu (pievelkas) vai prom (atgrūžas)
+      const virz = (i ? -1 : 1) * (pievelk ? 1 : -1), ux = (virz * (bx - ax)) / l, uy = (virz * (by - ay)) / l;
+      if (qq && p.q1 * p.q2 && !(pievelk && st.v === 0 && st.t > 0.6)) arrow(ctx, x + ux * 14, y + uy * 14, x + ux * (14 + garums), y + uy * (14 + garums), c.warn, 3);
       dot(ctx, x, y, 14, qq > 0 ? c.bad : qq < 0 ? c.accent : c.muted);
       text(ctx, qq > 0 ? '+' : qq < 0 ? '−' : '0', x, y + 5, '#fff', 16, 'center');
       text(ctx, `${fmt(qq)} μC`, x + (i ? -10 : 10), y + 32, c.text, 12, i ? 'left' : 'right');
@@ -236,7 +271,7 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       'center',
     );
   },
-  read(p) {
+  read(p, st) {
     if (p.rezims === 'kond') {
       const { C, q, E, W } = kond(p);
       return [
@@ -248,15 +283,17 @@ const sim: SimDef<{ t: number; r: number; v: number }> = {
       ];
     }
     return [
-      ['Kulona spēks F', `${zin(kulons(p))} N`],
+      ['Attālums r', `${sk(st.r)} cm`],
+      ['Kulona spēks F', `${zin(kulons({ ...p, r: st.r }))} N`],
       ['Mijiedarbība', p.q1 * p.q2 < 0 ? 'pievelkas' : p.q1 * p.q2 > 0 ? 'atgrūžas' : 'nav'],
-      ['Lauks pie q₂ no q₁', `${zin((K * Math.abs(p.q1) * 1e-6) / (EPS[p.vide][1] * (p.r / 100) ** 2))} N/C`],
+      ['Lauks pie q₂ no q₁', `${zin((K * Math.abs(p.q1) * 1e-6) / (EPS[p.vide][1] * (st.r / 100) ** 2))} N/C`],
     ];
   },
 };
 export default sim;
 
-export const formulas: SimEqFn = (p) => {
+export const formulas: SimEqFn = (p, st) => {
+  const r = st?.r ?? p.r;
   const e = EPS[p.vide][1];
   if (p.rezims === 'kond') {
     const { C, q, E, W } = kond(p);
@@ -271,7 +308,7 @@ export const formulas: SimEqFn = (p) => {
     [
       'Kulona likums',
       'F = k·|q₁·q₂| / (ε·r²)',
-      `F = 9·10⁹ · ${fmt(Math.abs(p.q1))}·10⁻⁶ · ${fmt(Math.abs(p.q2))}·10⁻⁶ / (${e} · ${zin(p.r / 100)}²) = ${zin(kulons(p))} N`,
+      `F = 9·10⁹ · ${fmt(Math.abs(p.q1))}·10⁻⁶ · ${fmt(Math.abs(p.q2))}·10⁻⁶ / (${e} · ${zin(r / 100)}²) = ${zin(kulons({ ...p, r }))} N`,
     ],
   ];
 };

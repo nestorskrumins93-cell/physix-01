@@ -150,6 +150,8 @@ export interface SimDef<S = Record<string, any>> {
   acc?: (p: any) => number;
   isIdle?: (st: S, p: any) => boolean;
   customMount?: (box: HTMLElement) => CleanupFn;
+  /** Peles / skāriena notikums uz audekla; true = stāvoklis mainīts, jāpārzīmē. */
+  pointer?: (st: S, p: any, tips: 'down' | 'move' | 'up', x: number, y: number, W: number, H: number) => boolean;
 }
 
 export type SimEqFn = (p: any, st: any) => [string, string, string][];

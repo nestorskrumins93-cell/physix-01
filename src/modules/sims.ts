@@ -962,6 +962,25 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
   };
   document.addEventListener('visibilitychange', onVis);
 
+  // Simulācijas, kurām ir pointer(), var vadīt ar peli vai pirkstu tieši uz audekla
+  const uzAudekla = (tips: 'down' | 'move' | 'up') => (e: PointerEvent) => {
+    const r = cv.getBoundingClientRect();
+    if (!sim.pointer!(st, p, tips, e.clientX - r.left, e.clientY - r.top, W, H)) return;
+    if (tips === 'down') cv.setPointerCapture(e.pointerId);
+    e.preventDefault();
+    renderResults(true);
+    drawOnce();
+    startLoop();
+  };
+  if (sim.pointer) {
+    cv.style.touchAction = 'none';
+    cv.style.cursor = 'grab';
+    cv.addEventListener('pointerdown', uzAudekla('down'));
+    cv.addEventListener('pointermove', uzAudekla('move'));
+    cv.addEventListener('pointerup', uzAudekla('up'));
+    cv.addEventListener('pointercancel', uzAudekla('up'));
+  }
+
   const onThemeChange = () => drawOnce();
   window.addEventListener('fz:theme', onThemeChange);
 
