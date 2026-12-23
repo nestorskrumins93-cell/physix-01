@@ -6,25 +6,7 @@ import type { LessonStep, TopicDef } from '../types';
 
 const NOZARES = ['mehānika', 'siltums', 'skaņa', 'gaisma', 'elektrība', 'magnētisms'];
 
-function record(name: string, res: QuizResultItem[]) {
-  const s = store.get();
-  const ok = res.filter((r) => r.ok).length;
-  const total = res.length;
-  const pct = Math.round((ok / total) * 100);
-  const now = new Date();
-  s.history.unshift({
-    date: `${now.toLocaleDateString('lv-LV')} ${now.toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' })}`,
-    name,
-    score: ok,
-    total,
-    pct,
-  });
-  s.history = s.history.slice(0, 30);
-  s.solved += ok;
-  s.bestTest = Math.max(s.bestTest, pct);
-  store.addXP(ok * 3 + (pct === 100 ? 10 : 0), 'tests');
-  return { ok, total, pct };
-}
+const record = (name: string, res: QuizResultItem[]) => store.addResult(name, res.filter((r) => r.ok).length, res.length);
 
 const steps: LessonStep[] = [
   /* 0 · Trīs jautājumi */

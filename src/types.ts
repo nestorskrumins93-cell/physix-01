@@ -26,6 +26,10 @@ export interface StoreState {
   xp: number;
   lessonSeen: Record<string, Record<number, boolean>>;
   completed: string[];
+  /** Pabeigtās nodarbības: "8.1/0". */
+  kursi: string[];
+  /** Labākais rezultāts (%) klases eksāmenā vai temata darbā. */
+  eksameni: Record<string, number>;
   visited: VisitedEntry[];
   lastTopic: string | null;
   lastStep: number;

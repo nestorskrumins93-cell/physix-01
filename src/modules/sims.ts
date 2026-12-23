@@ -1030,7 +1030,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
       `<div class="card">${renderPaywallGate({
         title: `Simulācija „${sim.title}”`,
         subtitle:
-          'Pirmās trīs simulācijas ir pieejamas bez maksas. Šī interaktīvā simulācija ar tiešsaistes formulām ir pieejama ar Physix Pro.',
+          'Šī simulācija ar formulām un aprēķiniem ir pieejama ar Physix Pro.',
         preview: sim.theory,
       })}</div>`;
     return;

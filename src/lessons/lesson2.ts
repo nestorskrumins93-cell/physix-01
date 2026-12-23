@@ -341,25 +341,8 @@ function generatorsIzmaina(): GasTask {
   };
 }
 
-function ierakstitRezultatu(nosaukums: string, rezultati: QuizResultItem[]) {
-  const s = store.get();
-  const pareizi = rezultati.filter((r) => r.ok).length;
-  const kopa = rezultati.length;
-  const proc = Math.round((pareizi / kopa) * 100);
-  const tagad = new Date();
-  s.history.unshift({
-    date: `${tagad.toLocaleDateString('lv-LV')} ${tagad.toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' })}`,
-    name: nosaukums,
-    score: pareizi,
-    total: kopa,
-    pct: proc,
-  });
-  s.history = s.history.slice(0, 30);
-  s.solved += pareizi;
-  s.bestTest = Math.max(s.bestTest, proc);
-  store.addXP(pareizi * 3 + (proc === 100 ? 10 : 0), 'tests');
-  return { ok: pareizi, total: kopa, pct: proc };
-}
+const ierakstitRezultatu = (nosaukums: string, rezultati: QuizResultItem[]) =>
+  store.addResult(nosaukums, rezultati.filter((r) => r.ok).length, rezultati.length);
 
 const TEMAS_ID = 'ideala-gaze';
 const mc = (q: string, options: string[], explain: string, tag: string): MCQuestion => ({ type: 'mc', q, options, explain, tag });

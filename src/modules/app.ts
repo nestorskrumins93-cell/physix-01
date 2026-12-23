@@ -1,7 +1,9 @@
 import { icon } from '../core/icons';
 import { $, $$, esc, iet, invalidatePalette, refreshSide, setAchievementsProvider, setRefreshSideHook, store, toast } from '../core/store';
 import { createAchievements } from '../data/questions';
+import { KURSI, NODARBIBU_SKAITS } from '../data/kursi-saraksts';
 import {
+  dzestMakoni,
   getUserEmail,
   initAccountSyncBackground,
   isAdmin,
@@ -10,9 +12,9 @@ import {
   renderAccountView,
   setRerouteHook,
 } from './account';
-import { renderLessonView, topicProgress, topics } from './lessons';
+import { renderLessonView, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
-import { isPro, renderPricingView } from './paywall';
+import { bezmaksasSim, isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { tasks } from './tests';
 import type { CleanupFn, ViewFn } from '../types';
@@ -22,8 +24,7 @@ setAchievementsProvider(achievements);
 
 function overallProgress(): number {
   const s = store.get();
-  const lp = topics.reduce((a, t) => a + topicProgress(t), 0) / topics.length;
-  return Math.round((lp * 0.7 + (s.bestTest / 100) * 0.3) * 100);
+  return Math.round(((s.kursi.length / NODARBIBU_SKAITS) * 0.7 + (s.bestTest / 100) * 0.3) * 100);
 }
 
 function updateThemeButtons(): void {
@@ -104,7 +105,7 @@ function renderSidebarCard(): void {
         (pro
           ? `<div class="side-pro-status">${icon('diamond', 15)}<span>Physix Pro aktīvs</span></div>`
           : '<a class="btn primary side-cta" href="/abonements">Physix Pro</a>')
-      : '<a class="btn primary side-cta" href="/konts">Izveidot kontu</a>' + '<a class="btn side-cta" href="/konts">Pieteikties</a>';
+      : '<a class="btn primary side-cta" href="/konts">Pieteikties / izveidot kontu</a>';
 
     sf.innerHTML =
       accountBlock +
@@ -141,7 +142,7 @@ function renderStartView(root: HTMLElement): void {
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-3">' +
-    `<a class="start-card" href="/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>33 temati un vairāk nekā 300 nodarbību 8.–12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
+    `<a class="start-card" href="/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>${KURSI.length} temati un ${NODARBIBU_SKAITS} nodarbības 8.–12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
     `<a class="start-card" href="/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
     `<a class="start-card" href="/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
@@ -160,7 +161,7 @@ function renderStartView(root: HTMLElement): void {
     '<section class="start-cta-band">' +
     (loggedIn
       ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
-      : '<div><h2>Gatavs sākt savā tempā?</h2><p>Pirmās tēmas un pamata simulācijas ir pieejamas bez maksas uzreiz. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>') +
+      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${bezmaksasSim()} simulācijas ir bez maksas. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
     '</section>';
 }
 
@@ -172,7 +173,7 @@ type ProfileTab = 'all' | 'profils' | 'konts' | 'pro' | 'sasniegumi';
 function renderProfileHubView(root: HTMLElement, _params?: string[], initialSection?: ProfileTab): void {
   const loggedIn = isLoggedIn();
   if (!loggedIn) {
-    store.visit({ route: 'konts', title: 'Konts' });
+    store.visit(initialSection === 'pro' ? { route: 'abonements', title: 'Physix Pro' } : { route: 'konts', title: 'Konts' });
     root.innerHTML =
       '<div class="page-head"><h1>Konts un Physix Pro</h1><p>Piesakies vai izveido kontu, lai saglabātu savu profilu, progresu, sasniegumus un Physix Pro abonementu visās ierīcēs.</p></div>' +
       '<section id="sec-konts"></section>' +
@@ -255,7 +256,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     '<label class="f mt">Valoda<select disabled><option>Latviešu</option></select></label><p class="muted">Citas valodas tiks pievienotas vēlāk.</p>' +
     '<div id="reset-wrap" class="mt"><button class="btn danger" id="rs">Dzēst visu progresu</button></div></div>' +
     `<div class="card"><h2>Statistika</h2><table><tr><td>Līmenis</td><td><b>${lvl}</b> (${s.xp} XP)</td></tr>` +
-    `<tr><td>Pabeigtās tēmas</td><td><b>${s.completed.length} / ${topics.length}</b></td></tr>` +
+    `<tr><td>Pabeigtās nodarbības</td><td><b>${s.kursi.length} / ${NODARBIBU_SKAITS}</b></td></tr>` +
     `<tr><td>Atrisinātie uzdevumi</td><td><b>${s.solved}</b></td></tr>` +
     `<tr><td>Sasniegumi</td><td><b>${s.ach.length} / ${achievements.length}</b></td></tr>` +
     `<tr><td>Labākais tests</td><td><b>${s.bestTest}%</b></td></tr></table></div></div>` +
@@ -365,7 +366,8 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
       resetWrap.innerHTML =
         '<p class="no" style="margin-bottom:8px">Vai tiešām dzēst visu progresu? To nevar atsaukt.</p>' +
         '<div class="row"><button class="btn danger sm" id="rs-yes">Jā, dzēst visu</button><button class="btn sm" id="rs-no">Atcelt</button></div>';
-      $<HTMLButtonElement>('#rs-yes', resetWrap)!.onclick = () => {
+      $<HTMLButtonElement>('#rs-yes', resetWrap)!.onclick = async () => {
+        if (!(await dzestMakoni())) return;
         store.reset();
         iet('/');
         location.reload();
@@ -482,7 +484,7 @@ export function route(): void {
   const parts = location.pathname.replace(/^\/|\/$/g, '').split('/').map(decodeURIComponent);
   const name = parts[0] || 'sakums';
   const viewFn = name === 'admin' && (!isLoggedIn() || !isAdmin()) ? renderStartView : routes[name] || renderNotFound;
-  document.title = 'Physix – fizikas mācību platforma';
+  document.title = '';
   $<HTMLLinkElement>('link[rel="canonical"]')!.href = location.origin + location.pathname;
 
   document.body.classList.toggle('is-start-page', viewFn === renderStartView);
@@ -502,6 +504,8 @@ export function route(): void {
   root.innerHTML = '';
   const c = viewFn(root, parts.slice(1));
   if (typeof c === 'function') cleanup = c;
+  const virsraksts = viewFn !== renderStartView && $('h1', root)?.textContent;
+  document.title ||= virsraksts ? `${virsraksts} – Physix` : 'Physix – fizikas mācību platforma';
   refreshSide();
   closeMenu();
   if (viewFn !== renderLessonView) window.scrollTo(0, 0);

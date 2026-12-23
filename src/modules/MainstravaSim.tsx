@@ -1026,10 +1026,10 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         {/* Kreisā puse: dēlis + grafiks */}
         <div className="ms-bloks">
           <div className="ms-riks">
-            <div className="ms-seg" role="tablist" aria-label="Strāvas veids">
-              <button type="button" className={rezims === 'ac' ? 'on' : ''} onClick={() => setRezims('ac')}>Maiņstrāva (AC ~)</button>
-              <button type="button" className={rezims === 'dc' ? 'on' : ''} onClick={() => setRezims('dc')}>Līdzstrāva (DC =)</button>
-              <button type="button" className={rezims === 'taisn' ? 'on' : ''} onClick={() => setRezims('taisn')}>AC → DC (tilts)</button>
+            <div className="ms-seg" role="group" aria-label="Strāvas veids">
+              <button type="button" aria-pressed={rezims === 'ac'} className={rezims === 'ac' ? 'on' : ''} onClick={() => setRezims('ac')}>Maiņstrāva (AC ~)</button>
+              <button type="button" aria-pressed={rezims === 'dc'} className={rezims === 'dc' ? 'on' : ''} onClick={() => setRezims('dc')}>Līdzstrāva (DC =)</button>
+              <button type="button" aria-pressed={rezims === 'taisn'} className={rezims === 'taisn' ? 'on' : ''} onClick={() => setRezims('taisn')}>AC → DC (tilts)</button>
             </div>
             <div className="ms-pogas">
               <button type="button" className={`ms-poga ${darbojas ? 'aktiva' : ''}`} onClick={() => setDarbojas(true)}>Sākt</button>
@@ -1092,6 +1092,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
                   {ap.vieniba && (
                     <input
                       type="range"
+                      aria-label={`${ap.nosaukums} (${ap.vieniba})`}
                       min={ap.min}
                       max={ap.max}
                       step={ap.solis}

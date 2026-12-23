@@ -67,25 +67,10 @@ export function navAcimredzams({ q, a }: Jaut): boolean {
 }
 
 /* ---------- Labākie rezultāti ---------- */
-const REZ = 'physix-eksameni';
-function rezultati(): Record<string, number> {
-  try {
-    return JSON.parse(localStorage.getItem(REZ) || '{}');
-  } catch {
-    return {};
-  }
-}
-function saglabat(key: string, proc: number): void {
-  const r = rezultati();
-  if (proc <= (r[key] ?? -1)) return;
-  r[key] = proc;
-  try {
-    localStorage.setItem(REZ, JSON.stringify(r));
-  } catch {
-    // krātuve nav pieejama
-  }
-}
-const labakais = (key: string) => (key in rezultati() ? `Labākais: ${rezultati()[key]}%` : 'Vēl nav kārtots');
+const labakais = (key: string) => {
+  const proc = store.get().eksameni[key];
+  return proc === undefined ? 'Vēl nav kārtots' : `Labākais: ${proc}%`;
+};
 // 10 ballu skala
 const atzime = (p: number) =>
   p >= 95 ? 10 : p >= 85 ? 9 : p >= 75 ? 8 : p >= 65 ? 7 : p >= 55 ? 6 : p >= 45 ? 5 : p >= 35 ? 4 : p >= 25 ? 3 : p >= 15 ? 2 : 1;
@@ -172,8 +157,10 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
     josla.innerHTML = `<div class="bar"><i style="width:${Math.round((atb / izlase.length) * 100)}%"></i></div><small class="muted">Atbildēti ${atb} no ${izlase.length}</small>`;
     if (atb < izlase.length) return;
     const pareizi = el.querySelectorAll('.jaut.zinu').length;
+    const labakie = store.get().eksameni;
     const proc = Math.round((pareizi / izlase.length) * 100);
-    saglabat(key, proc);
+    labakie[key] = Math.max(proc, labakie[key] ?? 0);
+    store.addResult(virsraksts, pareizi, izlase.length);
     el.querySelector<HTMLElement>('#eks-rez')!.innerHTML =
       `<div class="galvenais eks-gala"><h2>Rezultāts: ${pareizi} no ${izlase.length} (${proc}%)</h2><p>Atzīme: <b>${atzime(proc)}</b><i class="sep"></i>${labakais(key)}</p>` +
       `<a class="btn primary" href="/eksameni/${nr}/${kas}?${Date.now()}">Mēģināt vēlreiz</a> <a class="btn" href="/eksameni/${nr}">Uz ${nr}. klasi</a></div>`;

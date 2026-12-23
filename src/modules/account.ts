@@ -149,132 +149,31 @@ function saplust(a: any, b: any): any {
   return a === '' || a == null ? b : a;
 }
 
-async function sutit(): Promise<void> {
-  if (!lietotajs || !sb) return;
+async function sutit(dati: unknown = store.get()): Promise<boolean> {
+  if (!lietotajs || !sb) return false;
+  if (taimeris) clearTimeout(taimeris);
   const { error } = await sb
     .from('progress')
-    .upsert({ lietotajs_id: lietotajs.id, dati: store.get(), atjaunots: new Date().toISOString() });
+    .upsert({ lietotajs_id: lietotajs.id, dati, atjaunots: new Date().toISOString() });
   if (error) toast('Neizdevās saglabāt mākonī');
+  return !error;
 }
 
+/** Dzēš progresu arī mākonī, citādi nākamā sinhronizācija to atjaunotu. */
+export const dzestMakoni = async (): Promise<boolean> => !lietotajs || sutit({});
+
 async function ieladetPremium(): Promise<{ active: boolean; until: string | null }> {
-  if (!lietotajs || !sb) return { active: false, until: null };
-  const currentUser = lietotajs;
-  try {
-    let data: { premium?: boolean; premium_lidz?: string | null; stripe_klients?: string | null } | null = null;
-    let queryErrored = false;
-    const first = await sb
-      .from('profili')
-      .select('premium, premium_lidz, stripe_klients')
-      .eq('id', currentUser.id)
-      .maybeSingle();
-
-    if (first.error) {
-      const fallback = await sb.from('profili').select('premium, stripe_klients').eq('id', currentUser.id).maybeSingle();
-      if (fallback.error) {
-        queryErrored = true;
-      } else {
-        data = fallback.data;
-      }
-    } else {
-      data = first.data;
-    }
-
-    let metaUntilRaw =
-      typeof currentUser.app_metadata?.premium_until === 'string' ? currentUser.app_metadata.premium_until : null;
-
-    if (data?.premium) {
-      if (data.stripe_klients) return { active: true, until: null };
-      const untilIso = data.premium_lidz || metaUntilRaw;
-      if (untilIso) {
-        const expMs = Date.parse(untilIso);
-        if (!Number.isNaN(expMs)) {
-          if (expMs > Date.now()) return { active: true, until: untilIso };
-          return { active: false, until: null };
-        }
-      }
-      return { active: true, until: null };
-    }
-
-    // Check fresh auth user metadata (localStorage session user object can be stale after admin grant)
-    if (sb.auth.getUser) {
-      try {
-        const userRes = await sb.auth.getUser();
-        const freshUser = userRes?.data?.user;
-        if (freshUser) {
-          lietotajs = freshUser;
-          const freshMetaUntil =
-            typeof freshUser.app_metadata?.premium_until === 'string' ? freshUser.app_metadata.premium_until : null;
-          if (freshMetaUntil) metaUntilRaw = freshMetaUntil;
-        }
-      } catch {
-        // ignore getUser network errors
-      }
-    }
-
-    if (metaUntilRaw) {
-      const expMs = Date.parse(metaUntilRaw);
-      if (!Number.isNaN(expMs) && expMs > Date.now()) {
-        return { active: true, until: metaUntilRaw };
-      }
-    }
-
-    // Fallback via backend /api/me/premium (bypasses RLS/table grant issues using service role)
-    try {
-      const { data: sesData } = await sb.auth.getSession();
-      const token = sesData?.session?.access_token;
-      if (token) {
-        const apiRes = await fetch('/api/me/premium', {
-          method: 'GET',
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (apiRes.ok) {
-          const payload = (await apiRes.json().catch(() => null)) as {
-            premium?: boolean;
-            expiresAt?: string | null;
-          } | null;
-          if (payload && typeof payload.premium === 'boolean') {
-            return { active: payload.premium, until: payload.expiresAt || null };
-          }
-        }
-      }
-    } catch {
-      // ignore backend fallback errors
-    }
-
-    // Fallback via SECURITY DEFINER RPCs if direct table select failed or returned no row
-    if (queryErrored || !data) {
-      try {
-        const rpcStatus = await sb.rpc('get_my_premium_status');
-        if (!rpcStatus.error && rpcStatus.data && typeof rpcStatus.data.premium === 'boolean') {
-          return { active: rpcStatus.data.premium, until: rpcStatus.data.expiresAt || null };
-        }
-      } catch {
-        // ignore missing RPC
-      }
-
-      if (isAdmin()) {
-        try {
-          const admUsers = await sb.rpc('admin_list_users');
-          if (!admUsers.error && Array.isArray(admUsers.data)) {
-            const myEmail = (currentUser.email || '').trim().toLowerCase();
-            const me = admUsers.data.find(
-              (u: any) => u && (u.id === currentUser.id || (u.email || '').trim().toLowerCase() === myEmail)
-            );
-            if (me) {
-              return { active: !!me.premium, until: me.expiresAt || null };
-            }
-          }
-        } catch {
-          // ignore admin RPC fallback error
-        }
-      }
-    }
-
-    return { active: false, until: null };
-  } catch {
-    return { active: false, until: null };
-  }
+  const nav = { active: false, until: null };
+  if (!lietotajs || !sb) return nav;
+  const { data, error } = await sb
+    .from('profili')
+    .select('premium, premium_lidz, stripe_klients')
+    .eq('id', lietotajs.id)
+    .maybeSingle();
+  if (error) toast('Neizdevās pārbaudīt Physix Pro statusu');
+  if (!data?.premium) return nav;
+  if (data.stripe_klients || !data.premium_lidz) return { active: true, until: null };
+  return Date.parse(data.premium_lidz) > Date.now() ? { active: true, until: data.premium_lidz } : nav;
 }
 
 export async function refreshPremiumStatus(): Promise<boolean> {
@@ -324,7 +223,7 @@ function wireClient(client: SupabaseClientLike): void {
   setOnSaveHook(() => {
     if (!lietotajs || !ielade) return;
     if (taimeris) clearTimeout(taimeris);
-    taimeris = setTimeout(sutit, 2000);
+    taimeris = setTimeout(() => void sutit(), 2000);
   });
 
   const recoveryHash = /type=recovery|recovery=1/.test(location.hash + location.search);
@@ -455,8 +354,9 @@ export function renderAccountView(root: HTMLElement, opts?: { embedded?: boolean
       `${galva('Konts')}<div class="card"><p>Pieteicies kā <b>${esc(lietotajs.email || '')}</b></p>` +
       '<p class="muted">Progress tiek saglabāts mākonī un ir pieejams visās ierīcēs.</p><button class="btn" id="iz">Izrakstīties</button></div>';
     $<HTMLButtonElement>('#iz', root)!.onclick = async () => {
-      if (taimeris) clearTimeout(taimeris);
-      await sutit();
+      // vispirms apvieno ar mākoni; ja tas neizdodas, neizraksta, lai progress nepazustu
+      if (!ielade) await sinhronizet();
+      if (!ielade || !(await sutit())) return;
       await sb!.auth.signOut();
       store.reset();
       iet('/');

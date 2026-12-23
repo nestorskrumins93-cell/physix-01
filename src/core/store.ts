@@ -9,6 +9,8 @@ const defaults = (): StoreState => ({
   xp: 0,
   lessonSeen: {},
   completed: [],
+  kursi: [],
+  eksameni: {},
   visited: [],
   lastTopic: null,
   lastStep: 0,
@@ -34,14 +36,39 @@ const pad = (n: number): string => String(n).padStart(2, '0');
 export const dayKey = (d: Date = new Date()): string =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
+// Līdz 2026-12 nodarbības un eksāmeni glabājās atsevišķās atslēgās – vienreiz pārceļ uz kopējo stāvokli.
+// [versija, temats, no kura indeksa vecās nodarbības pabīdās par vienu]
+const PARBIDES: [string, string, number][] = [
+  ['v2', '8.1', 5],
+  ['v3', '8.5', 5],
+  ['v3', '8.7', 7],
+  ['v3', '9.6', 5],
+];
+function parcelVecos(s: StoreState): void {
+  const kursi = localStorage.getItem('physix-kursi');
+  const eksameni = localStorage.getItem('physix-eksameni');
+  if (!kursi && !eksameni) return;
+  const nobidit = PARBIDES.filter(([v]) => !localStorage.getItem(`physix-kursi-${v}`));
+  const vecie = (JSON.parse(kursi || '[]') as string[]).map((k) => {
+    const [id, nr] = k.split('/');
+    return `${id}/${+nr + nobidit.filter(([, t, no]) => t === id && +nr >= no).length}`;
+  });
+  s.kursi = [...new Set([...s.kursi, ...vecie])];
+  s.eksameni = { ...JSON.parse(eksameni || '{}'), ...s.eksameni };
+  localStorage.setItem(KEY, JSON.stringify(s));
+  ['', '-v2', '-v3'].forEach((v) => localStorage.removeItem(`physix-kursi${v}`));
+  localStorage.removeItem('physix-eksameni');
+}
+
 function loadState(): StoreState {
+  const s = defaults();
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return defaults();
-    return Object.assign(defaults(), JSON.parse(raw));
+    Object.assign(s, JSON.parse(localStorage.getItem(KEY) || '{}'));
+    parcelVecos(s);
   } catch {
-    return defaults();
+    // krātuve nav pieejama vai bojāta
   }
+  return s;
 }
 
 let state: StoreState = loadState();
@@ -163,6 +190,16 @@ export const store = {
     state.visited = [entry].concat(state.visited.filter((v) => v.route !== entry.route)).slice(0, 5);
     store.touchDay();
     writeStorage();
+  },
+  /** Ieraksta testa vai eksāmena rezultātu vēsturē un piešķir XP. */
+  addResult(name: string, ok: number, total: number): { ok: number; total: number; pct: number } {
+    const pct = Math.round((ok / total) * 100);
+    const date = new Date().toLocaleString('lv-LV', { dateStyle: 'short', timeStyle: 'short' });
+    state.history = [{ date, name, score: ok, total, pct }, ...state.history].slice(0, 30);
+    state.solved += ok;
+    state.bestTest = Math.max(state.bestTest, pct);
+    store.addXP(ok * 3 + (pct === 100 ? 10 : 0), 'tests');
+    return { ok, total, pct };
   },
   markCompleted(topicId: string): boolean {
     if (state.completed.includes(topicId)) return false;

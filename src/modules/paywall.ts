@@ -2,6 +2,8 @@ import { icon } from '../core/icons';
 import { $, esc, refreshSide, toast } from '../core/store';
 import type { SimDef, TopicDef } from '../types';
 import { refreshPremiumStatus } from './account';
+import { KURSI, NODARBIBU_SKAITS } from '../data/kursi-saraksts';
+import { sims } from './sims';
 
 const DEFAULT_PURCHASE_URL = 'https://jalatvia.lv/katalogs/physix';
 
@@ -50,10 +52,7 @@ export function isSimLocked(sim: SimDef<any>): boolean {
   return !sim.free;
 }
 
-export function isDiffLocked(diffKey: string): boolean {
-  if (isPro()) return false;
-  return diffKey !== 'easy';
-}
+export const bezmaksasSim = (): number => sims.filter((s) => s.free).length;
 
 export function renderPaywallGate(opts: {
   title: string;
@@ -61,10 +60,8 @@ export function renderPaywallGate(opts: {
   preview?: string;
 }): string {
   const features = [
-    'Pilna piekļuve visām 10 mācību tēmām un soļiem',
-    'Visas 9 interaktīvās fizikas simulācijas ar tiešsaistes formulām',
-    'Vidējie un grūtie testi ar kļūdu analīzi',
-    'Progresa saglabāšana mākonī visās ierīcēs',
+    `Visas ${sims.length} interaktīvās simulācijas (bez maksas – ${bezmaksasSim()})`,
+    'Formulas un aprēķini katrā simulācijā',
   ];
 
   return (
@@ -100,8 +97,8 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     : '<span class="tag">Bezmaksas plāns</span>';
 
   const headHtml = opts?.embedded
-    ? '<h2 style="margin-bottom:6px">Physix Pro</h2><p class="muted" style="margin-bottom:14px">Atbloķē visas nodarbības, simulācijas un padziļinātos testus, lai apgūtu fiziku ātrāk un ar prieku.</p>'
-    : '<div class="page-head"><h1>Physix Pro</h1><p>Atbloķē visas nodarbības, simulācijas un padziļinātos testus, lai apgūtu fiziku ātrāk un ar prieku.</p></div>';
+    ? '<h2 style="margin-bottom:6px">Physix Pro</h2><p class="muted" style="margin-bottom:14px">Atbloķē visas simulācijas. Nodarbības un eksāmeni visiem ir bez maksas.</p>'
+    : '<div class="page-head"><h1>Physix Pro</h1><p>Atbloķē visas simulācijas. Nodarbības un eksāmeni visiem ir bez maksas.</p></div>';
 
   root.innerHTML =
     headHtml +
@@ -123,7 +120,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     '<h2 style="margin-top:10px">Mēneša plāns</h2>' +
     '<div class="plan-price">4,99 € <small>/ mēnesī</small></div>' +
     '<p class="muted">Piemērots ātrai sagatavošanai kontroldarbam vai eksāmenam.</p>' +
-    '<ul class="paywall-list"><li>✓ Visas tēmas un interaktīvie soļi</li><li>✓ Visas 9 fizikas simulācijas</li><li>✓ Vidējie un grūtie testi</li><li>✓ Atceļams jebkurā brīdī</li></ul>' +
+    `<ul class="paywall-list"><li>✓ Visas ${sims.length} simulācijas</li><li>✓ Atceļams jebkurā brīdī</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-month">${
       supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
     }</button></div></div>` +
@@ -131,19 +128,19 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     '<span class="tag good">Ietaupi 50%</span>' +
     '<h2 style="margin-top:10px">Mācību gada plāns</h2>' +
     '<div class="plan-price">29,99 € <small>/ gadā</small></div>' +
-    '<p class="muted">Pilna piekļuve visam mācību gadam — tikai ~2,50 € mēnesī.</p>' +
-    '<ul class="paywall-list"><li>✓ Viss, kas iekļauts mēneša plānu</li><li>✓ Jaunās tēmas uzreiz pēc iznākšanas</li><li>✓ Progresa sinhronizācija mākonī</li><li>✓ Labākā vērtība skolēniem</li></ul>' +
+    '<p class="muted">Visas simulācijas visam mācību gadam — ~2,50 € mēnesī.</p>' +
+    `<ul class="paywall-list"><li>✓ Visas ${sims.length} simulācijas</li><li>✓ Viens maksājums visam gadam</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-year">${
       supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
     }</button></div></div></div>` +
     '<div id="checkout-msg" class="mt"></div>' +
     '<div class="card mt2"><h2>Plānu salīdzinājums</h2>' +
     '<table><tr><th>Iespēja</th><th>Bezmaksas</th><th>Physix Pro</th></tr>' +
-    '<tr><td>1. tēma „Ko māca fizika?”</td><td>✓ Pilnībā</td><td>✓ Pilnībā</td></tr>' +
-    '<tr><td>2.–10. tēma (gāze, mehānika, elektrība u.c.)</td><td>1–2 ievadsoļi</td><td>✓ Visi soļi</td></tr>' +
-    '<tr><td>Interaktīvās simulācijas</td><td>4 pamata</td><td>✓ Visas 9</td></tr>' +
-    '<tr><td>Testu grūtības pakāpes</td><td>Viegla</td><td>✓ Viegla, Vidēja, Grūta</td></tr>' +
-    '<tr><td>Simulāciju kalkulators un skolotājs</td><td>✓ Iekļauts</td><td>✓ Iekļauts</td></tr></table></div>' +
+    `<tr><td>Nodarbības (${KURSI.length} temati, ${NODARBIBU_SKAITS} nodarbības)</td><td>✓ Visas</td><td>✓ Visas</td></tr>` +
+    '<tr><td>Eksāmeni un pārbaudes darbi</td><td>✓ Visi</td><td>✓ Visi</td></tr>' +
+    `<tr><td>Simulācijas</td><td>${bezmaksasSim()} no ${sims.length}</td><td>✓ Visas ${sims.length}</td></tr>` +
+    `<tr><td>${sims.filter((s) => !s.free).map((s) => esc(s.title)).join(', ')}</td><td>–</td><td>✓ Iekļauts</td></tr>` +
+    '<tr><td>Progresa saglabāšana mākonī</td><td>✓ Ar kontu</td><td>✓ Ar kontu</td></tr></table></div>' +
     '<p class="muted center mt" style="font-size:.84rem">Visas cenas norādītas EUR. Atceļams jebkurā brīdī. Iegādājoties <b>Physix Pro</b>, piemērojami <a href="/noteikumi">lietošanas noteikumi</a> (t.sk. ES 14 dienu atteikuma tiesību nosacījumi digitālajam saturam), <a href="/privatums">privātuma politika</a> un <a href="/sikdatnes">sīkdatņu politika</a>.</p>';
 
   const msg = $<HTMLElement>('#checkout-msg', root)!;
