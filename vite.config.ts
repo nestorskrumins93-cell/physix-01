@@ -55,6 +55,7 @@ export default defineConfig(() => {
             ['/kurss', 'Nodarbības', 'Visa fizikas programma 8.–12. klasei: teorija, simulācijas un pašpārbaude.'],
             ['/simulacijas', 'Simulācijas', 'Interaktīvas fizikas simulācijas: maini parametrus un redzi rezultātu uzreiz.'],
             ['/formulas', 'Formulas', 'Fizikas formulu lapa ar saitēm uz nodarbībām.'],
+            ['/piezimes', 'Piezīmes', 'Raksti savas fizikas piezīmes, pievieno formulas un nodarbības un saglabā PDF.'],
             ['/eksameni', 'Eksāmeni', 'Klases eksāmeni un temata pārbaudes darbi fizikā 8.–12. klasei.'],
             ['/abonements', 'Physix Pro'],
             ['/noteikumi', 'Lietošanas noteikumi'],

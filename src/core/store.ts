@@ -11,6 +11,7 @@ const defaults = (): StoreState => ({
   completed: [],
   kursi: [],
   eksameni: {},
+  piezimes: {},
   visited: [],
   lastTopic: null,
   lastStep: 0,

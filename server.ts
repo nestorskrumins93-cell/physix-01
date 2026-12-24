@@ -41,7 +41,7 @@ async function startServer(): Promise<void> {
     app.use(express.static(distDir, { redirect: false }));
     // katrai lapai būvējumā ir sava index.html; pārējās ir 404
     app.get('*', (req, res) => {
-      const lapa = req.path.startsWith('/tema/') ? 'index.html' : path.posix.join(req.path, 'index.html');
+      const lapa = /^\/(tema|piezimes)\/./.test(req.path) ? 'index.html' : path.posix.join(req.path, 'index.html');
       res.sendFile(lapa, { root: distDir }, (err) => {
         if (err && !res.headersSent) res.status(404).sendFile('404.html', { root: distDir });
       });

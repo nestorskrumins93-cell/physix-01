@@ -435,6 +435,7 @@ function lazy(ielade: () => Promise<ViewFn>): ViewFn {
 const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiView));
 const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
 const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
+const renderPiezimesView = lazy(() => import('./piezimes').then((m) => m.renderPiezimesView));
 const renderFormulasView = lazy(() => import('./formulas').then((m) => m.renderFormulasView));
 
 function renderNotFound(root: HTMLElement): void {
@@ -451,6 +452,7 @@ const routes: Record<string, ViewFn> = {
   tema: renderLessonView,
   simulacijas: renderSimsView,
   formulas: renderFormulasView,
+  piezimes: renderPiezimesView,
   uzdevumi: renderEksameniView,
   eksameni: renderEksameniView,
   skolotajs: renderKursiView,
