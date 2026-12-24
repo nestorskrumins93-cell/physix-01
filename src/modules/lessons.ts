@@ -6,9 +6,9 @@ import { lesson2Topic } from '../lessons/lesson2';
 import { isStepLocked, renderPaywallGate } from './paywall';
 import type { CleanupFn, TopicDef } from '../types';
 
-export const topics: TopicDef[] = [lesson1Topic, lesson2Topic, ...standardTopics].sort((a, b) => a.no - b.no);
+const topics: TopicDef[] = [lesson1Topic, lesson2Topic, ...standardTopics].sort((a, b) => a.no - b.no);
 
-export function topicProgress(t: TopicDef): number {
+function topicProgress(t: TopicDef): number {
   const seen = store.get().lessonSeen[t.id] || {};
   return Object.keys(seen).filter((k) => seen[Number(k)]).length / t.steps.length;
 }
@@ -39,7 +39,7 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
       store.save();
       store.checkAch();
     }
-    store.visit({ route: `tema/${t!.id}/${i}`, title: `${t!.title} · ${t!.steps[i].title}` });
+    store.visit(`${t!.title} · ${t!.steps[i].title}`);
     history.replaceState(null, '', `/tema/${t!.id}/${i}`);
     refreshSide();
 

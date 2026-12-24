@@ -27,7 +27,7 @@ const PASAULES: Pasaule[] = [
 ];
 
 /** Lidojums no zemes: kur nokrīt vai atsitas pret sienu (hs metrus augsta, attālumā L/2). */
-export function savienis(v: number, gradi: number, g: number, L: number, hs = 0): { x: number; T: number; siena: boolean } {
+function savienis(v: number, gradi: number, g: number, L: number, hs = 0): { x: number; T: number; siena: boolean } {
   const a = (gradi * Math.PI) / 180;
   const vx = v * Math.cos(a),
     vy = v * Math.sin(a),

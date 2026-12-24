@@ -3,17 +3,7 @@ import type { IconName } from './core/icons';
 export type CleanupFn = () => void;
 export type ViewFn = (root: HTMLElement, rest: string[]) => CleanupFn | void;
 
-export interface VisitedEntry {
-  route: string;
-  title: string;
-}
-
-export interface TagStat {
-  ok: number;
-  total: number;
-}
-
-export interface HistoryEntry {
+interface HistoryEntry {
   date: string;
   name: string;
   score: number;
@@ -44,7 +34,6 @@ export interface StoreState {
   zvaigznes: Record<string, number>;
   klusums: boolean;
   piezimes: Record<string, Piezime>;
-  visited: VisitedEntry[];
   lastTopic: string | null;
   lastStep: number;
   solved: number;
@@ -53,12 +42,10 @@ export interface StoreState {
   lastDay: string;
   xpLog: Record<string, number>;
   history: HistoryEntry[];
-  tags: Record<string, TagStat>;
   flags: Record<string, boolean>;
   daily: Record<string, boolean>;
   ach: string[];
   bestTest: number;
-  tutorLevel?: number;
   fontScale?: 'md' | 'lg' | 'xl';
   highContrast?: boolean;
   reduceMotion?: boolean;
@@ -70,7 +57,6 @@ export interface MCQuestion {
   q: string;
   options: string[];
   explain: string;
-  tag: string;
 }
 
 export interface NumQuestion {
@@ -79,8 +65,6 @@ export interface NumQuestion {
   answer: number;
   unit: string;
   explain: string;
-  tag: string;
-  formula?: string;
 }
 
 export type Question = MCQuestion | NumQuestion;
@@ -93,29 +77,7 @@ export interface AchievementDef {
   test: (s: StoreState) => boolean;
 }
 
-export interface QuantityDef {
-  name: string;
-  si: string;
-  units: Record<string, number>;
-}
-
-export interface FormulaVar {
-  sym: string;
-  name: string;
-  q: string;
-}
-
-export interface FormulaDef {
-  id: string;
-  name: string;
-  vars: Record<string, FormulaVar>;
-  eq: Record<string, string>;
-  tpl: Record<string, string>;
-  f: Record<string, (x: Record<string, number>) => number>;
-  kw: Record<string, string[]>;
-}
-
-export interface SimParamNumber {
+interface SimParamNumber {
   id: string;
   type?: 'number';
   label: string;
@@ -126,7 +88,7 @@ export interface SimParamNumber {
   value: number;
 }
 
-export interface SimParamSelect {
+interface SimParamSelect {
   id: string;
   type: 'select';
   label: string;
@@ -134,7 +96,7 @@ export interface SimParamSelect {
   value: string;
 }
 
-export type SimParam = SimParamNumber | SimParamSelect;
+type SimParam = SimParamNumber | SimParamSelect;
 
 export interface Palette {
   text: string;
@@ -147,8 +109,6 @@ export interface Palette {
   warn: string;
   border: string;
 }
-
-export type SimValues = Record<string, number | string>;
 
 export interface SimDef<S = Record<string, any>> {
   id: string;
@@ -184,17 +144,9 @@ export type SchoolClass = '8. klase' | '9. klase' | '10.–12. klase';
 export interface TopicDef {
   id: string;
   no: number;
-  icon: string;
   title: string;
   klase: SchoolClass;
   grade: string;
-  desc: string;
   freeSteps?: number[];
   steps: LessonStep[];
-}
-
-export interface TutorEntry {
-  keys: string[];
-  title: string;
-  l: [string, string, string];
 }

@@ -1,4 +1,3 @@
-import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
 import { line, text, zin } from '../simulacijas/zimet';
 

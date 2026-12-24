@@ -1,6 +1,5 @@
-import { icon } from '../core/icons';
 import { $, $$, esc, shuffle, store } from '../core/store';
-import type { LessonStep, SchoolClass, TopicDef, TutorEntry } from '../types';
+import type { LessonStep, SchoolClass, TopicDef } from '../types';
 
 interface SlideData {
   virsraksts: string;
@@ -31,11 +30,9 @@ interface PartData {
 interface StandardLessonDef {
   id: string;
   no: number;
-  icon: string;
   title: string;
   klase: SchoolClass;
   grade: string;
-  desc: string;
   freeSteps?: number[];
   dalas: PartData[];
 }
@@ -44,11 +41,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'kinematika',
     no: 5,
-    icon: icon('kinematics', 24),
     title: 'Kinemātika',
     klase: '9. klase',
     grade: 'Kinemātika',
-    desc: 'Ātrums, paātrinājums un brīvā krišana.',
     freeSteps: [0],
     dalas: [
       {
@@ -219,11 +214,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'newtons',
     no: 6,
-    icon: icon('dynamics', 24),
     title: 'Ņūtona likumi',
     klase: '9. klase',
     grade: 'Spēki un Ņūtona likumi',
-    desc: 'Inerce, F = m·a, darbība un pretdarbība.',
     freeSteps: [0],
     dalas: [
       {
@@ -393,11 +386,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'darbs',
     no: 7,
-    icon: icon('energy', 24),
     title: 'Darbs, enerģija, jauda',
     klase: '9. klase',
     grade: 'Darbs, enerģija un jauda',
-    desc: 'Mehāniskais darbs, kinētiskā un potenciālā enerģija, jauda.',
     freeSteps: [0],
     dalas: [
       {
@@ -566,11 +557,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'siltums',
     no: 2,
-    icon: icon('thermodynamics', 24),
     title: 'Siltums un termodinamika',
     klase: '8. klase',
     grade: 'Siltumfizika',
-    desc: 'Temperatūra, siltuma daudzums, agregātstāvokļi un termodinamika.',
     freeSteps: [0],
     dalas: [
       {
@@ -738,11 +727,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'elektriba',
     no: 3,
-    icon: icon('electricity', 24),
     title: 'Elektrība (Oma likums)',
     klase: '8. klase',
     grade: 'Elektrība',
-    desc: 'Strāva, spriegums, Oma likums, virknes un paralēlais slēgums.',
     freeSteps: [0],
     dalas: [
       {
@@ -910,11 +897,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'vilni',
     no: 9,
-    icon: icon('waves', 24),
     title: 'Viļņi un skaņa',
     klase: '10.–12. klase',
     grade: 'Svārstības un viļņi',
-    desc: 'Svārstības, mehāniskie viļņi un skaņa.',
     freeSteps: [0],
     dalas: [
       {
@@ -1084,11 +1069,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'optika',
     no: 4,
-    icon: icon('optics', 24),
     title: 'Optika',
     klase: '8. klase',
     grade: 'Optika',
-    desc: 'Atstarošanās, laušana un lēcas.',
     freeSteps: [0],
     dalas: [
       {
@@ -1257,11 +1240,9 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'magnetisms',
     no: 10,
-    icon: icon('magnetism', 24),
     title: 'Magnētisms un elektromagnētisms',
     klase: '10.–12. klase',
     grade: 'Elektrība un magnētisms',
-    desc: 'Magnētiskais lauks, spēki laukā un elektromagnētiskā indukcija.',
     freeSteps: [0],
     dalas: [
       {
@@ -1540,7 +1521,7 @@ function renderPart(
 
       const st = store.get();
       if (isRight) st.solved++;
-      store.recordTag(topic.grade, isRight);
+      store.save();
 
       $<HTMLElement>(`#mq-fb-${qi}`, quizBox)!.innerHTML =
         `<div class="box">${isRight ? '<span class="ok">✓ Pareizi!</span>' : '<span class="no">× Nepareizi.</span>'} ` +
@@ -1583,51 +1564,10 @@ export const standardTopics: TopicDef[] = LESSONS_DATA.map((t) => {
   return {
     id: t.id,
     no: t.no,
-    icon: t.icon,
     title: t.title,
     klase: t.klase,
     grade: t.grade,
-    desc: t.desc,
     freeSteps: t.freeSteps,
     steps,
   };
 });
-
-export const extraTutorEntries: TutorEntry[] = [
-  {
-    keys: ['siltum', 'temperat', 'agregat', 'kusan', 'iztvaik', 'termodinamik', 'dzinej', 'varas', 'uzsilst', 'atdziest', 'karst', 'aukst', 'salst', 'silt'],
-    title: 'Siltums un termodinamika',
-    l: [
-      'Siltuma daudzums ķermeņa sasildīšanai: Q = c·m·Δt. Temperatūru kelvinos rēķina: T = t + 273.',
-      'Agregātstāvokļa maiņas laikā temperatūra nemainās: ledus kūst pie 0 °C (Q = λ·m), ūdens vārās pie 100 °C (Q = L·m).',
-      'Pirmais termodinamikas likums: ΔU = Q + A. Siltuma dzinēja lietderība η = (Q₁ − Q₂) / Q₁ vienmēr ir mazāka par 100 %.',
-    ],
-  },
-  {
-    keys: ['viln', 'svarst', 'frekvenc', 'periods', 'amplitud', 'garenviln', 'skersviln', 'atbalss', 'herc'],
-    title: 'Svārstības un viļņi',
-    l: [
-      'Periods T ir vienas svārstības laiks (s), frekvence f = 1 / T ir svārstību skaits sekundē (Hz). Viļņa ātrums: v = λ·f.',
-      'Matemātiskā svārsta periods T = 2π√(l/g) nav atkarīgs no masas. Vilnis pārnes enerģiju, nevis vielu.',
-      'Skaņa gaisā ir garenvilnis (~340 m/s), un tā neizplatās vakuumā. Skaņas augstumu nosaka frekvence, bet skaļumu — amplitūda.',
-    ],
-  },
-  {
-    keys: ['optik', 'atstaro', 'lausan', 'leca', 'fokuss', 'dioptrij', 'spogul', 'stars', 'prizm', 'varaviksn', 'šķiedr', 'skiedr'],
-    title: 'Optika un lēcas',
-    l: [
-      'Gaisma vakuumā izplatās ar ātrumu ~300 000 km/s. Atstarošanās likums: krišanas leņķis α = atstarošanās leņķim β.',
-      'Gaismas laušanas koeficients n = c / v rāda, cik reižu lēnāk gaisma iet vidē. Blīvākā vidē stars noliecas tuvāk normālei.',
-      'Plānās lēcas formula: 1/F = 1/d + 1/f, optiskā jauda D = 1/F (dioptrijās). Pilnīgo iekšējo atstarošanos izmanto optiskajā šķiedrā.',
-    ],
-  },
-  {
-    keys: ['magnet', 'indukcij', 'ampera', 'lorenc', 'transformat', 'generator', 'lenc', 'kompas', 'spol'],
-    title: 'Magnētisms un elektromagnētisms',
-    l: [
-      'Magnētam vienmēr ir N un S poli (vienvārdie atgrūžas, pretējie pievelkas). Strāva vadā arī rada magnētisko lauku.',
-      'Ampēra spēks uz vadu ar strāvu laukā: F = B·I·l (virzienu nosaka kreisās rokas likums). Indukciju B mēra teslās (T).',
-      'Elektromagnētiskā indukcija: mainoties magnētiskajai plūsmai Φ = B·S, rodas spriegums ε = ΔΦ / Δt. Transformators maina maiņspriegumu: U₁/U₂ = N₁/N₂.',
-    ],
-  },
-];

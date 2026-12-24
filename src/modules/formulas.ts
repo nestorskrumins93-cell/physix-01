@@ -1,5 +1,5 @@
 /* ===== Formulu lapa: katra formula atver lielumu skaidrojumu un kalkulatoru ===== */
-import { $, esc, fmt, meklet, mekletajs, parseNum, store } from '../core/store';
+import { $, esc, fmt, meklet, mekletajs, parseNum, store, velak } from '../core/store';
 import type { ViewFn } from '../types';
 import { FORMULAS, SADALAS, atrisini, lielumi, nodarbibasNos, type Aprekins, type Formula } from '../data/formulas';
 
@@ -106,12 +106,11 @@ function atvert(logs: HTMLDialogElement, [sad, lim, f, cels, ...apr]: Formula, t
 }
 
 export const renderFormulasView: ViewFn = (root) => {
-  store.visit({ route: 'formulas', title: 'Formulas' });
+  store.visit('Formulas');
   root.innerHTML = '<p class="muted">Ielādē…</p>';
-  let dzivs = true;
 
-  Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(([{ default: katex }]) => {
-    if (!dzivs) return;
+  const ielade = Promise.all([import('katex'), import('katex/dist/katex.min.css')]);
+  return velak(() => ielade.then(([{ default: katex }]) => () => {
     const tex: Tex = (s) => katex.renderToString(s, { throwOnError: false });
 
     root.innerHTML =
@@ -143,10 +142,8 @@ export const renderFormulasView: ViewFn = (root) => {
       if (f) atvert(logs, FORMULAS[+f.dataset.f!], tex);
       else if (kas === logs || kas.closest('[data-aizvert]')) logs.close(); // spiediens blakus logam
     };
-  });
-
-  return () => {
-    dzivs = false;
-    root.onclick = null;
-  };
+    return () => {
+      root.onclick = null;
+    };
+  }));
 };

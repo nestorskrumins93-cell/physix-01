@@ -33,7 +33,7 @@ const sim: SimDef = {
   ],
   reset: () => ({}),
   step() {},
-  draw(ctx, W, H, p, _st, c: Palette) {
+  draw(ctx, W, _H, p, _st, c: Palette) {
     // pagarinājumu attēlo palielinātu, lai to var redzēt
     const L = W * 0.55,
       x0 = 30;

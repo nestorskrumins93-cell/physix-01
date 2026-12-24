@@ -1,5 +1,5 @@
 import { icon } from '../core/icons';
-import { fmt } from '../core/store';
+import { fmt, sk } from '../core/store';
 import type { Palette, SimDef, SimEqFn } from '../types';
 import { arrow, dot, line, rnd, text } from './zimet';
 
@@ -12,7 +12,6 @@ const RHO: Record<string, [string, number, string]> = {
   ella: ['Eļļa', 900, 'rgba(234,179,8,0.5)'],
   dzivsudrabs: ['Dzīvsudrabs', 13600, 'rgba(180,185,195,0.7)'],
 };
-const sk = (x: number) => fmt(+x.toPrecision(4));
 const pa = (x: number) => (x >= 1e4 ? `${sk(x / 1000)} kPa` : `${sk(x)} Pa`);
 const F2 = (p: any) => (p.F * p.S2) / p.S;
 

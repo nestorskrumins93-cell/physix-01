@@ -1,6 +1,7 @@
 // Nodarbības no Claude Docs dokumentiem (src/kursi/*.md)
 import { icon } from '../core/icons';
-import { $, $$, esc, meklet, mekletajs, store } from '../core/store';
+import { $, $$, esc, meklet, mekletajs, shuffle, store } from '../core/store';
+import { type Joma, JOMAS, KLASES, KURSI } from '../data/kursi-saraksts';
 import type { CleanupFn, ViewFn } from '../types';
 import { isSimLocked } from './paywall';
 import { sims } from './sims';
@@ -25,10 +26,6 @@ import {
 } from './spele';
 
 export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
-
-import { type Joma, JOMAS, KURSI } from '../data/kursi-saraksts';
-
-export { KURSI };
 
 /* ---------- Markdown ---------- */
 function sadali(md: string): { ievads: string; nodarbibas: { nos: string; md: string }[] } {
@@ -69,9 +66,9 @@ export async function html(md: string, atbildes = true): Promise<string> {
 }
 
 /* ---------- Interaktivitāte nodarbībā ---------- */
-function interaktivs(el: HTMLElement, pool: string[], terms: string[], teksts: string, gatavs: () => void): void {
+function interaktivs(el: HTMLElement, terms: string[], teksts: string, gatavs: () => void): void {
   galvenais(el);
-  viktorina(el, pool);
+  viktorina(el);
   if (!el.querySelector('.phet')) simulacija(el, teksts);
   el.querySelectorAll<HTMLButtonElement>('.phet').forEach((b) => {
     b.onclick = () => {
@@ -131,9 +128,10 @@ function soli(el: HTMLElement, terms: string[], gatavs: () => void, nodNos: stri
     return k;
   });
   // katram solim bez attēla vai simulācijas – vizualizācija pēc soļa teksta vai nodarbības tēmas
-  const vizi = kastes.map((k) => {
+  const vizi = kastes.map((k, j) => {
     if (k.querySelector('.sim-piemers, .phet, .phet-ramis, iframe, img')) return null;
-    const v = izvelies(k.textContent || '', nodNos);
+    // tikai soļa teksts: automātiskajā jautājumā ir nejauši vārdi no citām nodarbībām
+    const v = izvelies(soli[j].bloki.map((b) => b.textContent).join(' '), nodNos);
     if (!v) return null;
     const box = document.createElement('div');
     box.className = 'viz';
@@ -210,11 +208,11 @@ function autoJautajums(k: HTMLElement, terms: string[]): HTMLElement {
     .filter((t) => t.length > 2 && t.length <= 40 && t.split(' ').length <= 4 && !/[.:!?]$/.test(t));
   for (const t of kandidati) {
     const s = teikumi.find((x) => x.includes(t) && x.length > t.length + 15 && x.length < 240);
-    const citi = jaukt(terms.filter((x) => x.toLowerCase() !== t.toLowerCase())).slice(0, 2);
+    const citi = shuffle(terms.filter((x) => x.toLowerCase() !== t.toLowerCase())).slice(0, 2);
     if (s && citi.length === 2) {
       jaut = s.replace(t, '_____');
       pareiza = t;
-      varianti = jaukt([t, ...citi]);
+      varianti = shuffle([t, ...citi]);
       break;
     }
   }
@@ -227,7 +225,7 @@ function autoJautajums(k: HTMLElement, terms: string[]): HTMLElement {
       const f = (x: number) => String(+x.toFixed(3)).replace('.', ',');
       jaut = s.replace(m[0], '_____');
       pareiza = m[0];
-      varianti = jaukt([m[0], ...(gads ? [n - 20, n + 30] : [n * 2, n / 2]).map(f)]);
+      varianti = shuffle([m[0], ...(gads ? [n - 20, n + 30] : [n * 2, n / 2]).map(f)]);
     }
   }
   if (!jaut) {
@@ -282,11 +280,6 @@ function galvenais(el: HTMLElement): void {
 }
 
 /* ---------- Viktorīna ---------- */
-const jaukt = <T>(a: T[]): T[] =>
-  a
-    .map((x) => [Math.random(), x] as const)
-    .sort((p, q) => p[0] - q[0])
-    .map((x) => x[1]);
 
 /** Pievieno atbildei salīdzinājumu ar pazīstamu lietu (ja atbildē ir skaitlis ar mērvienību). */
 function pasaule(kur: HTMLElement, atbilde: string): void {
@@ -294,7 +287,7 @@ function pasaule(kur: HTMLElement, atbilde: string): void {
   if (t) kur.insertAdjacentHTML('beforeend', `<span class="pasaule"><b>Pasaulē:</b> ${esc(t)}</span>`);
 }
 
-export function viktorina(el: HTMLElement, _pool: string[], meginajumiSkaitlim = 2): void {
+export function viktorina(el: HTMLElement, meginajumiSkaitlim = 2): void {
   // "Pārbaudi sevi. (1) … (2) …" rindkopas sadala atsevišķos jautājumos
   el.querySelectorAll('p').forEach((p) => {
     if (!/^Pārbaudi sevi\./.test(p.textContent || '') || !p.querySelector('.atb')) return;
@@ -711,13 +704,12 @@ function apzimejumi(): string {
 }
 
 function saraksts(root: HTMLElement): void {
-  store.visit({ route: 'kurss', title: 'Nodarbības' });
-  const klases = [...new Set(KURSI.map((k) => k[1]))];
+  store.visit('Nodarbības');
   root.innerHTML =
     '<div class="page-head kosmoss"><h1>Nodarbības</h1><p>Katrs temats ir planēta. Izej tās līmeņus, krāj zvaigznes un uzvari bosu.</p></div>' +
     apzimejumi() +
     mekletajs('Meklēt nodarbību (piem. svārsts, Oma likums, 10.5)') +
-    klases
+    KLASES
       .map(
         (kl) =>
           `<section class="class-section"><h2>${kl}</h2><div class="planetas">` +
@@ -763,7 +755,7 @@ function saraksts(root: HTMLElement): void {
 
 /** Temata karte: līmeņi uz viļņota ceļa, beigās boss. */
 function karte(root: HTMLElement, [id, , nos, n, joma, turpina]: (typeof KURSI)[number], ievads: string, visas: { nos: string }[]): void {
-  store.visit({ route: 'kurss', title: `${id} ${nos}` });
+  store.visit(`${id} ${nos}`);
   const irKronis = kronis(id);
   const pirma = visas.findIndex((_, j) => !zvaigznes(`${id}/${j}`));
   const tagad = pirma < 0 ? n : pirma; // n – boss
@@ -809,7 +801,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   root.innerHTML = '<p class="muted">Ielādē…</p>';
   const cels = location.pathname;
   if (cels === '/kurss/11.2/boss') {
-    store.visit({ route: 'kurss', title: 'Boss: trāpi mērķī' });
+    store.visit('Boss: trāpi mērķī');
     void import('./merkis').then((m) => location.pathname === cels && tirit.push(m.mountMerkis(root)));
     return tiritVisu;
   }
@@ -820,12 +812,11 @@ export const renderKursiView: ViewFn = (root, params = []) => {
         [...md.matchAll(/\*\*([^*]{3,40}?)\*\*/g)].map((m) => m[1].trim()).filter((t) => t.split(' ').length <= 4 && !/[.:!?]$/.test(t)),
       ),
     ];
-    const pool = [...new Set([...md.matchAll(/\(([^()]{1,120})\.\)/g)].map((m) => m[1]).filter((x) => !/\d/.test(x)))];
     const i = nr === undefined ? -1 : +nr;
     const n = nodarbibas[i];
     if (!n) return karte(root, kurss, ievads, nodarbibas);
 
-    store.visit({ route: 'kurss', title: n.nos });
+    store.visit(n.nos);
     const saturs = await html(n.md);
     if (location.pathname !== cels) return; // lietotājs jau pārgāja uz citu lapu
     root.innerHTML =
@@ -841,7 +832,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     const pirmoreiz = !zvaigznes(key);
     let kombo = 0,
       bonuss = 0;
-    interaktivs(el, pool, terms, n.nos + '\n' + n.md, () => (poga.hidden = false));
+    interaktivs(el, terms, n.nos + '\n' + n.md, () => (poga.hidden = false));
     const cik = (q: string) => el.querySelectorAll(q).length;
     el.addEventListener('atbildets', (e) => {
       kombo = reakcija(e.target as HTMLElement) ? kombo + 1 : 0;

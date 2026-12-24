@@ -51,3 +51,4 @@ export const KURSI: [string, string, string, number, Joma, string?][] = [
   ['P.3', 'Papildus', 'Kvanti, relativitāte un matemātika', 4, 'A'],
 ];
 export const NODARBIBU_SKAITS = KURSI.reduce((s, k) => s + k[3], 0);
+export const KLASES = [...new Set(KURSI.map((k) => k[1]))];

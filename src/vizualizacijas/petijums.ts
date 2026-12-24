@@ -42,7 +42,7 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt;
   },
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, _W, H, p, st, c: Palette) {
     const aktivs = Math.floor(st.t / 2.2) % SOLI.length;
     const cx = 150,
       cy = H / 2,
@@ -68,6 +68,6 @@ const sim: SimDef<{ t: number }> = {
     text(ctx, apr[aktivs], 290, 100, c.text, 14);
     apr.forEach((a, i) => text(ctx, `${i + 1}. ${a}`, 290, 140 + i * 18, i <= aktivs ? c.text : c.border, 11));
   },
-  read: (p, st) => [['Solis', SOLI[Math.floor(st.t / 2.2) % SOLI.length]]],
+  read: (_p, st) => [['Solis', SOLI[Math.floor(st.t / 2.2) % SOLI.length]]],
 };
 export default sim;
