@@ -2,7 +2,7 @@
 import { esc, iet, store } from '../core/store';
 import { KURSI } from '../data/kursi-saraksts';
 import type { Piezime, ViewFn } from '../types';
-import { FORMULAS, SADALAS } from './formulas';
+import { FORMULAS, SADALAS } from '../data/formulas';
 import { html, nodarbibas } from './kursi';
 import { isLoggedIn } from './account';
 
@@ -148,15 +148,15 @@ function redaktors(root: HTMLElement, id: string): () => void {
       const [{ default: katex }] = await bibliotekas();
       const kur = el('#p-form div');
       kur.innerHTML = SADALAS.map(
-        (s, i) =>
-          `<h3>${s}</h3><div class="fl-rezgis">${FORMULAS.map(([sad, f], j) =>
-            sad === i ? `<button type="button" class="fl-formula fl-s${i}" data-f="${j}" aria-label="Formula ${esc(f)}">${katex.renderToString(f, { throwOnError: false })}</button>` : '',
+        ([nod, apaks, kr], i) =>
+          `<h3>${nod}: ${apaks}</h3><div class="fl-rezgis">${FORMULAS.map(([sad, , f], j) =>
+            sad === i ? `<button type="button" class="fl-formula fl-s${kr}" data-f="${j}" aria-label="Formula ${esc(f)}">${katex.renderToString(f, { throwOnError: false })}</button>` : '',
           ).join('')}</div>`,
       ).join('');
       kur.onclick = (e) => {
         const j = (e.target as Element).closest<HTMLElement>('[data-f]')?.dataset.f;
         if (!j) return;
-        const formula = `$$${FORMULAS[+j][1]}$$`;
+        const formula = `$$${FORMULAS[+j][2]}$$`;
         const lauks = root.querySelector<HTMLTextAreaElement>(`.p-bloks[data-i="${aktivs}"] textarea`);
         if (!lauks) return pievienot({ t: formula });
         lauks.setRangeText(formula, lauks.selectionStart, lauks.selectionEnd, 'end');

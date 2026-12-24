@@ -299,8 +299,9 @@ export function fmt(x: number): string {
 export const sk = (x: number, z = 4): string => fmt(+x.toPrecision(z));
 
 export function parseNum(str: string): number {
-  const t = String(str).trim().replace(/\s/g, '').replace(',', '.');
-  return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
+  // der arī 1,6e-19 un 1,6*10^-19
+  const t = String(str).replace(/\s/g, '').replace(',', '.').replace('−', '-').replace(/[*·]10\^/, 'e');
+  return /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(t) ? parseFloat(t) : NaN;
 }
 
 export function toast(msg: string, kind?: string): void {
