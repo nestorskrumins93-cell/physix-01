@@ -54,9 +54,8 @@ export function globuss(kaste: HTMLElement): { uz: (platums: number, garums: num
       const d = (5 + 7 * z) * tuv;
       ctx.fillRect(x * r - d / 2, -y * r - d / 2, d, d);
     }
-    ctx.globalAlpha = 1;
-    if (tuv === 1) return;
     ctx.save();
+    ctx.globalAlpha = Math.min(1, Math.max(0, (0.65 - tuv) * 6)); // Mēness parādās, kad tam attēlā ir vieta
     ctx.rotate(lenkis);
     ctx.beginPath();
     ctx.arc(2.2 * r, 0, 0.27 * r, 0, 7);
@@ -76,13 +75,13 @@ export function globuss(kaste: HTMLElement): { uz: (platums: number, garums: num
     let beidzas = mierigi;
     if (cels) {
       cels.ms += dt;
-      const k = mierigi ? 1 : Math.min(1, cels.ms / 1600);
+      const k = mierigi ? 1 : Math.min(1, cels.ms / 1100);
       const e = k * k * (3 - 2 * k);
       p0 = cels.p + cels.dp * e;
       g0 = cels.g + cels.dg * e;
       kaste.classList.toggle('klat', k === 1);
       beidzas ||= k === 1 && !cels.menes;
-      const s = Math.max(0, cels.ms - 1600) / 1000;
+      const s = Math.max(0, cels.ms - 1100) / 1000;
       if (cels.menes && k === 1) zimet(mierigi ? 0.4 : 0.7 + 0.3 * Math.cos((s * Math.PI) / 4), -0.5 - s * 0.15);
       else zimet();
     } else {

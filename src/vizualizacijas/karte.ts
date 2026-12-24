@@ -9,6 +9,8 @@ import { sims } from '../modules/sims';
 const faili = import.meta.glob<{ default: SimDef<any> }>(['./*.ts', '!./karte.ts', '!./mini.ts']);
 const ielade = Object.fromEntries(Object.entries(faili).map(([cels, f]) => [cels.slice(2, -3), f]));
 
+export const vizualizacija = async (id: string): Promise<SimDef<any>> => (id in ielade ? (await ielade[id]()).default : sims.find((s) => s.id === id)!);
+
 const KARTE: [RegExp, string, Record<string, any>?][] = [
   // papildus tēmas – pirmās, jo to nosaukumos ir arī vispārīgāku rindu vārdi (inerce, blīvums, spriegums)
   [/junga modul/i, 'atspere'],
@@ -168,5 +170,5 @@ export function izvelies(teksts: string, nos: string): Izvele | null {
   const r = temas.find(([re]) => re.test(teksts)) ?? temas[0] ?? (kopsavilkums ? derigs.find(([re]) => re.test(teksts)) : undefined);
   if (!r) return null;
   const [, id, sakums = {}] = r;
-  return { id, sakums, ielade: id in ielade ? () => ielade[id]().then((m) => m.default) : async () => sims.find((s) => s.id === id)! };
+  return { id, sakums, ielade: () => vizualizacija(id) };
 }

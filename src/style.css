@@ -828,7 +828,7 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
 .fl-formula {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
   min-height: 96px; padding: 10px 8px; border-radius: 12px; color: var(--text); text-decoration: none; font-size: 1.05rem;
-  border: 1px solid var(--border); background: var(--fl-bg); overflow-x: auto; transition: border-color .15s, transform .15s;
+  border: 1px solid var(--border); background: var(--fl-bg); overflow-x: auto; transition: border-color .15s, transform .35s;
 }
 .fl-formula:hover, .fl-formula:focus-visible { border-color: var(--border-strong); transform: translateY(-1px); }
 .fl-formula .katex-base { margin: 4px 0; } /* lai pārnestas formulas rindas nepārklājas */
@@ -862,16 +862,24 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
 .fl-rezultats:has(.katex) { font-size: 1.2rem; }
 .fl-rezultats small { display: block; }
 .fl-logs a.btn { white-space: normal; }
-/* globuss: fonā aiz lapas, pēc formulas nospiešanas – kalkulatora logā */
+/* planēta: fonā aiz lapas; nospiežot formulu (.izklist), kartītes aizlido un tā iznāk priekšā */
 .globuss { position: sticky; top: 0; height: 0; z-index: -1; pointer-events: none; }
-.gl-lode { position: relative; width: min(84vh, 100%); margin: 0 auto; padding-top: 8vh; opacity: .16; }
+.gl-lode { position: absolute; top: 50vh; left: 50%; translate: -50% -50%; width: min(84vh, 100%); scale: .85; opacity: .16; transition: opacity .6s, scale .6s; }
 .gl-lode canvas { display: block; width: 100%; }
-.gl-lode i, .gl-lode + div { display: none; }
-.fl-logs .globuss { position: static; height: auto; display: grid; grid-template-columns: clamp(130px, 38%, 210px) 1fr; gap: 16px; align-items: center; margin-bottom: 18px; }
-.fl-logs .gl-lode { width: 100%; padding: 0; opacity: 1; }
-.fl-logs .gl-lode + div { display: block; }
-.fl-logs .globuss p { margin: 4px 0 0; font-size: .88rem; line-height: 1.4; color: var(--muted); }
-.fl-logs .klat i { display: block; position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); animation: pulss 1.8s infinite; }
+.gl-lode i { display: none; position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
+.klat .gl-lode i { display: block; animation: pulss 1.8s infinite; }
+.view:has(> .globuss) > * { transition: opacity .5s; }
+.izklist > :not(.globuss, dialog) { opacity: 0; pointer-events: none; transition-delay: .3s; }
+.izklist .fl-formula { transform: translateX(calc(var(--puse) * 100vw)) rotate(calc(var(--puse) * 14deg)); transition: transform .6s ease-in; }
+.izklist .gl-lode { scale: 1; opacity: 1; }
+.tuvina .gl-lode { scale: 7; opacity: 0; transition: scale .6s ease-in, opacity .6s ease-in; }
+.talina .gl-lode { scale: .02; opacity: 0; transition: scale .6s ease-in, opacity .6s ease-in; }
+.fl-logs[open] { animation: iznak .35s ease-out; }
+@keyframes iznak { from { opacity: 0; scale: .7; } }
+.fl-logs .globuss { position: static; height: auto; }
+.fl-logs .gl-lode { position: relative; top: 0; left: 0; translate: none; scale: 1; opacity: 1; width: min(260px, 100%); margin: 0 auto; }
+.fl-vieta { font-size: .9rem; line-height: 1.45; color: var(--muted); }
+.fl-vieta b { color: var(--text); }
 .fl-apz { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 0 18px; }
 .fl-apz button {
   display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 4px; text-align: left; font: inherit; font-size: .92rem;
