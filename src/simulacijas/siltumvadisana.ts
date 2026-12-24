@@ -21,7 +21,7 @@ type St = { T: number[]; krit: number[]; laiks: number; dalinas: number[] };
 
 const sim: SimDef<St> = {
   id: 'siltumvadisana',
-  icon: icon('flame', 24),
+  icon: icon('thermodynamics', 24),
   title: 'Siltumvadīšana un konvekcija',
   desc: 'Sildi stieni no viena gala un skaties, cik ātri nokrīt ar vasku pielīmētās naglas. Konvekcijas režīmā vēro, kā silts ūdens ceļas augšup.',
   theory: 'labi vadītāji: metāli · slikti vadītāji: stikls, koks, gaiss · konvekcija: silts paceļas, auksts nolaižas',

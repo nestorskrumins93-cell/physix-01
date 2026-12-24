@@ -23,7 +23,7 @@ console.assert(Math.abs(piesatinats(20) - 17.3) < 0.2 && Math.abs(rasasPunkts(pi
 
 const sim: SimDef = {
   id: 'mitrums',
-  icon: icon('drop', 24),
+  icon: icon('thermodynamics', 24),
   title: 'Gaisa mitrums un rasas punkts',
   desc: 'Maini gaisa temperatūru un tvaika daudzumu. Ja gaiss atdziest zem rasas punkta, tvaiks kondensējas – veidojas rasa, migla, mākoņi un nokrišņi.',
   theory: 'φ = ρ / ρ₀ · 100%',

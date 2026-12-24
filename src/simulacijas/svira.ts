@@ -20,7 +20,7 @@ type St = { lenkis: number; w: number; h: number };
 
 const sim: SimDef<St> = {
   id: 'svira',
-  icon: icon('scale', 24),
+  icon: icon('mechanics', 24),
   title: 'Svira un trīši',
   desc: 'Novieto atsvarus uz sviras un vēro, kā tā sagāžas vai nonāk līdzsvarā. Trīšu režīmā redzi, kā kustīgs trīsis samazina spēku, bet jāvelk garāka virve.',
   theory: 'M = F·l · līdzsvars: F₁·l₁ = F₂·l₂ · kustīgs trīsis: F = m·g / 2',

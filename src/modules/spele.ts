@@ -111,7 +111,7 @@ export const zvRinda = (n: number, izm = 16): string =>
 export function limenaJosla(): string {
   const s = store.get();
   return (
-    `<div class="limenis-josla"><div><b>${store.level()}. līmenis</b><span>${icon('flame', 15)} ${s.streak} d.</span></div>` +
+    `<div class="limenis-josla"><div><b>${store.level()}. līmenis</b><span>${icon('streak', 15)} ${s.streak} d.</span></div>` +
     `<div class="bar"><i style="width:${s.xp % 100}%"></i></div><small class="muted">${s.xp % 100} no 100 XP</small></div>`
   );
 }

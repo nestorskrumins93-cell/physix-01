@@ -42,7 +42,7 @@ console.assert(savienis(20, 30, 3.7, 50, 18).siena && !savienis(15.3, 64, 3.7, 5
 
 export function mountMerkis(root: HTMLElement): CleanupFn {
   root.innerHTML =
-    `<section class="spele merkis"><div class="hud"><a class="icon-btn" href="/kurss/${ID}" aria-label="Atpakaļ uz karti">${icon('x', 18)}</a>` +
+    `<section class="spele merkis"><div class="hud"><a class="icon-btn" href="/kurss/${ID}" aria-label="Atpakaļ uz karti">${icon('close', 18)}</a>` +
     `<div class="bar bosa" role="img"><i></i></div><span class="savieni" role="img"></span>${skanasPoga('icon-btn')}</div>` +
     '<h1>Boss: trāpi mērķī</h1><p class="uzd"></p><canvas role="img" aria-label="Lielgabals un boss"></canvas>' +
     '<div class="vadiba"><label>Leņķis α <b></b><input type="range" id="m-a" min="5" max="85" step="1"></label>' +

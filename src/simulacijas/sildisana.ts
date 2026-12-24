@@ -65,7 +65,7 @@ function stavoklis(p: any, Q: number) {
 
 const sim: SimDef<{ Q: number }> = {
   id: 'sildisana',
-  icon: icon('flame', 24),
+  icon: icon('progress', 24),
   title: 'Sildīšanas līkne',
   desc: 'Sildi ledu, svinu vai stiklu ar nemainīgu jaudu un vēro, kā mainās temperatūra un agregātstāvoklis.',
   theory: 'Q = c·m·Δt · Q = λ·m · Q = L·m · Q = P·t',

@@ -28,7 +28,7 @@ const temp = (p: any, t: number) => {
 
 const sim: SimDef<{ t: number }> = {
   id: 'bilance',
-  icon: icon('drop', 24),
+  icon: icon('energy', 24),
   title: 'Siltuma bilance',
   desc: 'Ievieto karstu ķermeni aukstā ūdenī un vēro, kā temperatūras izlīdzinās: atdotais siltums = saņemtajam.',
   theory: 'Q atdotais = Q saņemtais · c₁m₁(t₁ − t) = c₂m₂(t − t₂)',
