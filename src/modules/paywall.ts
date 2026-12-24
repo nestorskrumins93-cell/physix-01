@@ -7,49 +7,35 @@ import { sims } from './sims';
 
 const DEFAULT_PURCHASE_URL = 'https://jalatvia.lv/katalogs/physix';
 
-let supabasePremium = false;
+let pro = false;
 let accountPremiumUntil: string | null = null;
 let accountLoggedIn = false;
 let accountEmail = '';
 
-export function setPaywallAccountState(opts: {
-  loggedIn: boolean;
-  userId?: string;
-  email?: string;
-  premium?: boolean;
-  premiumUntil?: string | null;
-}): boolean {
-  const prevPro = supabasePremium;
-  accountLoggedIn = opts.loggedIn;
-  accountEmail = opts.email || '';
-  if (!opts.loggedIn) {
-    supabasePremium = false;
+/** Atgriež true, ja mainījies Pro statuss; bez premium/premiumUntil paliek iepriekšējie. */
+export function setPaywallAccountState(opts: { email?: string; premium?: boolean; premiumUntil?: string | null } | null): boolean {
+  const bija = pro;
+  accountLoggedIn = !!opts;
+  accountEmail = opts?.email || '';
+  if (!opts) {
+    pro = false;
     accountPremiumUntil = null;
   } else {
-    if (typeof opts.premium === 'boolean') {
-      supabasePremium = opts.premium;
-    }
-    if (opts.premiumUntil !== undefined) {
-      accountPremiumUntil = opts.premiumUntil;
-    }
+    pro = opts.premium ?? pro;
+    if (opts.premiumUntil !== undefined) accountPremiumUntil = opts.premiumUntil;
   }
   refreshSide();
-  return prevPro !== supabasePremium;
+  return bija !== pro;
 }
 
-export function isPro(): boolean {
-  return supabasePremium;
-}
+export const isPro = (): boolean => pro;
 
 export function isStepLocked(topic: TopicDef, stepIdx: number): boolean {
-  if (isPro()) return false;
-  if (!topic.freeSteps) return false;
-  return !topic.freeSteps.includes(stepIdx);
+  return !pro && !!topic.freeSteps && !topic.freeSteps.includes(stepIdx);
 }
 
 export function isSimLocked(sim: SimDef<any>): boolean {
-  if (isPro()) return false;
-  return !sim.free;
+  return !pro && !sim.free;
 }
 
 export const bezmaksasSim = (): number => sims.filter((s) => s.free).length;
@@ -80,28 +66,23 @@ export function renderPaywallGate(opts: {
 }
 
 function getPurchaseUrl(): string {
-  const raw = ((import.meta as any).env?.VITE_PURCHASE_URL as string | undefined) || DEFAULT_PURCHASE_URL;
+  const raw: string = import.meta.env.VITE_PURCHASE_URL || DEFAULT_PURCHASE_URL;
   return /^https?:\/\//i.test(raw) ? raw : DEFAULT_PURCHASE_URL;
 }
 
-export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean }): void {
-  const pro = isPro();
+export function renderPricingView(root: HTMLElement): void {
   const purchaseUrl = getPurchaseUrl();
 
   const untilFormatted = accountPremiumUntil
     ? new Date(accountPremiumUntil).toLocaleDateString('lv-LV', { day: '2-digit', month: '2-digit', year: 'numeric' })
     : '';
 
-  const proBadge = supabasePremium
+  const proBadge = pro
     ? `<span class="tag good">✓ Aktīvs mākoņa abonements${untilFormatted ? ` līdz ${esc(untilFormatted)}` : ''}</span>`
     : '<span class="tag">Bezmaksas plāns</span>';
 
-  const headHtml = opts?.embedded
-    ? '<h2 style="margin-bottom:6px">Physix Pro</h2><p class="muted" style="margin-bottom:14px">Atbloķē visas simulācijas. Nodarbības un eksāmeni visiem ir bez maksas.</p>'
-    : '<div class="page-head"><h1>Physix Pro</h1><p>Atbloķē visas simulācijas. Nodarbības un eksāmeni visiem ir bez maksas.</p></div>';
-
   root.innerHTML =
-    headHtml +
+    '<h2 style="margin-bottom:6px">Physix Pro</h2><p class="muted" style="margin-bottom:14px">Atbloķē visas simulācijas. Nodarbības un eksāmeni visiem ir bez maksas.</p>' +
     `<div class="card glow row between"><div><div style="margin-bottom:6px">${proBadge}</div>` +
     `<h2 style="margin:0">${pro ? 'Tev ir pilna piekļuve visam saturam!' : 'Izvēlies sev ērtāko plānu'}</h2>` +
     `<p class="muted" style="margin:4px 0 0">${
@@ -110,7 +91,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
         : 'Vispirms piesakies kontā, lai pēc apmaksas Pro piekļuve uzreiz piesaistītos tavam kontam.'
     }</p></div>` +
     `<div class="row">${
-      accountLoggedIn && !supabasePremium
+      accountLoggedIn && !pro
         ? `<button class="btn sm" id="refresh-sub">${icon('refresh', 14)} Pārbaudīt statusu</button>`
         : ''
     }${accountLoggedIn ? '' : `<a class="btn sm primary" href="/konts">${icon('user', 14)} Pieteikties kontā</a>`}</div></div>` +
@@ -122,7 +103,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     '<p class="muted">Piemērots ātrai sagatavošanai kontroldarbam vai eksāmenam.</p>' +
     `<ul class="paywall-list"><li>✓ Visas ${sims.length} simulācijas</li><li>✓ Atceļams jebkurā brīdī</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-month">${
-      supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
+      pro ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
     }</button></div></div>` +
     '<div class="card glow plan-card featured">' +
     '<span class="tag good">Ietaupi 50%</span>' +
@@ -131,7 +112,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
     '<p class="muted">Visas simulācijas visam mācību gadam — ~2,50 € mēnesī.</p>' +
     `<ul class="paywall-list"><li>✓ Visas ${sims.length} simulācijas</li><li>✓ Viens maksājums visam gadam</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-year">${
-      supabasePremium ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
+      pro ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
     }</button></div></div></div>` +
     '<div id="checkout-msg" class="mt"></div>' +
     '<div class="card mt2"><h2>Plānu salīdzinājums</h2>' +
@@ -146,7 +127,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
   const msg = $<HTMLElement>('#checkout-msg', root)!;
 
   function handleCheckout(plan: 'monthly' | 'yearly'): void {
-    if (supabasePremium) {
+    if (pro) {
       toast('Physix Pro jau ir aktīvs tavā kontā!', 'good');
       return;
     }
@@ -197,7 +178,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
       } else {
         toast('Abonements vēl nav aktīvs. Ja tikko samaksāji, uzgaidi pāris sekundes un mēģini vēlreiz.');
       }
-      renderPricingView(root, opts);
+      renderPricingView(root);
     };
   }
 }

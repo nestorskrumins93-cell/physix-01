@@ -22,7 +22,7 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt * ATTELO;
   },
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
     const x0 = 60,
       gar = W - 80;
     const lambda = V_SKANA / p.f;

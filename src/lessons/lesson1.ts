@@ -1,12 +1,18 @@
 import { icon } from '../core/icons';
 import { $, $$, esc, fmt, getPalette, parseNum, shuffle, store } from '../core/store';
-import { finalQuiz } from '../data/questions';
-import { quiz, type QuizResultItem } from '../modules/tests';
 import type { LessonStep, TopicDef } from '../types';
+import { ierakstit, mc, quiz } from './quiz';
 
 const NOZARES = ['mehānika', 'siltums', 'skaņa', 'gaisma', 'elektrība', 'magnētisms'];
 
-const record = (name: string, res: QuizResultItem[]) => store.addResult(name, res.filter((r) => r.ok).length, res.length);
+const PASPARBAUDE = [
+  mc('Kā sauc priekšmetu, piemēram, bumbu vai galdu?', ['Fizikālais ķermenis', 'Viela', 'Fizikālā parādība', 'Fizikālais lielums'], 'Priekšmetu ar savu formu un izmēriem sauc par fizikālo ķermeni.'),
+  mc('Kura fizikas nozare pēta atbalsi?', ['Skaņa', 'Gaisma', 'Magnētisms', 'Siltums'], 'Atbalss ir skaņas parādība — skaņa atstarojas no šķēršļa.'),
+  mc('Kādā mērvienībā mēra masu?', ['Kilograms (kg)', 'Metrs (m)', 'Sekunde (s)', 'Grāds pēc Celsija (°C)'], 'Masas mērvienība ir kilograms.'),
+  mc('Ar ko mēra temperatūru?', ['Termometrs', 'Svari', 'Lineāls', 'Hronometrs'], 'Temperatūru mēra ar termometru.'),
+  mc('Ar ko sākas fizikālā pētīšana?', ['Novērojums', 'Secinājums', 'Eksperiments', 'Hipotēze'], 'Pētīšana sākas ar novērojumu: ko es redzu?'),
+  mc('Starp 0 un 10 cm lineālam ir 100 iedaļas. Cik liela ir viena iedaļa?', ['0,1 cm jeb 1 mm', '1 cm', '0,01 cm', '10 mm'], '10 cm : 100 = 0,1 cm = 1 mm.'),
+];
 
 const steps: LessonStep[] = [
   /* 0 · Trīs jautājumi */
@@ -441,9 +447,9 @@ const steps: LessonStep[] = [
       let handle: { destroy: () => void } | null = null;
       function go(): void {
         r.innerHTML = "<h2>Pārbaudi sevi</h2><div id='qz' class='card'></div>";
-        handle = quiz.mount($<HTMLElement>('#qz', r)!, finalQuiz, {
+        handle = quiz.mount($<HTMLElement>('#qz', r)!, PASPARBAUDE, {
           onFinish(res) {
-            const o = record('Tēma 1: pašpārbaude', res);
+            const o = ierakstit('Tēma 1: pašpārbaude', res);
             r.innerHTML =
               `<h2>Pašpārbaude</h2><div class="card glow center"><div class="big-word" style="border:0;background:none;font-size:3rem">${o.ok} / ${o.total}</div>` +
               `<p>${o.pct >= 80 ? 'Teicami! Tu esi gatavs nākamajai tēmai.' : 'Atkārto nodarbības soļus un pamēģini vēlreiz.'}</p>` +
@@ -490,10 +496,8 @@ const steps: LessonStep[] = [
 export const lesson1Topic: TopicDef = {
   id: 'ko-maca-fizika',
   no: 1,
-  icon: icon('atom', 24),
   title: 'Ko māca fizika?',
   klase: '8. klase',
   grade: 'Pamati',
-  desc: 'Dabas parādības, mērījumi un pirmais eksperiments.',
   steps,
 };

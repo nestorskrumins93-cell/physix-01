@@ -1,4 +1,5 @@
 import { $, $$, esc, fmt, getPalette, parseNum } from '../core/store';
+import { sup } from '../simulacijas/zimet';
 import type { CleanupFn, Palette } from '../types';
 
 const R = 8.314;
@@ -33,20 +34,13 @@ const GAS_B_OPTIONS: Record<GasBKey, GasSpecies> = {
   co2: { key: 'co2', formula: 'CO₂', name: 'Ogļskābā gāze (CO₂)', M: 0.044, i: 6, radius: 5.0 },
 };
 
-const SUP: Record<string, string> = {
-  '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻',
-};
-
-const sk = (x: number): string => fmt(+Number(x).toPrecision(5));
+const sk = (x: number): string => fmt(+x.toPrecision(5));
 
 function sci(x: number): string {
   if (!x || !isFinite(x)) return '0';
   const exp = Math.floor(Math.log10(Math.abs(x)));
   const mant = x / Math.pow(10, exp);
-  return `${fmt(+mant.toPrecision(3))}·10${String(exp)
-    .split('')
-    .map((c) => SUP[c] || c)
-    .join('')}`;
+  return `${fmt(+mant.toPrecision(3))}·10${sup(exp)}`;
 }
 
 function gauss(): number {

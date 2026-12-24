@@ -9,7 +9,7 @@ import { sims } from '../modules/sims';
 const faili = import.meta.glob<{ default: SimDef<any> }>(['./*.ts', '!./karte.ts', '!./mini.ts']);
 const ielade = Object.fromEntries(Object.entries(faili).map(([cels, f]) => [cels.slice(2, -3), f]));
 
-export const KARTE: [RegExp, string, Record<string, any>?][] = [
+const KARTE: [RegExp, string, Record<string, any>?][] = [
   // papildus tēmas – pirmās, jo to nosaukumos ir arī vispārīgāku rindu vārdi (inerce, blīvums, spriegums)
   [/junga modul/i, 'atspere'],
   [/inerces moment|impulsa moment/i, 'rinkis'],

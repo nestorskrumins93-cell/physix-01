@@ -1,4 +1,3 @@
-import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
 import { text, zin } from '../simulacijas/zimet';
 
@@ -26,7 +25,7 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt;
   },
-  draw(ctx, W, Hh, p, st, c: Palette) {
+  draw(ctx, _W, Hh, p, st, c: Palette) {
     const cx = 130,
       cy = Hh / 2,
       R = 70 + p.n * 8;

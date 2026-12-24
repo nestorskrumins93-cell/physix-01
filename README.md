@@ -29,7 +29,8 @@ The development server runs at `http://localhost:3000`.
 ### Type Checking & Production Build
 
 ```bash
-npm run lint   # TypeScript type check (tsc --noEmit)
+npm run lint   # TypeScript type check (also fails on unused variables)
+npm test       # Self-checks: circuit solver, answer checking
 npm run build  # Production bundle output to dist/
 ```
 
@@ -57,3 +58,4 @@ Authentication and cloud sync connect to Supabase in `src/modules/account.ts`:
 - **Lesson**: edit `src/kursi/<topic>.md` and the lesson count in `src/data/kursi-saraksts.ts`. Add new lessons at the end of a topic: progress is stored by lesson number.
 - **Simulation**: add a file to `src/simulacijas/`.
 - **Exam problem**: `src/modules/uzdevumi.ts`.
+- **Old lessons (`/tema/*`, `src/lessons/`)**: the first 10 topics, kept for old links and loaded only when opened.

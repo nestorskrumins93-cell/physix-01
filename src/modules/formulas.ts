@@ -1,5 +1,5 @@
 /* ===== Formulu lapa: visas formulu lapas formulas; katra ved uz savu nodarbību ===== */
-import { esc, meklet, mekletajs, store } from '../core/store';
+import { esc, meklet, mekletajs, store, velak } from '../core/store';
 import type { ViewFn } from '../types';
 import { KURSI } from '../data/kursi-saraksts';
 
@@ -142,8 +142,17 @@ const KONSTANTES: [string, string, string][] = [
   ['Saules masa', 'M_S', '2{,}0 \\cdot 10^{30}\\ kg'],
 ];
 const PRIEDEKLI: [string, string, string][] = [
-  ['tera', 'T', '10^{12}'], ['giga', 'G', '10^{9}'], ['mega', 'M', '10^{6}'], ['kilo', 'k', '10^{3}'], ['hekto', 'h', '10^{2}'],
-  ['deci', 'd', '10^{-1}'], ['centi', 'c', '10^{-2}'], ['mili', 'm', '10^{-3}'], ['mikro', 'µ', '10^{-6}'], ['nano', 'n', '10^{-9}'], ['piko', 'p', '10^{-12}'],
+  ['tera', 'T', '10^{12}'],
+  ['giga', 'G', '10^{9}'],
+  ['mega', 'M', '10^{6}'],
+  ['kilo', 'k', '10^{3}'],
+  ['hekto', 'h', '10^{2}'],
+  ['deci', 'd', '10^{-1}'],
+  ['centi', 'c', '10^{-2}'],
+  ['mili', 'm', '10^{-3}'],
+  ['mikro', 'µ', '10^{-6}'],
+  ['nano', 'n', '10^{-9}'],
+  ['piko', 'p', '10^{-12}'],
 ];
 
 const nodarbibasNos = (cels: string): string => {
@@ -153,38 +162,34 @@ const nodarbibasNos = (cels: string): string => {
 };
 
 export const renderFormulasView: ViewFn = (root) => {
-  document.title = 'Formulas – Physix';
-  store.visit({ route: 'formulas', title: 'Formulas' });
+  store.visit('Formulas');
   root.innerHTML = '<p class="muted">Ielādē…</p>';
-  let dzivs = true;
 
-  Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(([{ default: katex }]) => {
-    if (!dzivs) return;
+  return velak(async () => {
+    const [{ default: katex }] = await Promise.all([import('katex'), import('katex/dist/katex.min.css')]);
     const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
 
-    root.innerHTML =
-      '<div class="page-head"><h1>Formulas</h1><p class="muted">Visas formulu lapas formulas. Spied uz formulas, lai atvērtu nodarbību, kurā to mācās.</p></div>' +
-      mekletajs('Meklēt formulu vai konstanti (piem. svārstības, F = mg, 10.5)') +
-      SADALAS.map(
-        (nos, s) =>
-          `<section class="fl-sadala fl-s${s}"><h2>${nos}</h2><div class="fl-rezgis">${FORMULAS.filter((f) => f[0] === s)
-            .map(([, f, cels]) => {
-              const nod = nodarbibasNos(cels);
-              return `<a class="fl-formula" href="/kurss/${cels}" title="${esc(nod)}" data-meklet="${esc(`${nod} ${nos} ${f.replace(/\\[a-z]+/gi, '')}`)}">${tex('\\displaystyle ' + f)}<small>${esc(nod)}</small></a>`;
-            })
-            .join('')}</div></section>`,
-      ).join('') +
-      `<section class="fl-sadala"><h2>Konstantes</h2><div class="card"><table class="fl-tabula"><tbody>${KONSTANTES.map(
-        ([n, s, val]) => `<tr data-meklet="${n}"><td>${n}</td><td>${tex(s)}</td><td>${tex(val)}</td></tr>`,
-      ).join('')}</tbody></table></div></section>` +
-      `<section class="fl-sadala"><h2>Priedēkļi</h2><div class="card"><table class="fl-tabula"><tbody>${PRIEDEKLI.map(
-        ([n, s, val]) => `<tr data-meklet="${n}"><td>${n}</td><td>${s}</td><td>${tex(val)}</td></tr>`,
-      ).join('')}</tbody></table></div></section>`;
+    return () => {
+      root.innerHTML =
+        '<div class="page-head"><h1>Formulas</h1><p class="muted">Visas formulu lapas formulas. Spied uz formulas, lai atvērtu nodarbību, kurā to mācās.</p></div>' +
+        mekletajs('Meklēt formulu vai konstanti (piem. svārstības, F = mg, 10.5)') +
+        SADALAS.map(
+          (nos, s) =>
+            `<section class="fl-sadala fl-s${s}"><h2>${nos}</h2><div class="fl-rezgis">${FORMULAS.filter((f) => f[0] === s)
+              .map(([, f, cels]) => {
+                const nod = nodarbibasNos(cels);
+                return `<a class="fl-formula" href="/kurss/${cels}" title="${esc(nod)}" data-meklet="${esc(`${nod} ${nos} ${f.replace(/\\[a-z]+/gi, '')}`)}">${tex('\\displaystyle ' + f)}<small>${esc(nod)}</small></a>`;
+              })
+              .join('')}</div></section>`,
+        ).join('') +
+        `<section class="fl-sadala"><h2>Konstantes</h2><div class="card"><table class="fl-tabula"><tbody>${KONSTANTES.map(
+          ([n, s, val]) => `<tr data-meklet="${n}"><td>${n}</td><td>${tex(s)}</td><td>${tex(val)}</td></tr>`,
+        ).join('')}</tbody></table></div></section>` +
+        `<section class="fl-sadala"><h2>Priedēkļi</h2><div class="card"><table class="fl-tabula"><tbody>${PRIEDEKLI.map(
+          ([n, s, val]) => `<tr data-meklet="${n}"><td>${n}</td><td>${s}</td><td>${tex(val)}</td></tr>`,
+        ).join('')}</tbody></table></div></section>`;
 
-    meklet(root);
+      meklet(root);
+    };
   });
-
-  return () => {
-    dzivs = false;
-  };
 };

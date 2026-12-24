@@ -1,5 +1,5 @@
 import { icon } from '../core/icons';
-import { fmt } from '../core/store';
+import { fmt, sk } from '../core/store';
 import type { Palette, SimDef, SimEqFn } from '../types';
 import { arrow, dot, line, text } from './zimet';
 
@@ -8,7 +8,6 @@ import { arrow, dot, line, text } from './zimet';
 const G = 9.81;
 const MAX_LENKIS = 0.14; // svira atduras pret zemi (5 m gals 50 px virs zemes)
 const PACELT = 1; // cik metrus trīši paceļ kravu
-const sk = (x: number) => fmt(+x.toPrecision(4));
 const N_TRISIS: Record<string, [string, number]> = {
   nekustigs: ['Nekustīgs trīsis', 1],
   kustigs: ['Kustīgs trīsis', 2],

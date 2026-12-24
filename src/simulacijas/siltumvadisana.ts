@@ -66,7 +66,7 @@ const sim: SimDef<St> = {
       if (st.T[i] > 50 || st.krit[j]) st.krit[j] += dt;
     });
   },
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
     if (p.rezims === 'konvekcija') {
       const x0 = W / 2 - 130,
         w = 260,

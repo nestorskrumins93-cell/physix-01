@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
@@ -9,7 +8,6 @@ export default defineConfig(() => {
   return {
     plugins: [
       react(),
-      tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
@@ -74,7 +72,7 @@ export default defineConfig(() => {
             lapa(`/eksameni/${nr}/visi`, `${klase}: eksāmens`);
             lapa(`/eksameni/${nr}/${id}`, `${id} ${nos}: pārbaudes darbs`);
           }
-          const simFaili = ['src/modules/sims.ts', 'src/lessons/lesson2.ts', ...fs.readdirSync('src/simulacijas').map((f) => `src/simulacijas/${f}`)];
+          const simFaili = ['src/modules/sims.ts', ...fs.readdirSync('src/simulacijas').map((f) => `src/simulacijas/${f}`)];
           for (const f of simFaili)
             for (const [, id, nos, apr] of lasit(f).matchAll(/^ {2,4}id: '([\w-]+)',\n.*icon.*\n\s+title: '(.+)',\n\s+desc:\s+'(.+)',/gm))
               publiskas.push([`/simulacijas/${id}`, `Simulācija: ${nos}`, apr]);
@@ -89,11 +87,6 @@ export default defineConfig(() => {
         },
       },
     ],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
-    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

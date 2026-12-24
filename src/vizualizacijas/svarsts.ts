@@ -21,7 +21,7 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt;
   },
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
     const T = periods(p.L);
     const fi = ((p.A * Math.PI) / 180) * Math.cos((2 * Math.PI * st.t) / T);
     const cx = W * 0.35,

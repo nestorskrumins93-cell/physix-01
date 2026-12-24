@@ -43,7 +43,7 @@ const sim: SimDef = {
   params: [{ id: 'Z', label: 'Protonu skaits Z', unit: '', min: 1, max: 36, step: 1, value: 8 }],
   reset: () => ({}),
   step() {},
-  draw(ctx, W, H, p, _st, c: Palette) {
+  draw(ctx, _W, H, p, _st, c: Palette) {
     const k = konfiguracija(p.Z);
     // čaulas kā apļi ap kodolu
     const cx = 110,
