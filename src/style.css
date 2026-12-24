@@ -843,7 +843,6 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
 .fl-limenis { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; }
 /* meklējot rāda abus līmeņus, lai rezultāts nav tukšs */
 .view:has(#fl-augst:not(:checked)):has(.meklet:placeholder-shown) .fl-2 { display: none; }
-.fl-2 small::after { content: ' · II'; }
 .fl-logs {
   width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; overflow-y: auto;
   border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--panel-solid); color: var(--text);
