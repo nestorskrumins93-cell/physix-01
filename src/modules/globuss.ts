@@ -1,5 +1,6 @@
 // Zemeslode: pagriežas tā, lai izvēlētā vieta nonāk centrā (tur CSS zīmē punktu)
 import { getPalette } from '../core/store';
+import { arrow } from '../simulacijas/zimet';
 import type { CleanupFn } from '../types';
 import { mazKustibas } from './spele';
 
@@ -21,67 +22,94 @@ const isakais = (d: number) => Math.atan2(Math.sin(d), Math.cos(d));
 console.assert(proj(1, 0.4, 1, 0.4)[2] > 0.999 && proj(0, 0.1, 0, 0)[0] > 0 && proj(0.1, 0, 0, 0)[1] > 0);
 console.assert(Math.abs(isakais(350 * rad) + 10 * rad) < 1e-9);
 
-export function globuss(kaste: HTMLElement): { uz: (platums: number, garums: number) => void; beigt: CleanupFn } {
-  const cv = kaste.querySelector('canvas')!;
-  const ctx = cv.getContext('2d')!;
-  const R = 230;
-  cv.width = cv.height = 480;
-  ctx.translate(240, 240);
+/** Fonā lēni griežas; uz() atskaņo pagriezienu līdz vietai, ar menes – pēc tam tālina līdz Mēnesim un atpakaļ. */
+export function globuss(kaste: HTMLElement): { uz: (platums: number, garums: number, menes?: boolean) => void; fona: () => void; beigt: CleanupFn } {
+  const ctx = kaste.querySelector('canvas')!.getContext('2d')!;
+  const R = 384;
+  ctx.canvas.width = ctx.canvas.height = 800;
+  ctx.translate(400, 400);
   let p0 = 30 * rad,
     g0 = 20 * rad,
     raf = 0,
     pirms = 0,
-    cels: { p: number; g: number; dp: number; dg: number; k: number } | null = null;
+    cels: { p: number; g: number; dp: number; dg: number; ms: number; menes: boolean } | null = null;
 
-  const zimet = () => {
+  /** tuv – tuvinājums: 1 = Zeme aizpilda attēlu, 0,4 = redzams arī Mēness */
+  const zimet = (tuv = 1, lenkis = 0) => {
     const c = getPalette();
-    ctx.clearRect(-240, -240, 480, 480);
+    const r = R * tuv;
+    ctx.clearRect(-400, -400, 800, 800);
     ctx.beginPath();
-    ctx.arc(0, 0, R, 0, 7);
-    ctx.fillStyle = c.accent;
+    ctx.arc(0, 0, r, 0, 7);
+    ctx.fillStyle = ctx.strokeStyle = c.accent;
     ctx.globalAlpha = 0.12;
     ctx.fill();
-    ctx.strokeStyle = c.accent;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 3;
     ctx.globalAlpha = 0.6;
     ctx.stroke();
     for (const [p, g] of ZEME) {
       const [x, y, z] = proj(p, g, p0, g0);
       if (z <= 0) continue;
       ctx.globalAlpha = 0.25 + 0.75 * z;
-      const d = 3 + 4 * z;
-      ctx.fillRect(x * R - d / 2, -y * R - d / 2, d, d);
+      const d = (5 + 7 * z) * tuv;
+      ctx.fillRect(x * r - d / 2, -y * r - d / 2, d, d);
     }
     ctx.globalAlpha = 1;
+    if (tuv === 1) return;
+    ctx.save();
+    ctx.rotate(lenkis);
+    ctx.beginPath();
+    ctx.arc(2.2 * r, 0, 0.27 * r, 0, 7);
+    ctx.fillStyle = c.muted;
+    ctx.fill();
+    ctx.scale(2.5, 2.5); // bultas ir veidotas mazākam audeklam
+    const q = r / 2.5;
+    arrow(ctx, 1.05 * q, 0, 1.43 * q, 0, c.warn, 4);
+    arrow(ctx, 1.88 * q, 0, 1.5 * q, 0, c.warn, 4);
+    ctx.restore();
   };
   const kadrs = (t: number) => {
     const dt = Math.min(50, t - (pirms || t));
     pirms = t;
     raf = 0;
+    const mierigi = mazKustibas();
+    let beidzas = mierigi;
     if (cels) {
-      cels.k = mazKustibas() ? 1 : Math.min(1, cels.k + dt / 900);
-      const e = cels.k * cels.k * (3 - 2 * cels.k);
+      cels.ms += dt;
+      const k = mierigi ? 1 : Math.min(1, cels.ms / 1600);
+      const e = k * k * (3 - 2 * k);
       p0 = cels.p + cels.dp * e;
       g0 = cels.g + cels.dg * e;
-      kaste.classList.toggle('klat', cels.k === 1);
-    } else if (!mazKustibas()) g0 -= dt * 0.0002;
-    zimet();
-    if (cels ? cels.k < 1 : !mazKustibas()) raf = requestAnimationFrame(kadrs);
+      kaste.classList.toggle('klat', k === 1);
+      beidzas ||= k === 1 && !cels.menes;
+      const s = Math.max(0, cels.ms - 1600) / 1000;
+      if (cels.menes && k === 1) zimet(mierigi ? 0.4 : 0.7 + 0.3 * Math.cos((s * Math.PI) / 4), -0.5 - s * 0.15);
+      else zimet();
+    } else {
+      if (!mierigi) g0 -= dt * 0.0001;
+      zimet();
+    }
+    if (!beidzas) raf = requestAnimationFrame(kadrs);
   };
   const sakt = () => {
     pirms = 0;
     raf ||= requestAnimationFrame(kadrs);
   };
-  addEventListener('fz:theme', zimet);
+  addEventListener('fz:theme', sakt);
   sakt();
   return {
-    uz(platums, garums) {
-      cels = { p: p0, g: g0, dp: platums * rad - p0, dg: isakais(garums * rad - g0), k: 0 };
+    uz(platums, garums, menes = false) {
+      // vienmēr vismaz pusapgrieziens, lai kustību redz arī tad, ja vieta jau ir centrā
+      cels = { p: p0, g: g0, dp: platums * rad - p0, dg: isakais(garums * rad - g0) - 2 * Math.PI, ms: 0, menes };
+      sakt();
+    },
+    fona() {
+      cels = null;
       sakt();
     },
     beigt() {
       cancelAnimationFrame(raf);
-      removeEventListener('fz:theme', zimet);
+      removeEventListener('fz:theme', sakt);
     },
   };
 }

@@ -2,7 +2,7 @@
 import { $, esc, fmt, meklet, mekletajs, parseNum, store, velak } from '../core/store';
 import type { ViewFn } from '../types';
 import { APZIMEJUMI, FORMULAS, SADALAS, atrisini, lielumi, nodarbibasNos, type Aprekins, type Formula } from '../data/formulas';
-import { VIETAS, type Vieta } from '../data/vietas';
+import { VIETAS } from '../data/vietas';
 import { globuss } from './globuss';
 import skala from '../vizualizacijas/emv-skala';
 import { mountMini } from '../vizualizacijas/mini';
@@ -127,11 +127,10 @@ export const renderFormulasView: ViewFn = (root) => {
     const tex: Tex = (s) => katex.renderToString(s, { throwOnError: false });
 
     root.innerHTML =
-      '<div class="page-head"><h1>Formulas</h1><p class="muted">Eksāmena formulu lapa (VIAA, 2026) ar papildinājumiem no 2008. gada lapas. Spied uz formulas: uzzini, ko nozīmē katrs burts, un aprēķini jebkuru lielumu. Globuss parāda, kur šī fizika darbojas dzīvē.</p></div>' +
+      '<div class="globuss nedruka"><div class="gl-lode"><canvas aria-hidden="true"></canvas><i></i></div><div><b></b><p></p></div></div>' +
+      '<div class="page-head"><h1>Formulas</h1><p class="muted">Eksāmena formulu lapa (VIAA, 2026) ar papildinājumiem no 2008. gada lapas. Spied uz formulas: uzzini, ko nozīmē katrs burts, un aprēķini jebkuru lielumu. Globuss parādīs, kur šī fizika darbojas dzīvē.</p></div>' +
       mekletajs('Meklēt formulu, lielumu vai konstanti (piem. berze, F = mg, 10.5)') +
       '<label class="fl-limenis"><input type="checkbox" id="fl-augst" checked> Rādīt arī augstākā līmeņa formulas (Fizika II)</label>' +
-      '<div class="fl-lapa"><aside class="card globuss"><div class="gl-lode"><canvas aria-hidden="true"></canvas><i></i></div>' +
-      '<div aria-live="polite"><b>Fizika pasaulē</b><p>Izvēlies formulu, un globuss pagriezīsies uz vietu, kur tā darbojas.</p></div></aside><div>' +
       SADALAS.map(
         ([nod, apaks, kr], s) =>
           `<section class="fl-sadala fl-s${kr}"><h2><small class="muted">${nod}</small>${apaks}</h2><div class="fl-rezgis">${FORMULAS.map((f, i) => {
@@ -143,7 +142,7 @@ export const renderFormulasView: ViewFn = (root) => {
             return `<button type="button" class="fl-formula fl-${lim}" data-f="${i}" data-meklet="${esc(vardi.join(' '))}">${tex('\\displaystyle ' + t)}<small>${esc(nosaukumi[0])}</small></button>`;
           }).join('')}</div></section>`,
       ).join('') +
-      '</div></div><section class="fl-sadala"><h2>Apzīmējumi</h2><p class="muted">Spied uz lieluma, lai redzētu formulas ar to.</p><div class="card fl-apz">' +
+      '<section class="fl-sadala"><h2>Apzīmējumi</h2><p class="muted">Spied uz lieluma, lai redzētu formulas ar to.</p><div class="card fl-apz">' +
       APZIMEJUMI.map(([t, nos, mv]) => `<button type="button" data-apz="${esc(nos)}" data-meklet="${esc(nos)}"><span>${tex(t)}</span><span>${esc(nos)}</span><small class="muted">${mv}</small></button>`).join('') +
       '</div></section>' +
       tabula('Konstantes', KONSTANTES, tex) +
@@ -158,6 +157,12 @@ export const renderFormulasView: ViewFn = (root) => {
     const beigtSkalu = mountMini(skala, $('#fl-skala', root)!);
     $<HTMLDetailsElement>('#fl-skala details', root)!.open = true;
     const logs = $<HTMLDialogElement>('dialog', root)!;
+    const kaste = $('.globuss', root)!;
+    const lode = globuss(kaste);
+    logs.onclose = () => {
+      root.prepend(kaste);
+      lode.fona();
+    };
     root.onclick = (e) => {
       const kas = e.target as Element;
       const f = kas.closest<HTMLElement>('[data-f]');
@@ -167,30 +172,18 @@ export const renderFormulasView: ViewFn = (root) => {
         lauks.value = apz;
         lauks.dispatchEvent(new Event('input'));
         scrollTo(0, 0);
-      } else if (f) atvert(logs, FORMULAS[+f.dataset.f!], tex);
-      else if (kas === logs || kas.closest('[data-aizvert]')) logs.close(); // spiediens blakus logam
+      } else if (f) {
+        const formula = FORMULAS[+f.dataset.f!];
+        const [platums, garums, vieta, stasts, , menes] = VIETAS.find((v) => v[4].includes(formula[3]))!;
+        atvert(logs, formula, tex);
+        $('.fl-liela', logs)!.after(kaste);
+        $('b', kaste)!.textContent = vieta;
+        $('p', kaste)!.textContent = stasts;
+        lode.uz(platums, garums, menes);
+      } else if (kas === logs || kas.closest('[data-aizvert]')) logs.close(); // spiediens blakus logam
     };
 
-    const beigas = new AbortController();
-    const kaste = $('.globuss', root)!;
-    const lode = globuss(kaste);
-    let tagad: Vieta | undefined;
-    const radit = (el: Element | null) => {
-      const nr = el?.closest<HTMLElement>('[data-f]')?.dataset.f;
-      const v = nr && VIETAS.find((x) => x[4].includes(FORMULAS[+nr][3]));
-      if (!v || v === tagad) return;
-      tagad = v;
-      lode.uz(v[0], v[1]);
-      $('b', kaste)!.textContent = v[2];
-      $('p', kaste)!.textContent = v[3];
-    };
-    root.addEventListener('focusin', (e) => radit(e.target as Element), beigas);
-    // skārienekrānā nav peles: seko formulai, kas ritinot ir ekrāna vidū
-    if (matchMedia('(hover: none)').matches)
-      addEventListener('scroll', () => radit(document.elementFromPoint(innerWidth / 4, innerHeight * 0.6)), beigas);
-    else root.addEventListener('mouseover', (e) => radit(e.target as Element), beigas);
     return () => {
-      beigas.abort();
       lode.beigt();
       beigtSkalu();
       root.onclick = null;

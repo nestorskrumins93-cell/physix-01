@@ -693,7 +693,6 @@ canvas.gas-dist-cv { height: 112px !important; }
   .simcalc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  :root { --gl-top: calc(max(10px, env(safe-area-inset-top)) + 60px); }
   .app { grid-template-columns: 1fr; }
   .topbar {
     display: flex; align-items: center; gap: 12px;
@@ -863,19 +862,16 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
 .fl-rezultats:has(.katex) { font-size: 1.2rem; }
 .fl-rezultats small { display: block; }
 .fl-logs a.btn { white-space: normal; }
-.globuss {
-  position: sticky; top: var(--gl-top, 8px); z-index: 10; margin-bottom: 16px; padding: 10px 14px;
-  display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; background: var(--panel-solid);
-}
-.globuss p { margin: 4px 0 0; font-size: .86rem; line-height: 1.4; color: var(--muted); }
-.gl-lode { position: relative; }
+/* globuss: fonā aiz lapas, pēc formulas nospiešanas – kalkulatora logā */
+.globuss { position: sticky; top: 0; height: 0; z-index: -1; pointer-events: none; }
+.gl-lode { position: relative; width: min(84vh, 100%); margin: 0 auto; padding-top: 8vh; opacity: .16; }
 .gl-lode canvas { display: block; width: 100%; }
-.gl-lode i { position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); opacity: 0; }
-.klat .gl-lode i { opacity: 1; animation: pulss 1.8s infinite; }
-@media (min-width: 1100px) {
-  .fl-lapa { display: grid; grid-template-columns: 1fr 260px; gap: 22px; align-items: start; }
-  .globuss { order: 1; top: 24px; grid-template-columns: 1fr; padding: 18px; }
-}
+.gl-lode i, .gl-lode + div { display: none; }
+.fl-logs .globuss { position: static; height: auto; display: grid; grid-template-columns: clamp(130px, 38%, 210px) 1fr; gap: 16px; align-items: center; margin-bottom: 18px; }
+.fl-logs .gl-lode { width: 100%; padding: 0; opacity: 1; }
+.fl-logs .gl-lode + div { display: block; }
+.fl-logs .globuss p { margin: 4px 0 0; font-size: .88rem; line-height: 1.4; color: var(--muted); }
+.fl-logs .klat i { display: block; position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); animation: pulss 1.8s infinite; }
 .fl-apz { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 0 18px; }
 .fl-apz button {
   display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 4px; text-align: left; font: inherit; font-size: .92rem;

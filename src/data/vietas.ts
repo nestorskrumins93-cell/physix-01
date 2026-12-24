@@ -1,5 +1,5 @@
-// Kur formulu fizika darbojas dzīvē: [platums, garums, vieta, stāsts, nodarbības no FORMULAS]
-export type Vieta = [number, number, string, string, string[]];
+// Kur formulu fizika darbojas dzīvē: [platums, garums, vieta, stāsts, nodarbības no FORMULAS, vai tuvināt un tālināt līdz Mēnesim]
+export type Vieta = [number, number, string, string, string[], boolean?];
 export const VIETAS: Vieta[] = [
   /* ---------- Mehānika ---------- */
   [52.51, 13.24, 'Berlīne, Vācija', 'Olimpiskajā stadionā Useins Bolts 2009. gadā noskrēja 100 m 9,58 sekundēs.', ['11.1/7']],
@@ -7,7 +7,7 @@ export const VIETAS: Vieta[] = [
   [56.92, 23.97, 'Lidosta "Rīga"', 'Lidmašīna ieskrienas pa 3200 m garu skrejceļu, līdz sasniedz pacelšanās ātrumu.', ['11.2/4']],
   [57.15, 24.84, 'Sigulda, Latvija', 'Bobsleja trasē ir 16 virāžu, un ātrums sasniedz 125 km/h. Centrtieces paātrinājums piespiež kamanas ledus sienai.', ['11.2/12']],
   [45.62, 9.29, 'Monca, Itālija', 'Formulas 1 trase: jo lielāks dzinēja spēks un mazāka auto masa, jo lielāks paātrinājums.', ['11.3/3']],
-  [52.81, -0.63, 'Vulstorpa, Anglija', 'Ņūtona dzimtās mājas dārzā joprojām aug ābele, kas saistīta ar gravitācijas likuma atklāšanu.', ['11.4/0']],
+  [52.81, -0.63, 'Vulstorpa, Anglija', 'Ņūtona dzimtās mājas dārzā joprojām aug ābele, kas saistīta ar gravitācijas likuma atklāšanu. Zeme un Mēness viens otru pievelk ar vienādu spēku (attālums nav mērogā).', ['11.4/0'], true],
   [43.72, 10.4, 'Piza, Itālija', 'Pēc nostāsta Galilejs no slīpā torņa meta dažādas masas lodes un vēroja, ka tās nokrīt reizē.', ['8.6/1']],
   [37.82, -122.48, 'Zelta vārtu tilts, ASV', 'Tērauda troses slodzē nedaudz pastiepjas un pēc tam atgūst garumu – kā ļoti stingra atspere.', ['11.3/9', 'P.1/0']],
   [36.68, -117.56, 'Nāves ieleja, ASV', 'Izžuvuša ezera gultnē akmeņi paši atstāj sliedes: uz slapjiem dubļiem berze ir tik maza, ka tos stumj vējš un plāns ledus.', ['11.3/7']],
