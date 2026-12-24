@@ -1,13 +1,15 @@
 /* ===== Formulu lapa: katra formula atver lielumu skaidrojumu un kalkulatoru ===== */
 import { $, esc, fmt, meklet, mekletajs, parseNum, store, velak } from '../core/store';
 import type { ViewFn } from '../types';
-import { FORMULAS, SADALAS, atrisini, lielumi, nodarbibasNos, type Aprekins, type Formula } from '../data/formulas';
+import { APZIMEJUMI, FORMULAS, SADALAS, atrisini, lielumi, nodarbibasNos, type Aprekins, type Formula } from '../data/formulas';
 import { VIETAS, type Vieta } from '../data/vietas';
 import { globuss } from './globuss';
+import skala from '../vizualizacijas/emv-skala';
+import { mountMini } from '../vizualizacijas/mini';
 
 type Tex = (s: string) => string;
 
-/* Konstantes (formulu lapas 4. puse un biežāk lietotie astronomijas lielumi) */
+/* Konstantes: 2026. gada lapa, astronomija – arī no 2008. gada lapas */
 const KONSTANTES: [string, string, string][] = [
   ['Avogadro skaitlis', 'N_\\text{A}', '6{,}02 \\cdot 10^{23}\\ \\text{mol}^{-1}'],
   ['Bolcmaņa konstante', 'k_\\text{B}', '1{,}38 \\cdot 10^{-23}\\ \\text{J/K}'],
@@ -25,12 +27,21 @@ const KONSTANTES: [string, string, string][] = [
   ['Stefana–Bolcmaņa konstante', '\\sigma', '5{,}67 \\cdot 10^{-8}\\ \\text{W/(m}^2\\text{·K}^4)'],
   ['Brīvās krišanas paātrinājums', 'g', '9{,}81\\ \\text{m/s}^2'],
   ['Habla konstante', 'H_0', '73\\ \\text{(km/s)/Mpc}'],
-  ['1. kosmiskais ātrums', 'v_\\text{I}', '7{,}91\\ \\text{km/s}'],
-  ['2. kosmiskais ātrums', 'v_\\text{II}', '11{,}2\\ \\text{km/s}'],
-  ['Normālais atmosfēras spiediens', 'p_0', '1{,}0 \\cdot 10^{5}\\ \\text{Pa}'],
-  ['Zemes rādiuss', 'R_\\text{Z}', '6{,}4 \\cdot 10^{6}\\ \\text{m}'],
-  ['Zemes masa', 'M_\\text{Z}', '6{,}0 \\cdot 10^{24}\\ \\text{kg}'],
-  ['Saules masa', 'M_\\text{S}', '2{,}0 \\cdot 10^{30}\\ \\text{kg}'],
+  ['Normālais atmosfēras spiediens', 'p_0', '1{,}0 \cdot 10^{5}\ \text{Pa}'],
+];
+const ASTRONOMIJA: [string, string, string][] = [
+  ['1. kosmiskais ātrums', 'v_\text{I}', '7{,}91\ \text{km/s}'],
+  ['2. kosmiskais ātrums', 'v_\text{II}', '11{,}2\ \text{km/s}'],
+  ['3. kosmiskais ātrums', 'v_\text{III}', '16{,}7\ \text{km/s}'],
+  ['Zemes rādiuss', 'R_\text{Z}', '6{,}4 \cdot 10^{6}\ \text{m}'],
+  ['Zemes masa', 'M_\text{Z}', '6{,}0 \cdot 10^{24}\ \text{kg}'],
+  ['Zemes orbītas rādiuss', 'r_\text{Z}', '1{,}5 \cdot 10^{11}\ \text{m}'],
+  ['Saules rādiuss', 'R_\text{S}', '7{,}0 \cdot 10^{8}\ \text{m}'],
+  ['Saules masa', 'M_\text{S}', '2{,}0 \cdot 10^{30}\ \text{kg}'],
+  ['Saules konstante', '', '1{,}4\ \text{kW/m}^2'],
+  ['Mēness rādiuss', 'R_\text{M}', '1{,}7 \cdot 10^{6}\ \text{m}'],
+  ['Mēness masa', 'M_\text{M}', '7{,}4 \cdot 10^{22}\ \text{kg}'],
+  ['Mēness orbītas rādiuss', 'r_\text{M}', '3{,}8 \cdot 10^{8}\ \text{m}'],
 ];
 const VIENIBAS: [string, string, string][] = [
   ['Astronomiskā vienība', '1\\ \\text{au}', '1{,}50 \\cdot 10^{11}\\ \\text{m}'],
@@ -57,7 +68,7 @@ function atvert(logs: HTMLDialogElement, [sad, lim, f, cels, ...apr]: Formula, t
     lielumi(a).map((l, nr) => (l.periodisks && l.id !== 't' ? '' : `<option value="${i}/${nr}">${esc(l.nos)}${l.mv && ` (${l.mv})`}</option>`)).join('');
 
   logs.innerHTML =
-    `<div class="fl-galva"><small class="muted">${SADALAS[sad][0]} · ${lim === 2 ? 'augstākais' : 'optimālais'} līmenis</small><button type="button" class="btn sm" data-aizvert aria-label="Aizvērt">✕</button></div>` +
+    `<div class="fl-galva"><small class="muted">${SADALAS[sad][0]}${lim === 2 ? ' · augstākais līmenis' : ''}</small><button type="button" class="btn sm" data-aizvert aria-label="Aizvērt">✕</button></div>` +
     `<div class="fl-liela">${tex('\\displaystyle ' + f)}</div>` +
     `<label>Ko aprēķināt?<select>${apr.length > 1 ? apr.map((a, i) => `<optgroup label="${i + 1}. vienādība">${izveles(a, i)}</optgroup>`).join('') : izveles(apr[0], 0)}</select></label>` +
     `<div class="fl-lielumi"></div><div class="fl-rezultats" role="status"></div>` +
@@ -116,7 +127,7 @@ export const renderFormulasView: ViewFn = (root) => {
     const tex: Tex = (s) => katex.renderToString(s, { throwOnError: false });
 
     root.innerHTML =
-      '<div class="page-head"><h1>Formulas</h1><p class="muted">Eksāmena formulu lapa (VIAA, 2026). Spied uz formulas: uzzini, ko nozīmē katrs burts, un aprēķini jebkuru lielumu. Globuss parāda, kur šī fizika darbojas dzīvē.</p></div>' +
+      '<div class="page-head"><h1>Formulas</h1><p class="muted">Eksāmena formulu lapa (VIAA, 2026) ar papildinājumiem no 2008. gada lapas. Spied uz formulas: uzzini, ko nozīmē katrs burts, un aprēķini jebkuru lielumu. Globuss parāda, kur šī fizika darbojas dzīvē.</p></div>' +
       mekletajs('Meklēt formulu, lielumu vai konstanti (piem. berze, F = mg, 10.5)') +
       '<label class="fl-limenis"><input type="checkbox" id="fl-augst" checked> Rādīt arī augstākā līmeņa formulas (Fizika II)</label>' +
       '<div class="fl-lapa"><aside class="card globuss"><div class="gl-lode"><canvas aria-hidden="true"></canvas><i></i></div>' +
@@ -132,18 +143,31 @@ export const renderFormulasView: ViewFn = (root) => {
             return `<button type="button" class="fl-formula fl-${lim}" data-f="${i}" data-meklet="${esc(vardi.join(' '))}">${tex('\\displaystyle ' + t)}<small>${esc(nosaukumi[0])}</small></button>`;
           }).join('')}</div></section>`,
       ).join('') +
+      '</div></div><section class="fl-sadala"><h2>Apzīmējumi</h2><p class="muted">Spied uz lieluma, lai redzētu formulas ar to.</p><div class="card fl-apz">' +
+      APZIMEJUMI.map(([t, nos, mv]) => `<button type="button" data-apz="${esc(nos)}" data-meklet="${esc(nos)}"><span>${tex(t)}</span><span>${esc(nos)}</span><small class="muted">${mv}</small></button>`).join('') +
+      '</div></section>' +
       tabula('Konstantes', KONSTANTES, tex) +
+      tabula('Astronomiskās konstantes', ASTRONOMIJA, tex) +
       tabula('Ārpussistēmas mērvienības', VIENIBAS, tex) +
       tabula('SI priedēkļi', PRIEDEKLI, tex) +
-      '<p><a href="/kurss/12.2/2">Elektromagnētisko viļņu skala</a></p></div></div>' +
+      '<section class="fl-sadala"><h2>Elektromagnētisko viļņu skala</h2><div class="card" id="fl-skala" data-meklet="Elektromagnētisko viļņu skala radioviļņi mikroviļņi gaisma infrasarkanais ultravioletais rentgens gamma"></div>' +
+      '<p><a href="/kurss/12.2/2">Atvērt nodarbību par viļņu skalu</a></p></section>' +
       '<dialog class="fl-logs" aria-label="Formulas kalkulators"></dialog>';
 
     meklet(root);
+    const beigtSkalu = mountMini(skala, $('#fl-skala', root)!);
+    $<HTMLDetailsElement>('#fl-skala details', root)!.open = true;
     const logs = $<HTMLDialogElement>('dialog', root)!;
     root.onclick = (e) => {
       const kas = e.target as Element;
       const f = kas.closest<HTMLElement>('[data-f]');
-      if (f) atvert(logs, FORMULAS[+f.dataset.f!], tex);
+      const apz = kas.closest<HTMLElement>('[data-apz]')?.dataset.apz;
+      if (apz) {
+        const lauks = $<HTMLInputElement>('.meklet', root)!;
+        lauks.value = apz;
+        lauks.dispatchEvent(new Event('input'));
+        scrollTo(0, 0);
+      } else if (f) atvert(logs, FORMULAS[+f.dataset.f!], tex);
       else if (kas === logs || kas.closest('[data-aizvert]')) logs.close(); // spiediens blakus logam
     };
 
@@ -168,6 +192,7 @@ export const renderFormulasView: ViewFn = (root) => {
     return () => {
       beigas.abort();
       lode.beigt();
+      beigtSkalu();
       root.onclick = null;
     };
   }));

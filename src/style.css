@@ -832,6 +832,7 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
   border: 1px solid var(--border); background: var(--fl-bg); overflow-x: auto; transition: border-color .15s, transform .15s;
 }
 .fl-formula:hover, .fl-formula:focus-visible { border-color: var(--border-strong); transform: translateY(-1px); }
+.fl-formula .katex-base { margin: 4px 0; } /* lai pārnestas formulas rindas nepārklājas */
 .fl-formula small { font-size: .72rem; color: var(--muted, inherit); text-align: center; }
 .fl-s0 { --fl-bg: rgba(56, 182, 255, .10); }
 .fl-s1 { --fl-bg: rgba(60, 200, 120, .10); }
@@ -875,6 +876,12 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
   .fl-lapa { display: grid; grid-template-columns: 1fr 260px; gap: 22px; align-items: start; }
   .globuss { order: 1; top: 24px; grid-template-columns: 1fr; padding: 18px; }
 }
+.fl-apz { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 0 18px; }
+.fl-apz button {
+  display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 8px; min-height: 44px; padding: 6px 4px; text-align: left; font: inherit; font-size: .92rem;
+  color: var(--text); background: none; border: 0; border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.fl-apz button:hover { background: var(--panel); }
 .fl-tabula { width: 100%; border-collapse: collapse; }
 .fl-tabula td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
 
