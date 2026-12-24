@@ -39,8 +39,10 @@ function sadali(md: string): { ievads: string; nodarbibas: { nos: string; md: st
   return { ievads, nodarbibas };
 }
 
+export const nodarbibas = async (id: string) => sadali(await faili[`../kursi/${id}.md`]()).nodarbibas;
+
 // Markdown -> HTML; $$...$$ ar KaTeX; atbildes iekavās (ar punktu beigās) paslēptas
-async function html(md: string, atbildes = true): Promise<string> {
+export async function html(md: string, atbildes = true): Promise<string> {
   const [{ default: katex }, { marked }] = await Promise.all([import('katex'), import('marked')]);
   await import('katex/dist/katex.min.css');
   const formulas: string[] = [];
@@ -653,7 +655,7 @@ const tiritVisu = () => {
 export async function nodarbibasArSim(simId: string): Promise<[string, string][]> {
   const visas = await Promise.all(
     KURSI.map(async ([id]) =>
-      sadali(await faili[`../kursi/${id}.md`]()).nodarbibas.map((n, j): [string, string, string] => [id, String(j), n.nos + '\n' + n.md]),
+      (await nodarbibas(id)).map((n, j): [string, string, string] => [id, String(j), n.nos + '\n' + n.md]),
     ),
   );
   return visas

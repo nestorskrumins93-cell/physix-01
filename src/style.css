@@ -881,3 +881,27 @@ canvas.gas-dist-cv { height: 112px !important; }
 .fl-s3 { --fl-bg: rgba(240, 110, 90, .11); }
 .fl-tabula { width: 100%; border-collapse: collapse; }
 .fl-tabula td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+
+/* ===== Piezīmes (/piezimes) ===== */
+#p-nos { width: 100%; font-size: 1.4rem; font-weight: 700; margin: 8px 0 14px; }
+.p-bloks { margin-bottom: 12px; }
+.p-bloks textarea { width: 100%; }
+.p-bloks .row { margin-top: 8px; }
+#p-teksts { margin-bottom: 14px; }
+.p-izvele { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.p-izvele .btn { justify-content: flex-start; text-align: left; white-space: normal; }
+.p-dok { margin-top: 20px; }
+.p-dok .atb { filter: none; cursor: auto; }
+button.fl-formula { font-family: inherit; cursor: pointer; }
+
+@media print {
+  @page { margin: 16mm; }
+  html[data-theme] { --text: #000; --muted: #444; --accent: #1f48ff; --bg: #fff; --panel: none; --border: #bbb; font-size: 12pt; }
+  body { background: #fff; }
+  .topbar, .sidebar, .scrim, .site-footer, .bg-orbs, #toasts, .cookie-banner, .nedruka { display: none !important; }
+  .app { display: block; }
+  .view { padding: 0; max-width: none; animation: none; }
+  .p-dok { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; contain: none; overflow: visible; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  .formula-blk, .katex-display, tr, li { break-inside: avoid; }
+}

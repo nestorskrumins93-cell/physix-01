@@ -39,7 +39,7 @@ export function renderPrivacyView(root: HTMLElement): void {
     '<h2>2. Kādus datus mēs apstrādājam</h2>' +
     '<ul>' +
     '<li><b>Bez konta (viesim):</b> Mācību progress, XP, iestatījumi (motīvs, teksta izmērs, pieejamības izvēles) tiek glabāti tikai tavā pārlūkā (<code>localStorage</code>) un netiek sūtīti uz serveri.</li>' +
-    '<li><b>Ar kontu:</b> E-pasta adrese, lietotāja ID, mācību progress, testa rezultāti, sasniegumi un Pro abonementa statuss (<code>Supabase</code> datubāzē).</li>' +
+    '<li><b>Ar kontu:</b> E-pasta adrese, lietotāja ID, mācību progress, testa rezultāti, piezīmes, sasniegumi un Pro abonementa statuss (<code>Supabase</code> datubāzē).</li>' +
     '<li><b>Apmaksas dati:</b> Abonementa pirkums un apmaksa notiek ārējā platformā <b>JA Latvia</b> (<code>jalatvia.lv/katalogs/physix</code>). Physix nekad neredz un neglabā tavas bankas kartes datus — mēs saņemam tikai pasūtījuma apstiprinājumu, lai aktivizētu Pro piekļuvi tavam e-pastam.</li>' +
     '</ul>' +
     '<h2>3. Datu apstrādes pamats un partneri</h2>' +
@@ -61,7 +61,7 @@ export function renderCookiesView(root: HTMLElement): void {
     '<p>Physix <b>neizmanto</b> reklāmas, mārketinga vai trešo pušu izsekošanas sīkdatnes. Mēs izmantojam tikai pārlūka vietējo krātuvi (<code>localStorage</code>), kas nepieciešama vietnes pamatdarbībai:</p>' +
     '<table tabindex="0">' +
     '<tr><th>Nosaukums</th><th>Mērķis</th><th>Tips</th></tr>' +
-    '<tr><td><code>fizikalv:v2</code></td><td>Mācību progress, nodarbības, eksāmenu rezultāti, XP, sērija, motīvs, teksta izmērs un pieejamības iestatījumi</td><td>Nepieciešamā</td></tr>' +
+    '<tr><td><code>fizikalv:v2</code></td><td>Mācību progress, nodarbības, eksāmenu rezultāti, piezīmes, XP, sērija, motīvs, teksta izmērs un pieejamības iestatījumi</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>sb-*-auth-token</code></td><td>Supabase pieslēgšanās sesijas uzturēšana (tikai pieslēdzoties kontam)</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>fizikalv:atjaunot</code></td><td>Īslaicīga pazīme paroles atjaunošanas laikā</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>physix:cookie_notice</code></td><td>Atceras, ka esi iepazinies ar šo paziņojumu</td><td>Nepieciešamā</td></tr>' +

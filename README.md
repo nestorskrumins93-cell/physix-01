@@ -8,6 +8,7 @@ An interactive Latvian-language physics learning platform for grades 8–12, bui
 - **Exams (`/eksameni`)**: class exams and topic tests with a 10-point grade, free.
 - **Simulations (`/simulacijas`)**: 19 interactive simulations with calculators; 14 free, 5 with Physix Pro (those without `free: true`).
 - **Formulas (`/formulas`)**: formula sheet linked to lessons.
+- **Notes (`/piezimes`)**: private notes with text, formulas and added lessons, saved as PDF through the browser's print dialog.
 - **Profile (`/profils`)**: progress, XP and achievements in `localStorage` (`fizikalv:v2`), synced to Supabase when signed in.
 - **Admin (`/admin`)**: grants and removes Physix Pro.
 
