@@ -44,7 +44,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'kinematika',
     no: 5,
-    icon: icon('rocket', 24),
+    icon: icon('kinematics', 24),
     title: 'Kinemātika',
     klase: '9. klase',
     grade: 'Kinemātika',
@@ -219,7 +219,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'newtons',
     no: 6,
-    icon: icon('force', 24),
+    icon: icon('dynamics', 24),
     title: 'Ņūtona likumi',
     klase: '9. klase',
     grade: 'Spēki un Ņūtona likumi',
@@ -393,7 +393,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'darbs',
     no: 7,
-    icon: icon('cog', 24),
+    icon: icon('energy', 24),
     title: 'Darbs, enerģija, jauda',
     klase: '9. klase',
     grade: 'Darbs, enerģija un jauda',
@@ -566,7 +566,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'siltums',
     no: 2,
-    icon: icon('flame', 24),
+    icon: icon('thermodynamics', 24),
     title: 'Siltums un termodinamika',
     klase: '8. klase',
     grade: 'Siltumfizika',
@@ -738,7 +738,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'elektriba',
     no: 3,
-    icon: icon('bolt', 24),
+    icon: icon('electricity', 24),
     title: 'Elektrība (Oma likums)',
     klase: '8. klase',
     grade: 'Elektrība',
@@ -910,7 +910,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'vilni',
     no: 9,
-    icon: icon('wave', 24),
+    icon: icon('waves', 24),
     title: 'Viļņi un skaņa',
     klase: '10.–12. klase',
     grade: 'Svārstības un viļņi',
@@ -1084,7 +1084,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'optika',
     no: 4,
-    icon: icon('eye', 24),
+    icon: icon('optics', 24),
     title: 'Optika',
     klase: '8. klase',
     grade: 'Optika',
@@ -1257,7 +1257,7 @@ const LESSONS_DATA: StandardLessonDef[] = [
   {
     id: 'magnetisms',
     no: 10,
-    icon: icon('magnet', 24),
+    icon: icon('magnetism', 24),
     title: 'Magnētisms un elektromagnētisms',
     klase: '10.–12. klase',
     grade: 'Elektrība un magnētisms',

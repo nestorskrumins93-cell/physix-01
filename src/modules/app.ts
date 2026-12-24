@@ -79,7 +79,7 @@ function syncAdminNav(): void {
       a.href = '/admin';
       a.dataset.route = 'admin';
       a.id = 'nav-admin';
-      a.innerHTML = `<span class="nav-ic">${icon('crown', 18)}</span><span>Administrators</span>`;
+      a.innerHTML = `<span class="nav-ic">${icon('settings', 18)}</span><span>Administrators</span>`;
       nav.appendChild(a);
     }
   } else if (existing) {
@@ -102,9 +102,9 @@ function renderSidebarCard(): void {
   if (sf) {
     const displayName = s.name.trim() || getUserEmail() || 'Mans profils';
     const accountBlock = loggedIn
-      ? `<a class="side-user-link${onProfileRoute ? ' active' : ''}" href="/profils">${icon('user', 17)}<span>${esc(displayName)}</span></a>` +
+      ? `<a class="side-user-link${onProfileRoute ? ' active' : ''}" href="/profils">${icon('profile', 17)}<span>${esc(displayName)}</span></a>` +
         (pro
-          ? `<div class="side-pro-status">${icon('diamond', 15)}<span>Physix Pro aktīvs</span></div>`
+          ? `<div class="side-pro-status">${icon('certificate', 15)}<span>Physix Pro aktīvs</span></div>`
           : '<a class="btn primary side-cta" href="/abonements">Physix Pro</a>')
       : '<a class="btn primary side-cta" href="/konts">Pieteikties / izveidot kontu</a>';
 
@@ -120,7 +120,7 @@ function renderSidebarCard(): void {
       applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
     };
   }
-  $('#xp-top')!.innerHTML = `<b>${store.level()}. līm.</b> ${icon('flame', 14)} ${s.streak}`;
+  $('#xp-top')!.innerHTML = `<b>${store.level()}. līm.</b> ${icon('streak', 14)} ${s.streak}`;
   updateThemeButtons();
 }
 
@@ -151,9 +151,9 @@ function renderStartView(root: HTMLElement): void {
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-3">' +
-    `<a class="start-card" href="/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>${KURSI.length} temati un ${NODARBIBU_SKAITS} nodarbības 8.–12. klasei un papildus tēmās ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
-    `<a class="start-card" href="/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
-    `<a class="start-card" href="/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
+    `<a class="start-card" href="/kurss"><div>${icon('lessons', 22)}</div><h3>Nodarbības</h3><p>${KURSI.length} temati un ${NODARBIBU_SKAITS} nodarbības 8.–12. klasei un papildus tēmās ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
+    `<a class="start-card" href="/simulacijas"><div>${icon('simulations', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
+    `<a class="start-card" href="/eksameni"><div>${icon('exams', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
     '<section class="start-section start-about">' +
     '<div class="start-about-copy">' +
@@ -318,7 +318,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     `<div class="grid auto mt">${achievements
       .map((a) => {
         const on = s.ach.includes(a.id);
-        return `<div class="card badge ${on ? '' : 'off'}"><b>${esc(a.title)}</b><small>${esc(a.desc)}</small>${
+        return `<div class="card badge ${on ? '' : 'off'}"><div class="icon-lg">${icon(a.icon, 26)}</div><b>${esc(a.title)}</b><small>${esc(a.desc)}</small>${
           on ? '<span class="tag good">Iegūts</span>' : ''
         }</div>`;
       })

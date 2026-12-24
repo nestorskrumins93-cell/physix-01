@@ -795,7 +795,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     const saturs = await html(n.md);
     if (location.pathname !== cels) return; // lietotājs jau pārgāja uz citu lapu
     root.innerHTML =
-      `<div class="spele"><div class="hud"><a class="icon-btn" href="/kurss/${id}" aria-label="Atpakaļ uz karti">${icon('x', 18)}</a>` +
+      `<div class="spele"><div class="hud"><a class="icon-btn" href="/kurss/${id}" aria-label="Atpakaļ uz karti">${icon('close', 18)}</a>` +
       `<div class="bar"><i style="width:0"></i></div><span class="kombo" aria-live="polite"></span>${skanasPoga('icon-btn')}</div>` +
       `<div class="page-head"><p class="muted">${i + 1}. līmenis no ${nodarbibas.length}</p><h1>${esc(n.nos)}</h1></div>` +
       `<article class="card kurss-teksts">${saturs}</article>` +

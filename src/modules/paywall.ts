@@ -66,15 +66,15 @@ export function renderPaywallGate(opts: {
 
   return (
     '<div class="paywall-box center">' +
-    `<div class="icon-lg">${icon('lock', 28)}</div>` +
+    `<div class="icon-lg">${icon('locked', 28)}</div>` +
     `<span class="tag pro">Physix Pro</span>` +
     `<h2 style="margin-top:10px">${esc(opts.title)}</h2>` +
     `<p class="muted" style="max-width:520px;margin:0 auto 14px">${esc(opts.subtitle)}</p>` +
     (opts.preview ? `<div class="formula" style="margin-bottom:14px">${esc(opts.preview)}</div>` : '') +
     `<ul class="paywall-list">${features.map((f) => `<li>✓ ${esc(f)}</li>`).join('')}</ul>` +
     '<div class="row mt" style="justify-content:center">' +
-    `<a class="btn primary" href="/abonements">${icon('diamond', 16)} Atbloķēt ar Physix Pro</a>` +
-    (accountLoggedIn ? '' : `<a class="btn" href="/konts">${icon('user', 16)} Pieteikties kontā</a>`) +
+    `<a class="btn primary" href="/abonements">${icon('certificate', 16)} Atbloķēt ar Physix Pro</a>` +
+    (accountLoggedIn ? '' : `<a class="btn" href="/konts">${icon('profile', 16)} Pieteikties kontā</a>`) +
     '</div></div>'
   );
 }
@@ -113,7 +113,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
       accountLoggedIn && !supabasePremium
         ? `<button class="btn sm" id="refresh-sub">${icon('refresh', 14)} Pārbaudīt statusu</button>`
         : ''
-    }${accountLoggedIn ? '' : `<a class="btn sm primary" href="/konts">${icon('user', 14)} Pieteikties kontā</a>`}</div></div>` +
+    }${accountLoggedIn ? '' : `<a class="btn sm primary" href="/konts">${icon('profile', 14)} Pieteikties kontā</a>`}</div></div>` +
     '<div class="grid cols-2 mt2">' +
     '<div class="card plan-card">' +
     '<span class="tag">Elastīgs</span>' +
@@ -158,7 +158,7 @@ export function renderPricingView(root: HTMLElement, opts?: { embedded?: boolean
         '<h3>Vispirms piesakies kontā</h3>' +
         '<p class="muted">Lai pēc pirkuma JA Latvia katalogā Physix Pro tiktu aktivizēts tavā kontā, vispirms piesakies vai izveido kontu. ' +
         'Vari arī doties uz katalogu uzreiz un pirkumā norādīt to pašu e-pastu, ar kuru reģistrēsies.</p>' +
-        `<div class="row mt"><a class="btn primary" href="/konts">${icon('user', 16)} Pieteikties kontā</a>` +
+        `<div class="row mt"><a class="btn primary" href="/konts">${icon('profile', 16)} Pieteikties kontā</a>` +
         `<a class="btn" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Pirkt JA Latvia katalogā (${esc(planLabel)})</a>` +
         '</div></div>';
       msg.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
