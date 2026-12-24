@@ -250,13 +250,12 @@ console.assert(atslega('Šķidruma  v_0²') === 'skidrumav02');
 export const mekletajs = (piemers: string): string =>
   `<input type="text" class="meklet" placeholder="${esc(piemers)}" aria-label="Meklēt"><p class="muted" role="status"></p>`;
 
-/** Rāda tikai tos [data-meklet] elementus, kas atbilst meklētājam; tukšas sadaļas paslēpj. */
+/** Rāda tikai tos [data-meklet] elementus, kas atbilst meklētājam; tukšas sadaļas paslēpj CSS. */
 export function meklet(root: HTMLElement): void {
   const lauks = $<HTMLInputElement>('.meklet', root)!;
   lauks.oninput = () => {
     const q = atslega(lauks.value);
     $$('[data-meklet]', root).forEach((e) => (e.hidden = !atslega(e.dataset.meklet!).includes(q)));
-    $$('section:has([data-meklet])', root).forEach((s) => (s.hidden = !$('[data-meklet]:not([hidden])', s)));
     lauks.nextElementSibling!.textContent = $('[data-meklet]:not([hidden])', root) ? '' : 'Nekas nav atrasts.';
   };
 }

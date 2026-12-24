@@ -1,6 +1,6 @@
 // Nodarbības no Claude Docs dokumentiem (src/kursi/*.md)
 import { icon } from '../core/icons';
-import { $, esc, meklet, mekletajs, store } from '../core/store';
+import { $, $$, esc, meklet, mekletajs, store } from '../core/store';
 import type { CleanupFn, ViewFn } from '../types';
 import { isSimLocked } from './paywall';
 import { sims } from './sims';
@@ -702,15 +702,17 @@ function saraksts(root: HTMLElement): void {
   // nodarbību nosaukumus ielādē tikai, kad sāk meklēt (jāielādē visi temati)
   const lauks = $<HTMLInputElement>('.meklet', root)!;
   const ieladet = async () => {
-    const visas = await Promise.all(KURSI.map(async ([id]) => (await nodarbibas(id)).map((n, j) => [`${id}/${j}`, `${id} · ${n.nos}`])));
+    const visas = await Promise.all(KURSI.map(async ([id]) => (await nodarbibas(id)).map((n, j) => [`${id}/${j}`, `${id} · ${n.nos}`, n.md])));
     if (!lauks.isConnected) return;
-    root.insertAdjacentHTML(
-      'beforeend',
-      `<section class="class-section atrastas"><h2>Nodarbības</h2><ol class="nod-list">${visas
+    const sadala = (virsraksts: string, kur: 1 | 2) =>
+      `<section class="class-section atrastas"><h2>${virsraksts}</h2><ol class="nod-list">${visas
         .flat()
-        .map(([cels, t]) => `<li data-meklet="${esc(t)}"><a class="card link" href="/kurss/${cels}">${esc(t)}</a></li>`)
-        .join('')}</ol></section>`,
-    );
+        .map((n) => `<li data-meklet="${esc(n[kur])}"><a class="card link" href="/kurss/${n[0]}">${esc(n[1])}</a></li>`)
+        .join('')}</ol></section>`;
+    root.insertAdjacentHTML('beforeend', sadala('Nodarbības', 1) + sadala('Atrasts nodarbības tekstā', 2));
+    const [nosaukumi, teksti] = $$('.atrastas', root).map((s) => $$('li', s));
+    // nodarbību, kas jau atrasta pēc nosaukuma, otrajā sarakstā neatkārto
+    lauks.addEventListener('input', () => teksti.forEach((li, i) => (li.hidden ||= !nosaukumi[i].hidden)));
     lauks.dispatchEvent(new Event('input'));
   };
   lauks.addEventListener('focus', ieladet, { once: true });
