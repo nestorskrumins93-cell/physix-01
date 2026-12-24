@@ -69,6 +69,7 @@ export default defineConfig(() => {
               const merkis = n.match(/\*\*Mērķis\.\*\*\s*(.+)/)?.[1].replace(/[*$\\]/g, '');
               publiskas.push([`/kurss/${id}/${j}`, n.split('\n')[0].trim(), merkis]);
             });
+            if (id === '11.2') lapa('/kurss/11.2/boss', 'Boss: trāpi mērķī');
             lapa(`/eksameni/${nr}`, `Eksāmeni: ${klase}`);
             lapa(`/eksameni/${nr}/visi`, `${klase}: klases eksāmens`);
             lapa(`/eksameni/${nr}/${id}`, `${id} ${nos}: pārbaudes darbs`);

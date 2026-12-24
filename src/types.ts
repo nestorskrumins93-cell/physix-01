@@ -38,6 +38,9 @@ export interface StoreState {
   kursi: string[];
   /** Labākais rezultāts (%) klases eksāmenā vai temata darbā. */
   eksameni: Record<string, number>;
+  /** Labākais zvaigžņu skaits (1–3) nodarbībā "8.1/0" vai bosa spēlē "11.2/boss". */
+  zvaigznes: Record<string, number>;
+  klusums: boolean;
   piezimes: Record<string, Piezime>;
   visited: VisitedEntry[];
   lastTopic: string | null;

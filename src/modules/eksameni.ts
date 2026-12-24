@@ -2,6 +2,7 @@
 import { esc, store } from '../core/store';
 import type { ViewFn } from '../types';
 import { faili, KURSI, viktorina } from './kursi';
+import { BOSA_PROC, kronet, kronis, planeta, reakcija, skan } from './spele';
 import { genereti } from './uzdevumi';
 
 type Jaut = { q: string; a: string };
@@ -152,21 +153,37 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   viktorina(el, [], 1); // eksāmenā skaitliskai atbildei viens mēģinājums
   el.querySelector('.pasparb')?.remove();
   const josla = root.querySelector<HTMLElement>('#eks-josla')!;
+  const vajag = Math.ceil((izlase.length * BOSA_PROC) / 100);
   const atjaunot = () => {
     const atb = el.querySelectorAll('.jaut.zinu, .jaut.nezinu').length;
-    josla.innerHTML = `<div class="bar"><i style="width:${Math.round((atb / izlase.length) * 100)}%"></i></div><small class="muted">Atbildēti ${atb} no ${izlase.length}</small>`;
-    if (atb < izlase.length) return;
     const pareizi = el.querySelectorAll('.jaut.zinu').length;
+    const dzivibas = Math.max(0, vajag - pareizi);
+    josla.innerHTML =
+      (visi
+        ? ''
+        : `<div class="bosa-josla">${planeta(kas, 96, dzivibas ? 'dusmigs' : 'priecigs')}<div><b>${dzivibas ? `Bosam atlikušas ${dzivibas} no ${vajag} dzīvībām` : 'Boss uzvarēts!'}</b><div class="bar bosa"><i style="width:${(dzivibas / vajag) * 100}%"></i></div><small class="muted">Katra pareizā atbilde atņem vienu dzīvību.</small></div></div>`) +
+      `<div class="bar"><i style="width:${Math.round((atb / izlase.length) * 100)}%"></i></div><small class="muted">Atbildēti ${atb} no ${izlase.length}</small>`;
+    if (atb < izlase.length) return;
     const labakie = store.get().eksameni;
+    const bija = kronis(kas);
     const proc = Math.round((pareizi / izlase.length) * 100);
     labakie[key] = Math.max(proc, labakie[key] ?? 0);
     store.addResult(virsraksts, pareizi, izlase.length);
+    const uzvara = !visi && !dzivibas;
+    if (uzvara) {
+      kronet(bija);
+      skan('uzvara');
+    }
     el.querySelector<HTMLElement>('#eks-rez')!.innerHTML =
       `<div class="galvenais eks-gala"><h2>Rezultāts: ${pareizi} no ${izlase.length} (${proc}%)</h2><p>Atzīme: <b>${atzime(proc)}</b><i class="sep"></i>${labakais(key)}</p>` +
+      (visi ? '' : `<p>${uzvara ? 'Boss uzvarēts, kronis ir tavs!' : `Boss izdzīvoja. Lai uzvarētu, vajag ${vajag} pareizas atbildes.`} <a href="/kurss/${kas}">Uz temata karti</a></p>`) +
       `<a class="btn primary" href="/eksameni/${nr}/${kas}?${Date.now()}">Mēģināt vēlreiz</a> <a class="btn" href="/eksameni/${nr}">Uz ${nr}. klasi</a></div>`;
     el.querySelector('#eks-rez')!.scrollIntoView({ behavior: 'smooth' });
   };
-  el.addEventListener('atbildets', atjaunot);
+  el.addEventListener('atbildets', (e) => {
+    reakcija(e.target as HTMLElement);
+    atjaunot();
+  });
   atjaunot();
 }
 
