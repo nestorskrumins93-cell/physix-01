@@ -1,5 +1,5 @@
 /* ===== Formulu lapa: visas formulu lapas formulas; katra ved uz savu nodarbību ===== */
-import { esc, store } from '../core/store';
+import { esc, meklet, mekletajs, store } from '../core/store';
 import type { ViewFn } from '../types';
 import { KURSI } from '../data/kursi-saraksts';
 
@@ -164,28 +164,24 @@ export const renderFormulasView: ViewFn = (root) => {
 
     root.innerHTML =
       '<div class="page-head"><h1>Formulas</h1><p class="muted">Visas formulu lapas formulas. Spied uz formulas, lai atvērtu nodarbību, kurā to mācās.</p></div>' +
-      '<input type="text" class="fl-meklet" placeholder="Meklēt pēc tēmas (piem. svārsts, kondensators, 10.5)" aria-label="Meklēt formulu">' +
+      mekletajs('Meklēt formulu vai konstanti (piem. svārstības, F = mg, 10.5)') +
       SADALAS.map(
         (nos, s) =>
           `<section class="fl-sadala fl-s${s}"><h2>${nos}</h2><div class="fl-rezgis">${FORMULAS.filter((f) => f[0] === s)
             .map(([, f, cels]) => {
               const nod = nodarbibasNos(cels);
-              return `<a class="fl-formula" href="/kurss/${cels}" title="${esc(nod)}" data-meklet="${esc((nod + ' ' + nos).toLowerCase())}">${tex('\\displaystyle ' + f)}<small>${esc(nod)}</small></a>`;
+              return `<a class="fl-formula" href="/kurss/${cels}" title="${esc(nod)}" data-meklet="${esc(`${nod} ${nos} ${f.replace(/\\[a-z]+/gi, '')}`)}">${tex('\\displaystyle ' + f)}<small>${esc(nod)}</small></a>`;
             })
             .join('')}</div></section>`,
       ).join('') +
       `<section class="fl-sadala"><h2>Konstantes</h2><div class="card"><table class="fl-tabula"><tbody>${KONSTANTES.map(
-        ([n, s, val]) => `<tr><td>${n}</td><td>${tex(s)}</td><td>${tex(val)}</td></tr>`,
-      ).join('')}</tbody></table></div>` +
-      `<h2>Priedēkļi</h2><div class="card"><table class="fl-tabula"><tbody>${PRIEDEKLI.map(
-        ([n, s, val]) => `<tr><td>${n}</td><td>${s}</td><td>${tex(val)}</td></tr>`,
+        ([n, s, val]) => `<tr data-meklet="${n}"><td>${n}</td><td>${tex(s)}</td><td>${tex(val)}</td></tr>`,
+      ).join('')}</tbody></table></div></section>` +
+      `<section class="fl-sadala"><h2>Priedēkļi</h2><div class="card"><table class="fl-tabula"><tbody>${PRIEDEKLI.map(
+        ([n, s, val]) => `<tr data-meklet="${n}"><td>${n}</td><td>${s}</td><td>${tex(val)}</td></tr>`,
       ).join('')}</tbody></table></div></section>`;
 
-    root.querySelector<HTMLInputElement>('.fl-meklet')!.oninput = (e) => {
-      const q = (e.target as HTMLInputElement).value.trim().toLowerCase();
-      root.querySelectorAll<HTMLElement>('.fl-formula').forEach((a) => (a.hidden = !!q && !a.dataset.meklet!.includes(q)));
-      root.querySelectorAll<HTMLElement>('.fl-sadala').forEach((s) => (s.hidden = !!q && !!s.querySelector('.fl-formula') && !s.querySelector('.fl-formula:not([hidden])')));
-    };
+    meklet(root);
   });
 
   return () => {

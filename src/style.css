@@ -860,8 +860,13 @@ canvas.gas-dist-cv { height: 112px !important; }
 .pasaule { display: block; margin-top: 6px; padding: 6px 10px; border-left: 3px solid var(--border-strong); font-size: 0.9rem; color: var(--muted); }
 .pasaule b { color: var(--text); font-weight: 600; }
 
+/* meklētājs (nodarbības, simulācijas, formulas) */
+.meklet { width: 100%; margin: 0 0 18px; }
+.meklet + p { margin: 0; }
+body:has(.kosmoss) .meklet { background: rgba(0, 0, 0, .25); } /* kosmosa lapa ir tumša arī gaišajā motīvā */
+.meklet:placeholder-shown ~ .atrastas { display: none; }
+
 /* ===== Formulu lapa (/formulas) ===== */
-.fl-meklet { width: 100%; margin: 0 0 18px; }
 .fl-sadala { margin-bottom: 26px; }
 .fl-rezgis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42vw), 1fr)); gap: 8px; }
 .fl-formula {

@@ -1,5 +1,5 @@
 import { icon } from '../core/icons';
-import { $, esc, fmt, getPalette, parseNum, store } from '../core/store';
+import { $, esc, fmt, getPalette, mekletajs, meklet, parseNum, store } from '../core/store';
 import { isSimLocked, renderPaywallGate } from './paywall';
 import { arrow, dot, line, text } from '../simulacijas/zimet';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
@@ -1005,6 +1005,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
     const flags = store.get().flags;
     root.innerHTML =
       '<div class="page-head"><h1>Simulācijas</h1><p>Eksperimentē ar fizikas likumiem: maini parametrus un redzi rezultātu uzreiz.</p></div>' +
+      mekletajs('Meklēt simulāciju (piem. svārsts, gāze)') +
       `<div class="grid auto">${sims
         .map((s) => {
           const locked = isSimLocked(s);
@@ -1014,12 +1015,13 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
               ? '<span class="ok">✓ Izmēģināts</span>'
               : '<span>Bezmaksas</span>';
           return (
-            `<a class="card link sim-card${locked ? ' locked' : ''}" href="/simulacijas/${s.id}"><div class="icon-lg">${s.icon}</div><h3>${esc(s.title)}</h3>` +
+            `<a class="card link sim-card${locked ? ' locked' : ''}" href="/simulacijas/${s.id}" data-meklet="${esc(`${s.title} ${s.theory} ${s.desc}`)}"><div class="icon-lg">${s.icon}</div><h3>${esc(s.title)}</h3>` +
             `<div class="meta-line"><code>${esc(s.theory)}</code><span aria-hidden="true">·</span>${status}</div>` +
             `<p class="muted">${esc(s.desc)}</p></a>`
           );
         })
         .join('')}</div>`;
+    meklet(root);
     return;
   }
   store.visit({ route: `simulacijas/${id}`, title: `Simulācija: ${sim.title}` });

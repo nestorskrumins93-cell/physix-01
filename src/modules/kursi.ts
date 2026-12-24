@@ -1,6 +1,6 @@
 // Nodarbības no Claude Docs dokumentiem (src/kursi/*.md)
 import { icon } from '../core/icons';
-import { esc, store } from '../core/store';
+import { $, esc, meklet, mekletajs, store } from '../core/store';
 import type { CleanupFn, ViewFn } from '../types';
 import { isSimLocked } from './paywall';
 import { sims } from './sims';
@@ -682,6 +682,7 @@ function saraksts(root: HTMLElement): void {
   const klases = [...new Set(KURSI.map((k) => k[1]))];
   root.innerHTML =
     '<div class="page-head kosmoss"><h1>Nodarbības</h1><p>Katrs temats ir planēta. Izej tās līmeņus, krāj zvaigznes un uzvari bosu.</p></div>' +
+    mekletajs('Meklēt nodarbību (piem. svārsts, Oma likums, 10.5)') +
     klases
       .map(
         (kl) =>
@@ -689,7 +690,7 @@ function saraksts(root: HTMLElement): void {
           KURSI.filter((k) => k[1] === kl)
             .map(
               ([id, , nos, n]) =>
-                `<a href="/kurss/${id}"><span class="orbita"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle class="gaita" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="${(cikPabeigts(id) / n) * 100} 100"/></svg>` +
+                `<a href="/kurss/${id}" data-meklet="${esc(`${id} ${nos} ${kl}`)}"><span class="orbita"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle class="gaita" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="${(cikPabeigts(id) / n) * 100} 100"/></svg>` +
                 `${planeta(id, 104)}${kronis(id) ? `<i class="kronis">${icon('crown', 26)}</i>` : ''}</span>` +
                 `<b>${id} ${esc(nos)}</b><small>${icon('star', 13)} ${temataZvaigznes(id, n)} no ${n * 3}</small></a>`,
             )
@@ -697,6 +698,22 @@ function saraksts(root: HTMLElement): void {
           '</div></section>',
       )
       .join('');
+  meklet(root);
+  // nodarbību nosaukumus ielādē tikai, kad sāk meklēt (jāielādē visi temati)
+  const lauks = $<HTMLInputElement>('.meklet', root)!;
+  const ieladet = async () => {
+    const visas = await Promise.all(KURSI.map(async ([id]) => (await nodarbibas(id)).map((n, j) => [`${id}/${j}`, `${id} · ${n.nos}`])));
+    if (!lauks.isConnected) return;
+    root.insertAdjacentHTML(
+      'beforeend',
+      `<section class="class-section atrastas"><h2>Nodarbības</h2><ol class="nod-list">${visas
+        .flat()
+        .map(([cels, t]) => `<li data-meklet="${esc(t)}"><a class="card link" href="/kurss/${cels}">${esc(t)}</a></li>`)
+        .join('')}</ol></section>`,
+    );
+    lauks.dispatchEvent(new Event('input'));
+  };
+  lauks.addEventListener('focus', ieladet, { once: true });
 }
 
 /** Temata karte: līmeņi uz viļņota ceļa, beigās boss. */
