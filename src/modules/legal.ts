@@ -61,7 +61,7 @@ export function renderCookiesView(root: HTMLElement): void {
     '<p>Physix <b>neizmanto</b> reklāmas, mārketinga vai trešo pušu izsekošanas sīkdatnes. Mēs izmantojam tikai pārlūka vietējo krātuvi (<code>localStorage</code>), kas nepieciešama vietnes pamatdarbībai:</p>' +
     '<table tabindex="0">' +
     '<tr><th>Nosaukums</th><th>Mērķis</th><th>Tips</th></tr>' +
-    '<tr><td><code>fizikalv:v2</code></td><td>Mācību progress, nodarbības, eksāmenu rezultāti, piezīmes, XP, sērija, motīvs, teksta izmērs un pieejamības iestatījumi</td><td>Nepieciešamā</td></tr>' +
+    '<tr><td><code>fizikalv:v2</code></td><td>Mācību progress, nodarbības, eksāmenu rezultāti, zvaigznes, piezīmes, XP, sērija, skaņas izvēle, motīvs, teksta izmērs un pieejamības iestatījumi</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>sb-*-auth-token</code></td><td>Supabase pieslēgšanās sesijas uzturēšana (tikai pieslēdzoties kontam)</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>fizikalv:atjaunot</code></td><td>Īslaicīga pazīme paroles atjaunošanas laikā</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>physix:cookie_notice</code></td><td>Atceras, ka esi iepazinies ar šo paziņojumu</td><td>Nepieciešamā</td></tr>' +
