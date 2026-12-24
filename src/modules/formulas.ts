@@ -2,6 +2,8 @@
 import { $, esc, fmt, meklet, mekletajs, parseNum, store, velak } from '../core/store';
 import type { ViewFn } from '../types';
 import { FORMULAS, SADALAS, atrisini, lielumi, nodarbibasNos, type Aprekins, type Formula } from '../data/formulas';
+import { VIETAS, type Vieta } from '../data/vietas';
+import { globuss } from './globuss';
 
 type Tex = (s: string) => string;
 
@@ -114,9 +116,11 @@ export const renderFormulasView: ViewFn = (root) => {
     const tex: Tex = (s) => katex.renderToString(s, { throwOnError: false });
 
     root.innerHTML =
-      '<div class="page-head"><h1>Formulas</h1><p class="muted">Eksāmena formulu lapa (VIAA, 2026). Spied uz formulas: uzzini, ko nozīmē katrs burts, un aprēķini jebkuru lielumu.</p></div>' +
+      '<div class="page-head"><h1>Formulas</h1><p class="muted">Eksāmena formulu lapa (VIAA, 2026). Spied uz formulas: uzzini, ko nozīmē katrs burts, un aprēķini jebkuru lielumu. Globuss parāda, kur šī fizika darbojas dzīvē.</p></div>' +
       mekletajs('Meklēt formulu, lielumu vai konstanti (piem. berze, F = mg, 10.5)') +
       '<label class="fl-limenis"><input type="checkbox" id="fl-augst" checked> Rādīt arī augstākā līmeņa formulas (Fizika II)</label>' +
+      '<div class="fl-lapa"><aside class="card globuss"><div class="gl-lode"><canvas aria-hidden="true"></canvas><i></i></div>' +
+      '<div aria-live="polite"><b>Fizika pasaulē</b><p>Izvēlies formulu, un globuss pagriezīsies uz vietu, kur tā darbojas.</p></div></aside><div>' +
       SADALAS.map(
         ([nod, apaks, kr], s) =>
           `<section class="fl-sadala fl-s${kr}"><h2><small class="muted">${nod}</small>${apaks}</h2><div class="fl-rezgis">${FORMULAS.map((f, i) => {
@@ -131,7 +135,7 @@ export const renderFormulasView: ViewFn = (root) => {
       tabula('Konstantes', KONSTANTES, tex) +
       tabula('Ārpussistēmas mērvienības', VIENIBAS, tex) +
       tabula('SI priedēkļi', PRIEDEKLI, tex) +
-      '<p><a href="/kurss/12.2/2">Elektromagnētisko viļņu skala</a></p>' +
+      '<p><a href="/kurss/12.2/2">Elektromagnētisko viļņu skala</a></p></div></div>' +
       '<dialog class="fl-logs" aria-label="Formulas kalkulators"></dialog>';
 
     meklet(root);
@@ -142,7 +146,28 @@ export const renderFormulasView: ViewFn = (root) => {
       if (f) atvert(logs, FORMULAS[+f.dataset.f!], tex);
       else if (kas === logs || kas.closest('[data-aizvert]')) logs.close(); // spiediens blakus logam
     };
+
+    const beigas = new AbortController();
+    const kaste = $('.globuss', root)!;
+    const lode = globuss(kaste);
+    let tagad: Vieta | undefined;
+    const radit = (el: Element | null) => {
+      const nr = el?.closest<HTMLElement>('[data-f]')?.dataset.f;
+      const v = nr && VIETAS.find((x) => x[4].includes(FORMULAS[+nr][3]));
+      if (!v || v === tagad) return;
+      tagad = v;
+      lode.uz(v[0], v[1]);
+      $('b', kaste)!.textContent = v[2];
+      $('p', kaste)!.textContent = v[3];
+    };
+    root.addEventListener('focusin', (e) => radit(e.target as Element), beigas);
+    // skārienekrānā nav peles: seko formulai, kas ritinot ir ekrāna vidū
+    if (matchMedia('(hover: none)').matches)
+      addEventListener('scroll', () => radit(document.elementFromPoint(innerWidth / 4, innerHeight * 0.6)), beigas);
+    else root.addEventListener('mouseover', (e) => radit(e.target as Element), beigas);
     return () => {
+      beigas.abort();
+      lode.beigt();
       root.onclick = null;
     };
   }));

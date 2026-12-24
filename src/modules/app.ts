@@ -15,7 +15,7 @@ import {
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { bezmaksasSim, isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
-import { cikPabeigts, kronis, limenaJosla, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
+import { animacijuPoga, cikPabeigts, kronis, limenaJosla, mazKustibas, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
 import { tasks } from './tests';
 import type { CleanupFn, StoreState, ViewFn } from '../types';
 
@@ -39,7 +39,7 @@ function applyAccessibility(): void {
   const izv: Record<string, string | false | undefined> = {
     font: s.fontScale !== 'md' && s.fontScale,
     contrast: s.highContrast && 'high',
-    motion: s.reduceMotion && 'reduce',
+    motion: mazKustibas() && 'reduce',
     reading: s.wideReading && 'wide',
   };
   for (const [k, v] of Object.entries(izv)) {
@@ -99,8 +99,14 @@ function renderSidebarCard(): void {
       limenaJosla() +
       accountBlock +
       skanasPoga('side-util-btn', true) +
+      animacijuPoga() +
       '<button type="button" class="side-util-btn" id="theme-btn"></button>';
     $<HTMLButtonElement>('#theme-btn', sf)!.onclick = toggleTheme;
+    $<HTMLButtonElement>('#anim-btn', sf)!.onclick = () => {
+      s.reduceMotion = !s.reduceMotion;
+      store.save();
+      renderSidebarCard();
+    };
   }
   $('#xp-top')!.innerHTML = `<b>${store.level()}. līm.</b> ${icon('streak', 14)} ${s.streak}`;
   updateThemeButtons();
@@ -371,6 +377,9 @@ function renderProfileHubView(root: HTMLElement, initialSection?: ProfileTab): v
 }
 
 /* ---------- Lielie skati ielādējas tikai, kad tos atver ---------- */
+const ienak = (el: HTMLElement) => {
+  if (!mazKustibas()) el.animate({ opacity: [0, 1], translate: ['0 14px', '0 0'] }, { duration: 320, easing: 'ease-out' });
+};
 const lazy =
   (ielade: () => Promise<ViewFn>): ViewFn =>
   (root, rest) => {
@@ -378,7 +387,9 @@ const lazy =
     return velak(() =>
       ielade().then((view) => () => {
         root.innerHTML = '';
-        return view(root, rest);
+        const tirit = view(root, rest);
+        ienak(root);
+        return tirit;
       }),
     );
   };
@@ -457,6 +468,7 @@ function route(): void {
   root.innerHTML = '';
   const c = viewFn(root, parts.slice(1));
   if (typeof c === 'function') cleanup = c;
+  ienak(root);
   const virsraksts = viewFn !== renderStartView && $('h1', root)?.textContent;
   document.title ||= virsraksts ? `${virsraksts} – Physix` : 'Physix – fizikas mācību platforma';
   refreshSide();

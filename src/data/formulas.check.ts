@@ -2,6 +2,7 @@
 import assert from 'node:assert';
 import { FORMULAS, LIELUMI, SADALAS, atrisini, lielumi } from './formulas';
 import { KURSI } from './kursi-saraksts';
+import { VIETAS } from './vietas';
 
 const tuvu = (a: number, b: number) => abs(a - b) <= 1e-6 * Math.max(abs(a), abs(b));
 const { abs } = Math;
@@ -31,6 +32,9 @@ for (const [sad, , tex, cels, ...apr] of FORMULAS) {
   }
 }
 assert.deepEqual(Object.keys(LIELUMI).filter((k) => !lietoti.has(k)), [], 'nelietoti lielumi');
+
+// globuss: katras formulas nodarbībai ir tieši viena vieta un nav lieku
+assert.deepEqual(VIETAS.flatMap((v) => v[4]).sort(), [...new Set(FORMULAS.map((x) => x[3]))].sort(), 'vietas uz globusa');
 
 const f = (tex: string, i = 0) => FORMULAS.find((x) => x[2].startsWith(tex))![4 + i] as (typeof FORMULAS)[0][4];
 const vienads = (a: number[], b: number[]) => assert.ok(a.length === b.length && a.every((x, i) => abs(x - b[i]) < 1e-6), `${a} ≠ ${b}`);

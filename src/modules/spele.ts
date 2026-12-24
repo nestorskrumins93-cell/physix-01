@@ -75,8 +75,13 @@ export function skanasPoga(klase: string, teksts = false): string {
 }
 
 /* ---------- Kustība ---------- */
-export const mazKustibas = (): boolean =>
-  document.documentElement.dataset.motion === 'reduce' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ierice = (): boolean => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Vai animācijas ierobežotas – lietotnē vai ierīces iestatījumos. */
+export const mazKustibas = (): boolean => !!store.get().reduceMotion || ierice();
+export const animacijuPoga = (): string =>
+  `<button type="button" class="side-util-btn" id="anim-btn" aria-pressed="${!mazKustibas()}"${
+    ierice() ? ' disabled title="Animācijas ierobežo tavas ierīces iestatījumi"' : ''
+  }>${icon('simulations', 17)}<span>Animācijas ${mazKustibas() ? 'ierobežotas' : 'ieslēgtas'}</span></button>`;
 
 /** Atbildes reakcija: skaņa un dzirksteles vai sakratīšana. */
 export function reakcija(jaut: HTMLElement): boolean {
