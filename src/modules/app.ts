@@ -16,6 +16,7 @@ import { renderLessonView, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { bezmaksasSim, isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
+import { cikPabeigts, kronis, limenaJosla, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
 import { tasks } from './tests';
 import type { CleanupFn, ViewFn } from '../types';
 
@@ -108,7 +109,9 @@ function renderSidebarCard(): void {
       : '<a class="btn primary side-cta" href="/konts">Pieteikties / izveidot kontu</a>';
 
     sf.innerHTML =
+      limenaJosla() +
       accountBlock +
+      skanasPoga('side-util-btn', true) +
       `<button type="button" class="side-util-btn" id="theme-btn">${icon(isLight ? 'moon' : 'sun', 16)}<span>${
         isLight ? 'Tumšais režīms' : 'Gaišais režīms'
       }</span></button>`;
@@ -117,6 +120,7 @@ function renderSidebarCard(): void {
       applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
     };
   }
+  $('#xp-top')!.innerHTML = `<b>${store.level()}. līm.</b> ${icon('flame', 14)} ${s.streak}`;
   updateThemeButtons();
 }
 
@@ -127,22 +131,27 @@ function renderStartView(root: HTMLElement): void {
   const loggedIn = isLoggedIn();
   const resumeHref = s.lastTopic ? `/tema/${s.lastTopic}/${s.lastStep}` : '';
   const resumeTopic = s.lastTopic ? topics.find((t) => t.id === s.lastTopic) : null;
+  const [tId, , tNos, tN] = tagadejais();
 
   root.innerHTML =
     '<section class="start-hero">' +
-    '<img class="start-mark" src="/logo.svg" alt="" />' +
+    `<div class="start-planeta">${planeta(tId, 150, 'priecigs')}<img src="/logo.svg" alt="" /></div>` +
     '<h1>Mācies fiziku vienkārši un uzskatāmi</h1>' +
-    '<p class="start-lead">Physix ir Latvijas skolēnu mācību uzņēmuma veidota fizikas platforma 8.–12. klasei. Teorija soli pa solim, reāllaika simulācijas un testi vienā sakārtotā vidē.</p>' +
+    '<p class="start-lead">Physix ir Latvijas skolēnu mācību uzņēmuma veidota fizikas platforma 8.–12. klasei. Katrs temats ir planēta: izej līmeņus, krāj zvaigznes un uzvari bosu.</p>' +
     '<div class="start-actions">' +
-    '<a class="btn primary" href="/kurss">Sākt mācīties</a>' +
+    (s.kursi.length
+      ? `<a class="btn primary" href="/kurss/${tId}">Turpināt: ${tId} ${esc(tNos)}</a><a class="btn" href="/kurss">Visas planētas</a>`
+      : '<a class="btn primary" href="/kurss">Sākt mācīties</a>') +
     '<a class="btn" href="/simulacijas">Atvērt simulācijas</a>' +
     '</div>' +
     (resumeTopic ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)}</a></p>` : '') +
+    (s.kursi.length ? `<p class="start-resume">Uz šīs planētas pabeigti ${cikPabeigts(tId)} no ${tN} līmeņiem.</p>` : '') +
     '</section>' +
+    '<section class="start-section"><div class="card" id="daily"></div></section>' +
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-3">' +
-    `<a class="start-card" href="/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>${KURSI.length} temati un ${NODARBIBU_SKAITS} nodarbības 8.–12. klasei ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
+    `<a class="start-card" href="/kurss"><div>${icon('book', 22)}</div><h3>Nodarbības</h3><p>${KURSI.length} temati un ${NODARBIBU_SKAITS} nodarbības 8.–12. klasei un papildus tēmās ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
     `<a class="start-card" href="/simulacijas"><div>${icon('flask', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
     `<a class="start-card" href="/eksameni"><div>${icon('checkSquare', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
@@ -163,9 +172,38 @@ function renderStartView(root: HTMLElement): void {
       ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
       : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${bezmaksasSim()} simulācijas ir bez maksas. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
     '</section>';
+  dienasUzdevums($('#daily', root)!);
 }
 
-/* ---------- Tēmas (sadalītas pa klasēm) ---------- */
+function dienasUzdevums(dc: HTMLElement): void {
+  const s = store.get();
+  const today = store.dayKey();
+  const task = tasks.daily();
+  dc.innerHTML =
+    '<h2>Dienas uzdevums</h2>' +
+    (s.daily[today]
+      ? `<p class="ok">✓ Šodien atrisināts! Atgriezies rīt.</p><p class="muted">${esc(task.explain)}</p>`
+      : `<p>${esc(task.q)}</p><div class="row" style="flex-wrap:nowrap"><input type="text" id="da" inputmode="decimal" aria-label="Atbilde" placeholder="Atbilde"><button class="btn primary" id="db">Pārbaudīt</button></div><div id="dm" class="mt"></div>`);
+  const b = $<HTMLButtonElement>('#db', dc);
+  if (!b) return;
+  const da = $<HTMLInputElement>('#da', dc)!;
+  const go = () => {
+    const r = tasks.check(task, da.value);
+    if (r.ok) {
+      s.daily[today] = true;
+      s.solved++;
+      store.addXP(20, 'dienas uzdevums');
+      return dienasUzdevums(dc);
+    }
+    $<HTMLElement>('#dm', dc)!.innerHTML = r.bad
+      ? '<span class="muted">Ieraksti skaitli.</span>'
+      : `<span class="no">Nav gluži.</span> <span class="muted">${esc(tasks.hint(task, r.x))}</span>`;
+  };
+  b.onclick = go;
+  da.onkeydown = (e) => {
+    if (e.key === 'Enter') go();
+  };
+}
 
 /* ---------- Apvienotā profila lapa (Profils + Konts + Physix Pro + Sasniegumi) ---------- */
 type ProfileTab = 'all' | 'profils' | 'konts' | 'pro' | 'sasniegumi';
@@ -202,8 +240,6 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
   store.visit({ route: 'profils', title: 'Mans profils' });
   const lvl = store.level();
 
-  const today = store.dayKey();
-  const task = tasks.daily();
   const days: [string, number][] = [];
   for (let k = 6; k >= 0; k--) {
     const d = new Date();
@@ -212,7 +248,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
   }
   const mx = Math.max(20, ...days.map((d) => d[1]));
   const chart =
-    '<svg viewBox="0 0 420 170" style="width:100%">' +
+    '<svg viewBox="0 0 420 170" style="width:100%;max-width:560px">' +
     days
       .map((d, i) => {
         const hh = Math.round((d[1] / mx) * 110);
@@ -257,10 +293,12 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     '<div id="reset-wrap" class="mt"><button class="btn danger" id="rs">Dzēst visu progresu</button></div></div>' +
     `<div class="card"><h2>Statistika</h2><table><tr><td>Līmenis</td><td><b>${lvl}</b> (${s.xp} XP)</td></tr>` +
     `<tr><td>Pabeigtās nodarbības</td><td><b>${s.kursi.length} / ${NODARBIBU_SKAITS}</b></td></tr>` +
+    `<tr><td>Zvaigznes</td><td><b>${s.kursi.reduce((z, k) => z + zvaigznes(k), 0)} / ${NODARBIBU_SKAITS * 3}</b></td></tr>` +
+    `<tr><td>Kroņi</td><td><b>${KURSI.filter(([id]) => kronis(id)).length} / ${KURSI.length}</b></td></tr>` +
     `<tr><td>Atrisinātie uzdevumi</td><td><b>${s.solved}</b></td></tr>` +
     `<tr><td>Sasniegumi</td><td><b>${s.ach.length} / ${achievements.length}</b></td></tr>` +
     `<tr><td>Labākais tests</td><td><b>${s.bestTest}%</b></td></tr></table></div></div>` +
-    `<div class="grid cols-2 mt"><div class="card"><h2>XP pēdējās 7 dienās</h2>${chart}</div><div class="card glow" id="daily"></div></div>` +
+    `<div class="card mt"><h2>XP pēdējās 7 dienās</h2>${chart}</div>` +
     `<div class="card mt"><h2>Testu rezultāti</h2>${
       s.history.length
         ? `<table><tr><th>Datums</th><th>Tests</th><th>Rezultāts</th></tr>${s.history
@@ -379,39 +417,6 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     };
   }
   bindResetBtn();
-  const dc = $<HTMLElement>('#daily', root);
-  if (dc) {
-    const drawDaily = (): void => {
-      dc.innerHTML =
-        '<h2>Dienas uzdevums</h2>' +
-        (s.daily[today]
-          ? `<p class="ok">✓ Šodien atrisināts! Atgriezies rīt.</p><p class="muted">${esc(task.explain)}</p>`
-          : `<p>${esc(task.q)}</p><div class="row" style="flex-wrap:nowrap"><input type="text" id="da" inputmode="decimal" placeholder="Atbilde"><button class="btn primary" id="db">Pārbaudīt</button></div><div id="dm" class="mt"></div>`);
-      const b = $<HTMLButtonElement>('#db', dc);
-      if (!b) return;
-      const go = () => {
-        const r = tasks.check(task, $<HTMLInputElement>('#da', dc)!.value);
-        if (r.bad) {
-          $<HTMLElement>('#dm', dc)!.innerHTML = '<span class="muted">Ieraksti skaitli.</span>';
-          return;
-        }
-        if (r.ok) {
-          s.daily[today] = true;
-          s.solved++;
-          store.addXP(20, 'dienas uzdevums');
-          drawDaily();
-        } else {
-          $<HTMLElement>('#dm', dc)!.innerHTML =
-            `<span class="no">Nav gluži.</span> <span class="muted">${esc(tasks.hint(task, r.x))}</span>`;
-        }
-      };
-      b.onclick = go;
-      $<HTMLInputElement>('#da', dc)!.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') go();
-      });
-    };
-    drawDaily();
-  }
 }
 
 /* ---------- Lielie skati ielādējas tikai, kad tos atver ---------- */
@@ -435,6 +440,7 @@ function lazy(ielade: () => Promise<ViewFn>): ViewFn {
 const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiView));
 const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
 const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
+const renderPiezimesView = lazy(() => import('./piezimes').then((m) => m.renderPiezimesView));
 const renderFormulasView = lazy(() => import('./formulas').then((m) => m.renderFormulasView));
 
 function renderNotFound(root: HTMLElement): void {
@@ -451,6 +457,7 @@ const routes: Record<string, ViewFn> = {
   tema: renderLessonView,
   simulacijas: renderSimsView,
   formulas: renderFormulasView,
+  piezimes: renderPiezimesView,
   uzdevumi: renderEksameniView,
   eksameni: renderEksameniView,
   skolotajs: renderKursiView,
@@ -537,6 +544,14 @@ export function initApp(): void {
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
   window.addEventListener('popstate', route);
   document.addEventListener('click', (e) => {
+    if ((e.target as Element).closest?.('[data-skana]')) {
+      s.klusums = !s.klusums;
+      store.save();
+      renderSidebarCard();
+      const hudPoga = $('.hud [data-skana]');
+      if (hudPoga) hudPoga.outerHTML = skanasPoga('icon-btn');
+      return;
+    }
     const a = (e.target as Element).closest?.('a');
     if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const h = a.getAttribute('href');

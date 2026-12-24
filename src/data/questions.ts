@@ -29,6 +29,7 @@ export function createAchievements(getSimCount: () => number): AchievementDef[] 
     { id: 'solved5', icon: '✏️', title: 'Uzdevumu cienītājs', desc: 'Atrisini 5 uzdevumus.', test: (s) => s.solved >= 5 },
     { id: 'solved25', icon: '🏅', title: 'Uzdevumu meistars', desc: 'Atrisini 25 uzdevumus.', test: (s) => s.solved >= 25 },
     { id: 'perfect', icon: '💯', title: 'Bez kļūdām', desc: 'Iegūsti 100% testā.', test: (s) => s.bestTest >= 100 },
+    { id: 'boss', icon: '👑', title: 'Bosa uzvarētājs', desc: 'Uzvari temata bosu un iegūsti kroni.', test: (s) => KURSI.some(([id]) => (s.eksameni[id] ?? 0) >= 60 || !!s.zvaigznes[`${id}/boss`]) },
     { id: 'streak3', icon: '🔥', title: '3 dienu sērija', desc: 'Mācies 3 dienas pēc kārtas.', test: (s) => s.bestStreak >= 3 },
     { id: 'streak7', icon: '🌋', title: 'Nedēļas sērija', desc: 'Mācies 7 dienas pēc kārtas.', test: (s) => s.bestStreak >= 7 },
     { id: 'daily', icon: '📅', title: 'Dienas izaicinājums', desc: 'Atrisini dienas uzdevumu.', test: (s) => Object.keys(s.daily).length > 0 },

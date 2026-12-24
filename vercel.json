@@ -30,7 +30,7 @@
   ],
   "rewrites": [
     {
-      "source": "/tema/:path*",
+      "source": "/(tema|piezimes)/:path*",
       "destination": "/index.html"
     }
   ],

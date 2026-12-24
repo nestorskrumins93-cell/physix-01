@@ -125,6 +125,7 @@ const atjaunosana = (): boolean => {
 };
 
 function saplust(a: any, b: any): any {
+  if (a?.laiks && b?.laiks) return a.laiks >= b.laiks ? a : b; // piezīme: paliek jaunākā
   if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b);
   if (typeof a === 'boolean') return a || !!b;
   if (Array.isArray(a) && Array.isArray(b)) {
@@ -149,9 +150,20 @@ function saplust(a: any, b: any): any {
   return a === '' || a == null ? b : a;
 }
 
-async function sutit(dati: unknown = store.get()): Promise<boolean> {
+async function sutit(dati?: unknown): Promise<boolean> {
   if (!lietotajs || !sb) return false;
   if (taimeris) clearTimeout(taimeris);
+  if (!dati) {
+    // citā ierīcē rakstītās piezīmes nedrīkst pārrakstīt
+    const s = store.get();
+    const { data, error } = await sb.from('progress').select('piezimes:dati->piezimes').eq('lietotajs_id', lietotajs.id).maybeSingle();
+    if (error) {
+      toast('Neizdevās saglabāt mākonī');
+      return false;
+    }
+    s.piezimes = saplust(s.piezimes, data?.piezimes ?? {});
+    dati = s;
+  }
   const { error } = await sb
     .from('progress')
     .upsert({ lietotajs_id: lietotajs.id, dati, atjaunots: new Date().toISOString() });

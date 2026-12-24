@@ -1,5 +1,6 @@
 // Nodarbības no Claude Docs dokumentiem (src/kursi/*.md)
-import { esc, iet, store, toast } from '../core/store';
+import { icon } from '../core/icons';
+import { $, $$, esc, meklet, mekletajs, store } from '../core/store';
 import type { CleanupFn, ViewFn } from '../types';
 import { isSimLocked } from './paywall';
 import { sims } from './sims';
@@ -7,22 +8,27 @@ import { izvelies } from '../vizualizacijas/karte';
 import { mountMini, mountMiniVelak } from '../vizualizacijas/mini';
 import { salidzini } from './pasaule';
 import { gaidamie, parbaude, tikaiSkaitliska } from './atbildes';
+import {
+  bosaCels,
+  cikPabeigts,
+  finiss,
+  kronis,
+  pabeigtNodarbibu,
+  planeta,
+  reakcija,
+  skan,
+  skanasPoga,
+  temataZvaigznes,
+  zvaigznes,
+  zvaigznesPar,
+  zvRinda,
+} from './spele';
 
 export const faili = import.meta.glob('../kursi/*.md', { query: '?raw', import: 'default' }) as Record<string, () => Promise<string>>;
 
 import { KURSI } from '../data/kursi-saraksts';
 
 export { KURSI };
-
-/* ---------- Progress ---------- */
-function pabeigt(key: string): void {
-  const { kursi } = store.get();
-  if (kursi.includes(key)) return toast('Nodarbība pabeigta');
-  kursi.push(key);
-  store.addXP(10, 'nodarbība pabeigta');
-}
-const cikPabeigts = (id: string): number => store.get().kursi.filter((k) => k.startsWith(id + '/')).length;
-const josla = (dalis: number) => `<div class="bar"><i style="width:${Math.round(dalis * 100)}%"></i></div>`;
 
 /* ---------- Markdown ---------- */
 function sadali(md: string): { ievads: string; nodarbibas: { nos: string; md: string }[] } {
@@ -39,8 +45,10 @@ function sadali(md: string): { ievads: string; nodarbibas: { nos: string; md: st
   return { ievads, nodarbibas };
 }
 
+export const nodarbibas = async (id: string) => sadali(await faili[`../kursi/${id}.md`]()).nodarbibas;
+
 // Markdown -> HTML; $$...$$ ar KaTeX; atbildes iekavās (ar punktu beigās) paslēptas
-async function html(md: string, atbildes = true): Promise<string> {
+export async function html(md: string, atbildes = true): Promise<string> {
   const [{ default: katex }, { marked }] = await Promise.all([import('katex'), import('marked')]);
   await import('katex/dist/katex.min.css');
   const formulas: string[] = [];
@@ -156,7 +164,7 @@ function soli(el: HTMLElement, terms: string[], gatavs: () => void, nodNos: stri
   const radit = () => {
     kastes.forEach((k, j) => (k.hidden = j !== i));
     vizuRadit(i);
-    virs.innerHTML = `<small class="muted">Solis ${i + 1} no ${kastes.length}</small><h3>${esc(soli[i].nos)}</h3>${josla((i + 1) / kastes.length)}`;
+    virs.innerHTML = `<small class="muted">Solis ${i + 1} no ${kastes.length}</small><h3>${esc(soli[i].nos)}</h3>`;
     atp.hidden = i === 0;
     const ok = izdarits(kastes[i]);
     tal.disabled = !ok;
@@ -398,6 +406,18 @@ export function viktorina(el: HTMLElement, _pool: string[], meginajumiSkaitlim =
 /* ---------- Simulācija ar piemēru ---------- */
 // [atslēgvārdi, 'app' | PhET nosaukums, id, piemērs]
 const SIM: [RegExp, string, string, string][] = [
+  // papildus tēmas; tukšā rinda – tēmai nav piemērotas simulācijas
+  [/junga modul/i, 'hookes-law', '', 'Iestati atsperes stingumu 200 N/m un spēku 10 N: pagarinājums ir 5 cm. Dubulto stingumu. Kā mainās pagarinājums? (Samazinās 2 reizes.)'],
+  [/inerces moment|impulsa moment/i, '', '', ''],
+  [/daltona/i, 'app', 'gaze', 'Iestati hēliju un otru gāzi vienādā daudzumā un salīdzini parciālspiedienus. (Tie ir vienādi, un kopā dod maisījuma spiedienu.)'],
+  [
+    /kirhofa/i,
+    'app',
+    'circuit',
+    'Pieslēdz 12 V avotam paralēli 6 Ω un 12 Ω rezistoru. Zaros plūst 2 A un 1 A, no avota 3 A. Pārbaudi mezglu likumu ar ampērmetru.',
+  ],
+  [/atvasinājums/i, 'app', 'motion', 'Iestati v₀ = 5 m/s un a = 4 m/s². Pēc atvasinājuma v = 5 + 4t, tātad pēc 3 s ātrums ir 17 m/s. Pārbaudi.'],
+  [/integrālis/i, 'app', 'motion', 'Iestati v₀ = 0 un a = 2 m/s². Laukums zem ātruma grafika pēc 5 s ir 5 · 10 / 2 = 25 m. Salīdzini ar ceļu.'],
   // jaunās lietotnes simulācijas (src/simulacijas) – precīzākie atslēgvārdi pirmie
   [
     /gāzes darb|pirmais termodinamikas|adiabāt|izoproces|iekšējā enerģij/i,
@@ -653,7 +673,7 @@ const tiritVisu = () => {
 export async function nodarbibasArSim(simId: string): Promise<[string, string][]> {
   const visas = await Promise.all(
     KURSI.map(async ([id]) =>
-      sadali(await faili[`../kursi/${id}.md`]()).nodarbibas.map((n, j): [string, string, string] => [id, String(j), n.nos + '\n' + n.md]),
+      (await nodarbibas(id)).map((n, j): [string, string, string] => [id, String(j), n.nos + '\n' + n.md]),
     ),
   );
   return visas
@@ -667,24 +687,82 @@ export async function nodarbibasArSim(simId: string): Promise<[string, string][]
 }
 
 /* ---------- Skati ---------- */
+const bezNumura = (nos: string) => nos.replace(/^\d+\.\s*(nodarbība\.\s*)?/i, '');
+
 function saraksts(root: HTMLElement): void {
   store.visit({ route: 'kurss', title: 'Nodarbības' });
   const klases = [...new Set(KURSI.map((k) => k[1]))];
   root.innerHTML =
-    '<div class="page-head"><h1>Nodarbības</h1><p>Visa mācību programma pa nodarbībām: teorija, simulācijas un pašpārbaude.</p></div>' +
+    '<div class="page-head kosmoss"><h1>Nodarbības</h1><p>Katrs temats ir planēta. Izej tās līmeņus, krāj zvaigznes un uzvari bosu.</p></div>' +
+    mekletajs('Meklēt nodarbību (piem. svārsts, Oma likums, 10.5)') +
     klases
       .map(
         (kl) =>
-          `<section class="class-section"><h2>${kl}</h2><div class="grid auto">` +
+          `<section class="class-section"><h2>${kl}</h2><div class="planetas">` +
           KURSI.filter((k) => k[1] === kl)
-            .map(([id, , nos, n]) => {
-              const d = cikPabeigts(id);
-              return `<a class="card link glow" href="/kurss/${id}"><h3>${id} ${esc(nos)}</h3>${josla(d / n)}<small class="muted">${d} no ${n} nodarbībām${d === n ? '<i class="sep"></i>✓ pabeigts' : ''}</small></a>`;
-            })
+            .map(
+              ([id, , nos, n]) =>
+                `<a href="/kurss/${id}" data-meklet="${esc(`${id} ${nos} ${kl}`)}"><span class="orbita"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle class="gaita" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="${(cikPabeigts(id) / n) * 100} 100"/></svg>` +
+                `${planeta(id, 104)}${kronis(id) ? `<i class="kronis">${icon('crown', 26)}</i>` : ''}</span>` +
+                `<b>${id} ${esc(nos)}</b><small>${icon('star', 13)} ${temataZvaigznes(id, n)} no ${n * 3}</small></a>`,
+            )
             .join('') +
           '</div></section>',
       )
       .join('');
+  meklet(root);
+  // nodarbību nosaukumus ielādē tikai, kad sāk meklēt (jāielādē visi temati)
+  const lauks = $<HTMLInputElement>('.meklet', root)!;
+  const ieladet = async () => {
+    const visas = await Promise.all(KURSI.map(async ([id]) => (await nodarbibas(id)).map((n, j) => [`${id}/${j}`, `${id} · ${n.nos}`, n.md])));
+    if (!lauks.isConnected) return;
+    const sadala = (virsraksts: string, kur: 1 | 2) =>
+      `<section class="class-section atrastas"><h2>${virsraksts}</h2><ol class="nod-list">${visas
+        .flat()
+        .map((n) => `<li data-meklet="${esc(n[kur])}"><a class="card link" href="/kurss/${n[0]}">${esc(n[1])}</a></li>`)
+        .join('')}</ol></section>`;
+    root.insertAdjacentHTML('beforeend', sadala('Nodarbības', 1) + sadala('Atrasts nodarbības tekstā', 2));
+    const [nosaukumi, teksti] = $$('.atrastas', root).map((s) => $$('li', s));
+    // nodarbību, kas jau atrasta pēc nosaukuma, otrajā sarakstā neatkārto
+    lauks.addEventListener('input', () => teksti.forEach((li, i) => (li.hidden ||= !nosaukumi[i].hidden)));
+    lauks.dispatchEvent(new Event('input'));
+  };
+  lauks.addEventListener('focus', ieladet, { once: true });
+}
+
+/** Temata karte: līmeņi uz viļņota ceļa, beigās boss. */
+function karte(root: HTMLElement, [id, , nos, n]: (typeof KURSI)[number], ievads: string, visas: { nos: string }[]): void {
+  store.visit({ route: 'kurss', title: `${id} ${nos}` });
+  const irKronis = kronis(id);
+  const pirma = visas.findIndex((_, j) => !zvaigznes(`${id}/${j}`));
+  const tagad = pirma < 0 ? n : pirma; // n – boss
+  const x = (t: number) => 50 + 28 * Math.sin(t * 0.9);
+  const linija = (lidz: number) =>
+    Array.from({ length: lidz * 10 + 1 }, (_, k) => `${x(k / 10).toFixed(1)},${((k / 10 + 0.5) * 100).toFixed(0)}`).join(' ');
+  const limenis = (j: number, cels: string, mezgls: string, teksts: string, klase: string) =>
+    `<li class="${klase}${j === tagad ? ' tagad' : ''}${x(j) >= 50 ? ' pa-kreisi' : ''}" style="--x:${x(j).toFixed(1)}%"><a href="${cels}">` +
+    `<span class="mezgls">${mezgls}${j === tagad ? '<img src="/logo.svg" alt="Tu esi šeit" />' : ''}</span><span class="uzraksts">${teksts}</span></a></li>`;
+  const merkis = ievads.match(/Temata mērķis:\s*(.+)/);
+  root.innerHTML =
+    `<div class="page-head kosmoss temats">${planeta(id, 190)}<div><a href="/kurss">Visas planētas</a><h1>${esc(nos)}</h1>` +
+    `<p class="skaits"><span>${icon('star', 17)} ${temataZvaigznes(id, n)} no ${n * 3}</span><span>${icon('crown', 18)} ${irKronis ? 'Kronis iegūts' : 'Kronis vēl nav iegūts'}</span></p>` +
+    (merkis ? `<p>Mērķis: ${esc(merkis[1])}</p>` : '') +
+    `<a class="btn primary" href="${tagad < n ? `/kurss/${id}/${tagad}` : bosaCels(id)}">${tagad < n ? `${tagad ? 'Turpināt' : 'Sākt'}: ${tagad + 1}. līmenis` : 'Cīnīties ar bosu'}</a></div></div>` +
+    `<ol class="cels"><svg viewBox="0 0 100 ${(n + 1) * 100}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${linija(n)}"/><polyline class="gaita" points="${linija(tagad)}"/></svg>` +
+    visas
+      .map((v, j) => {
+        const zv = zvaigznes(`${id}/${j}`);
+        return limenis(j, `/kurss/${id}/${j}`, String(j + 1), `<b>${esc(bezNumura(v.nos))}</b>${zv ? zvRinda(zv) : ''}`, zv ? 'gatavs' : '');
+      })
+      .join('') +
+    limenis(
+      n,
+      bosaCels(id),
+      planeta(id, 128, irKronis ? 'priecigs' : 'dusmigs') + (irKronis ? `<i class="kronis">${icon('crown', 32)}</i>` : ''),
+      `<b>Boss</b><small>${irKronis ? 'Uzvarēts' : id === '11.2' ? 'Trāpi mērķī' : 'Temata pārbaudes darbs'}</small>`,
+      'boss',
+    ) +
+    '</ol>';
 }
 
 export const renderKursiView: ViewFn = (root, params = []) => {
@@ -695,6 +773,12 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   if (!kurss || !ielade) return saraksts(root);
 
   root.innerHTML = '<p class="muted">Ielādē…</p>';
+  const cels = location.pathname;
+  if (cels === '/kurss/11.2/boss') {
+    store.visit({ route: 'kurss', title: 'Boss: trāpi mērķī' });
+    void import('./merkis').then((m) => location.pathname === cels && tirit.push(m.mountMerkis(root)));
+    return tiritVisu;
+  }
   ielade().then(async (md) => {
     const { ievads, nodarbibas } = sadali(md);
     const terms = [
@@ -703,54 +787,53 @@ export const renderKursiView: ViewFn = (root, params = []) => {
       ),
     ];
     const pool = [...new Set([...md.matchAll(/\(([^()]{1,120})\.\)/g)].map((m) => m[1]).filter((x) => !/\d/.test(x)))];
-    const prog = store.get().kursi;
     const i = nr === undefined ? -1 : +nr;
     const n = nodarbibas[i];
-    const virsr = `<div class="crumbs"><a href="/kurss">Nodarbības</a> / <a href="/kurss/${id}">${id} ${esc(kurss[2])}</a></div>`;
-
-    if (!n) {
-      store.visit({ route: 'kurss', title: `${id} ${kurss[2]}` });
-      const nakamais = Math.max(
-        0,
-        nodarbibas.findIndex((_, j) => !prog.includes(`${id}/${j}`)),
-      );
-      const d = cikPabeigts(id);
-      const visi = nodarbibas.length === d;
-      const merkis = ievads.match(/Temata mērķis:\s*(.+)/);
-      root.innerHTML =
-        virsr +
-        `<div class="page-head"><h1>${esc(kurss[2])}</h1>${josla(d / nodarbibas.length)}<p class="muted">${d} no ${nodarbibas.length} nodarbībām pabeigtas</p></div>` +
-        `<a class="card link glow tagad" href="/kurss/${id}/${nakamais}"><small class="muted">${visi ? 'Viss pabeigts. Atkārto' : d ? 'Turpini' : 'Sāc ar'}</small><h2>${esc(nodarbibas[nakamais].nos)}</h2><span class="btn primary">${d ? 'Turpināt' : 'Sākt'}</span></a>` +
-        `<details class="card nod-drop"><summary>Visas nodarbības (${nodarbibas.length})</summary>` +
-        `<ol class="nod-list">${nodarbibas
-          .map(
-            (x, j) =>
-              `<li><a class="card link${prog.includes(`${id}/${j}`) ? ' gatavs' : ''}" href="/kurss/${id}/${j}">${esc(x.nos)}</a></li>`,
-          )
-          .join('')}</ol></details>` +
-        (merkis ? `<p class="muted"><b>Mērķis:</b> ${esc(merkis[1])}</p>` : '');
-      return;
-    }
+    if (!n) return karte(root, kurss, ievads, nodarbibas);
 
     store.visit({ route: 'kurss', title: n.nos });
-    const atpakal = i > 0 ? `<a class="btn" href="/kurss/${id}/${i - 1}">Iepriekšējā</a>` : '<span></span>';
+    const saturs = await html(n.md);
+    if (location.pathname !== cels) return; // lietotājs jau pārgāja uz citu lapu
     root.innerHTML =
-      virsr +
-      `<select class="nod-izvele" aria-label="Izvēlies nodarbību">${nodarbibas
-        .map((x, j) => `<option value="${j}"${j === i ? ' selected' : ''}>${prog.includes(`${id}/${j}`) ? '✓ ' : ''}${esc(x.nos)}</option>`)
-        .join('')}</select>` +
-      `<div class="page-head"><h1>${esc(n.nos)}</h1><p class="muted">Nodarbība ${i + 1} no ${nodarbibas.length}</p>${josla((i + 1) / nodarbibas.length)}</div>` +
-      `<article class="card kurss-teksts">${await html(n.md)}</article>` +
-      `<div class="lesson-nav">${atpakal}<button type="button" class="btn primary" id="pabeigt" hidden>${
-        i < nodarbibas.length - 1 ? 'Pabeigt un turpināt' : 'Pabeigt tematu'
-      }</button></div>`;
-    root.querySelector<HTMLSelectElement>('.nod-izvele')!.onchange = (e) =>
-      iet(`/kurss/${id}/${(e.target as HTMLSelectElement).value}`);
-    const pabeigtPoga = root.querySelector<HTMLButtonElement>('#pabeigt')!;
-    interaktivs(root.querySelector('.kurss-teksts')!, pool, terms, n.nos + '\n' + n.md, () => (pabeigtPoga.hidden = false));
-    root.querySelector<HTMLButtonElement>('#pabeigt')!.onclick = () => {
-      pabeigt(`${id}/${i}`);
-      iet(i < nodarbibas.length - 1 ? `/kurss/${id}/${i + 1}` : `/kurss/${id}`);
+      `<div class="spele"><div class="hud"><a class="icon-btn" href="/kurss/${id}" aria-label="Atpakaļ uz karti">${icon('x', 18)}</a>` +
+      `<div class="bar"><i style="width:0"></i></div><span class="kombo" aria-live="polite"></span>${skanasPoga('icon-btn')}</div>` +
+      `<div class="page-head"><p class="muted">${i + 1}. līmenis no ${nodarbibas.length}</p><h1>${esc(n.nos)}</h1></div>` +
+      `<article class="card kurss-teksts">${saturs}</article>` +
+      '<div class="lesson-nav"><button type="button" class="btn primary" id="pabeigt" hidden>Pabeigt līmeni</button></div></div>';
+    const el = root.querySelector<HTMLElement>('.kurss-teksts')!;
+    const poga = root.querySelector<HTMLButtonElement>('#pabeigt')!;
+    const komboEl = root.querySelector<HTMLElement>('.kombo')!;
+    const key = `${id}/${i}`;
+    const pirmoreiz = !zvaigznes(key);
+    let kombo = 0,
+      bonuss = 0;
+    interaktivs(el, pool, terms, n.nos + '\n' + n.md, () => (poga.hidden = false));
+    const cik = (q: string) => el.querySelectorAll(q).length;
+    el.addEventListener('atbildets', (e) => {
+      kombo = reakcija(e.target as HTMLElement) ? kombo + 1 : 0;
+      const trijnieks = kombo > 0 && kombo % 3 === 0;
+      if (trijnieks) {
+        skan('kombo');
+        if (pirmoreiz) bonuss += 5;
+      }
+      komboEl.textContent = kombo > 1 ? `Kombo ×${kombo}${trijnieks && pirmoreiz ? ' +5 XP' : ''}` : '';
+      komboEl.classList.toggle('karsts', trijnieks);
+      root.querySelector<HTMLElement>('.hud .bar i')!.style.width = `${(cik('.jaut:is(.zinu, .nezinu)') / cik('.jaut')) * 100}%`;
+    });
+    poga.onclick = () => {
+      const pareizi = cik('.jaut.zinu'),
+        kopa = cik('.jaut'),
+        zv = zvaigznesPar(pareizi, kopa),
+        xp = pabeigtNodarbibu(key, zv, bonuss);
+      tiritVisu();
+      finiss(root, {
+        id,
+        virsraksts: 'Līmenis pabeigts!',
+        teksts: kopa ? `Pareizi: ${pareizi} no ${kopa}` : bezNumura(n.nos),
+        zv,
+        xp,
+        talak: i < nodarbibas.length - 1 ? [`/kurss/${id}/${i + 1}`, 'Nākamais līmenis'] : [bosaCels(id), 'Cīnīties ar bosu'],
+      });
     };
   });
   return tiritVisu;

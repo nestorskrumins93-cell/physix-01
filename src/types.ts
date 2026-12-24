@@ -19,6 +19,14 @@ export interface HistoryEntry {
   pct: number;
 }
 
+/** Bloks ir teksts (t) vai nodarbība (n: "8.1/0", nos: tās nosaukums). */
+export interface Piezime {
+  nos: string;
+  bloki: { t?: string; n?: string; nos?: string }[];
+  laiks: number;
+  dzesta?: boolean;
+}
+
 export interface StoreState {
   name: string;
   level: string;
@@ -30,6 +38,10 @@ export interface StoreState {
   kursi: string[];
   /** Labākais rezultāts (%) klases eksāmenā vai temata darbā. */
   eksameni: Record<string, number>;
+  /** Labākais zvaigžņu skaits (1–3) nodarbībā "8.1/0" vai bosa spēlē "11.2/boss". */
+  zvaigznes: Record<string, number>;
+  klusums: boolean;
+  piezimes: Record<string, Piezime>;
   visited: VisitedEntry[];
   lastTopic: string | null;
   lastStep: number;

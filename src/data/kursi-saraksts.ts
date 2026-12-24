@@ -36,5 +36,8 @@ export const KURSI: [string, string, string, number][] = [
   ['12.8', '12. klase', 'Atoma kodols', 9],
   ['12.9', '12. klase', 'Visums un daļiņas', 7],
   ['12.10', '12. klase', 'Mehānisku procesu modelēšana', 6],
+  ['P.1', 'Papildus', 'Mehānika un vielas', 7],
+  ['P.2', 'Papildus', 'Elektrība un viļņi', 5],
+  ['P.3', 'Papildus', 'Kvanti, relativitāte un matemātika', 4],
 ];
 export const NODARBIBU_SKAITS = KURSI.reduce((s, k) => s + k[3], 0);

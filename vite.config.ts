@@ -55,6 +55,7 @@ export default defineConfig(() => {
             ['/kurss', 'Nodarbības', 'Visa fizikas programma 8.–12. klasei: teorija, simulācijas un pašpārbaude.'],
             ['/simulacijas', 'Simulācijas', 'Interaktīvas fizikas simulācijas: maini parametrus un redzi rezultātu uzreiz.'],
             ['/formulas', 'Formulas', 'Fizikas formulu lapa ar saitēm uz nodarbībām.'],
+            ['/piezimes', 'Piezīmes', 'Raksti savas fizikas piezīmes, pievieno formulas un nodarbības un saglabā PDF.'],
             ['/eksameni', 'Eksāmeni', 'Klases eksāmeni un temata pārbaudes darbi fizikā 8.–12. klasei.'],
             ['/abonements', 'Physix Pro'],
             ['/noteikumi', 'Lietošanas noteikumi'],
@@ -62,14 +63,15 @@ export default defineConfig(() => {
             ['/sikdatnes', 'Sīkdatņu un vietējās krātuves politika'],
           ];
           for (const [id, klase, nos] of KURSI) {
-            const nr = klase.replace('. klase', '');
+            const nr = id.split('.')[0];
             publiskas.push([`/kurss/${id}`, `${id} ${nos}`, `${klase}: ${nos} Nodarbības ar teoriju, simulācijām un pašpārbaudi.`]);
             lasit(`src/kursi/${id}.md`).split(/\n### /).slice(1).forEach((n, j) => {
               const merkis = n.match(/\*\*Mērķis\.\*\*\s*(.+)/)?.[1].replace(/[*$\\]/g, '');
               publiskas.push([`/kurss/${id}/${j}`, n.split('\n')[0].trim(), merkis]);
             });
+            if (id === '11.2') lapa('/kurss/11.2/boss', 'Boss: trāpi mērķī');
             lapa(`/eksameni/${nr}`, `Eksāmeni: ${klase}`);
-            lapa(`/eksameni/${nr}/visi`, `${klase}: klases eksāmens`);
+            lapa(`/eksameni/${nr}/visi`, `${klase}: eksāmens`);
             lapa(`/eksameni/${nr}/${id}`, `${id} ${nos}: pārbaudes darbs`);
           }
           const simFaili = ['src/modules/sims.ts', 'src/lessons/lesson2.ts', ...fs.readdirSync('src/simulacijas').map((f) => `src/simulacijas/${f}`)];
