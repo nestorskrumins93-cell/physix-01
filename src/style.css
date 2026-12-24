@@ -893,6 +893,31 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
 .fl-s1 { --fl-bg: rgba(60, 200, 120, .10); }
 .fl-s2 { --fl-bg: rgba(240, 200, 60, .12); }
 .fl-s3 { --fl-bg: rgba(240, 110, 90, .11); }
+.fl-s4 { --fl-bg: rgba(178, 63, 214, .12); }
+.fl-s5 { --fl-bg: rgba(140, 140, 170, .12); }
+.fl-sadala h2 small { display: block; font-size: .78rem; font-weight: 500; }
+.fl-limenis { display: flex; align-items: center; gap: 8px; margin: 0 0 18px; }
+/* meklējot rāda abus līmeņus, lai rezultāts nav tukšs */
+.view:has(#fl-augst:not(:checked)):has(.meklet:placeholder-shown) .fl-2 { display: none; }
+.fl-2 small::after { content: ' · II'; }
+.fl-logs {
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 18px; overflow-y: auto;
+  border: 1px solid var(--border-strong); border-radius: var(--r); background: var(--panel-solid); color: var(--text);
+}
+.fl-logs::backdrop { background: rgba(0, 0, 0, .6); }
+.fl-galva { display: flex; justify-content: space-between; align-items: center; }
+.fl-liela { font-size: 1.35rem; text-align: center; padding: 14px 0 20px; overflow-x: auto; }
+.fl-logs select { display: block; width: 100%; margin-top: 4px; }
+.fl-lielumi { margin: 14px 0; }
+.fl-lielumi label { display: grid; grid-template-columns: 38px minmax(0, 1fr) clamp(88px, 22vw, 120px) 56px; align-items: center; gap: 8px; hyphens: auto; padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: .92rem; }
+.fl-lielumi label.on { background: var(--panel); }
+.fl-lielumi input { width: 100%; min-width: 0; padding: 7px 8px; }
+.fl-lielumi b { text-align: center; color: var(--accent); }
+.fl-lielumi .muted { font-size: .8rem; overflow-wrap: anywhere; }
+.fl-rezultats { min-height: 58px; margin-bottom: 14px; padding: 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); }
+.fl-rezultats:has(.katex) { font-size: 1.2rem; }
+.fl-rezultats small { display: block; }
+.fl-logs a.btn { white-space: normal; }
 .globuss {
   position: sticky; top: var(--gl-top, 8px); z-index: 10; margin-bottom: 16px; padding: 10px 14px;
   display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; background: var(--panel-solid);

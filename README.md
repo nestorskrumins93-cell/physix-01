@@ -8,7 +8,7 @@ An interactive Latvian-language physics learning platform for grades 8–12, bui
 - **Game layer (`src/modules/spele.ts`)**: topics are planets with a level map (colour = field of physics, ring = part 2 of a topic from a lower grade, size = number of lessons; set in `src/data/kursi-saraksts.ts`); lessons give 1–3 stars, a combo bonus and XP; the topic test is the boss (60 % wins the crown). Topic 11.2 has its own boss game (`src/modules/merkis.ts`, `/kurss/11.2/boss`).
 - **Exams (`/eksameni`)**: class exams and topic tests with a 10-point grade, free.
 - **Simulations (`/simulacijas`)**: 19 interactive simulations with calculators; 14 free, 5 with Physix Pro (those without `free: true`).
-- **Formulas (`/formulas`)**: formula sheet linked to lessons.
+- **Formulas (`/formulas`)**: the 2026 exam formula sheet. Each formula opens its symbols, units, a calculator for any variable and its lesson. Data and solver: `src/data/formulas.ts`, self-check: `npx tsx src/data/formulas.check.ts`.
 - **Notes (`/piezimes`)**: private notes with text, formulas and added lessons, saved as PDF through the browser's print dialog.
 - **Profile (`/profils`)**: progress, XP and achievements in `localStorage` (`fizikalv:v2`), synced to Supabase when signed in.
 - **Admin (`/admin`)**: grants and removes Physix Pro.
