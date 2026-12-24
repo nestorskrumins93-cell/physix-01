@@ -5,7 +5,7 @@ import type { SimDef } from '../types';
 // Laboratorijai ir sava saskarne; tā ielādējas tikai tad, kad simulāciju atver
 const sim: SimDef = {
   id: 'gaze',
-  icon: icon('gas', 24),
+  icon: icon('thermodynamics', 24),
   title: 'Ideālā gāze',
   desc: 'Maini temperatūru, tilpumu un gāzes daudzumu — redzi, kā mainās spiediens un iekšējā enerģija.',
   theory: 'pV = νRT · U = (i/2)·νRT',

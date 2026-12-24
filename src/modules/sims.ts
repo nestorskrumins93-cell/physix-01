@@ -12,7 +12,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Brīvā krišana ---------- */
   {
     id: 'freefall',
-    icon: icon('drop', 24),
+    icon: icon('gravitation', 24),
     title: 'Brīvā krišana',
     desc: 'Maini augstumu un gravitācijas paātrinājumu — vēro, kā mainās krišanas laiks.',
     theory: 'h = g·t²/2 · v = g·t',
@@ -83,7 +83,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Vienmērīga un paātrināta kustība ---------- */
   {
     id: 'motion',
-    icon: icon('rocket', 24),
+    icon: icon('kinematics', 24),
     title: 'Vienmērīga un paātrināta kustība',
     desc: 'Pēti un salīdzini vienmērīgu kustību (a = 0) ar paātrinātu kustību (a > 0) ceļa s(t) un ātruma v(t) grafikos.',
     theory: 'v = v₀ + a·t · s = v₀·t + a·t² / 2',
@@ -259,7 +259,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Ņūtona likumi ---------- */
   {
     id: 'newton',
-    icon: icon('force', 24),
+    icon: icon('dynamics', 24),
     title: 'Ņūtona likumi',
     desc: 'Maini masu un spēkus — redzi, kā rodas paātrinājums (F = m·a).',
     theory: 'a = (F − Fberzes) / m',
@@ -313,7 +313,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Slīpā plakne ---------- */
   {
     id: 'incline',
-    icon: icon('scale', 24),
+    icon: icon('dynamics', 24),
     title: 'Slīpā plakne',
     desc: 'Maini slīpuma leņķi un berzi — vai kluči slīdēs?',
     theory: 'a = g·(sin α − μ·cos α)',
@@ -390,7 +390,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Svārsts ---------- */
   {
     id: 'pendulum',
-    icon: icon('clock', 24),
+    icon: icon('mechanics', 24),
     title: 'Svārsts',
     desc: 'Maini auklas garumu un gravitāciju — kā mainās svārstību periods?',
     theory: 'T = 2π·√(L / g)',
@@ -434,7 +434,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Gaismas laušana ---------- */
   {
     id: 'refraction',
-    icon: icon('eye', 24),
+    icon: icon('optics', 24),
     title: 'Gaismas laušana',
     desc: 'Maini vides un krišanas leņķi — atrodi pilnīgo iekšējo atstarošanos.',
     theory: 'n₁·sin α = n₂·sin β',
@@ -492,7 +492,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Viļņi ---------- */
   {
     id: 'waves',
-    icon: icon('wave', 24),
+    icon: icon('waves', 24),
     title: 'Viļņi',
     desc: 'Maini frekvenci, amplitūdu un ātrumu — redzi viļņa garumu un periodu.',
     theory: 'λ = v / f · T = 1 / f',
@@ -545,7 +545,7 @@ export const sims: SimDef<any>[] = [
   /* ---------- Elektriskā ķēde (DC / AC + pievienojami moduļi) ---------- */
   {
     id: 'circuit',
-    icon: icon('circuit', 24),
+    icon: icon('electricity', 24),
     title: 'Elektriskā ķēde (DC / AC)',
     desc: 'Pievieno rezistorus, spuldzes, slēdžus, drošinātāju, kondensatoru, spoli vai diodi — virknē vai paralēli, līdzstrāvā un maiņstrāvā.',
     theory: 'I = U / Z · P = U·I',
@@ -969,7 +969,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
         .map((s) => {
           const locked = isSimLocked(s);
           const status = locked
-            ? `<span>${icon('lock', 13)} Pro</span>`
+            ? `<span>${icon('locked', 13)} Pro</span>`
             : flags[`sim:${s.id}`]
               ? '<span class="ok">✓ Izmēģināts</span>'
               : '<span>Bezmaksas</span>';

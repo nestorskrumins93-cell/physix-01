@@ -18,7 +18,7 @@ const ziniski = (x: number) => (x >= 0.1 ? `${fmt(+x.toPrecision(3))} m` : `${fm
 
 const sim: SimDef = {
   id: 'izplesanas',
-  icon: icon('sliders', 24),
+  icon: icon('expand', 24),
   title: 'Termiskā izplešanās',
   desc: 'Sildi divus stieņus no dažādiem materiāliem un salīdzini pagarinājumu. Bimetāla plāksne izliecas uz mazākās izplešanās pusi.',
   theory: 'Δl = α·l₀·Δt · l = l₀(1 + α·Δt)',

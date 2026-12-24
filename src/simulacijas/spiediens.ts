@@ -17,7 +17,7 @@ const F2 = (p: any) => (p.F * p.S2) / p.S;
 
 const sim: SimDef = {
   id: 'spiediens',
-  icon: icon('scale', 24),
+  icon: icon('mechanics', 24),
   title: 'Spiediens un hidraulika',
   desc: 'Salīdzini spiedienu uz dažādiem laukumiem, mēri šķidruma spiedienu dziļumā un pacel auto ar hidraulisko celtni.',
   theory: 'p = F / S · p = ρ·g·h · F₂ / F₁ = S₂ / S₁',

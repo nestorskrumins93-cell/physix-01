@@ -53,7 +53,7 @@ export function renderAdminView(root: HTMLElement): void {
   }
 
   root.innerHTML =
-    `<div class="page-head"><h1>${icon('crown', 22)} Administrators — Physix Pro pārvaldība</h1>` +
+    `<div class="page-head"><h1>${icon('settings', 22)} Administrators — Physix Pro pārvaldība</h1>` +
     '<p>Piešķir vai pagarini Physix Pro piekļuvi jebkuram reģistrētam e-pastam uz 1 mēnesi vai ilgāk.</p></div>' +
     '<div class="card glow">' +
     '<h2>Piešķirt Physix Pro pēc e-pasta</h2>' +
@@ -69,7 +69,7 @@ export function renderAdminView(root: HTMLElement): void {
     '</select></label>' +
     '</div>' +
     '<div class="row mt">' +
-    `<button type="submit" class="btn primary" id="adm-grant-btn">${icon('gift', 16)} Piešķirt Physix Pro</button>` +
+    `<button type="submit" class="btn primary" id="adm-grant-btn">${icon('certificate', 16)} Piešķirt Physix Pro</button>` +
     `<button type="button" class="btn" id="adm-refresh-btn">${icon('refresh', 16)} Atjaunot sarakstu</button>` +
     '</div>' +
     '</form>' +

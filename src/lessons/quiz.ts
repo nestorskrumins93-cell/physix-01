@@ -65,7 +65,7 @@ export const quiz = {
     function tick(): void {
       left--;
       const el = $<HTMLElement>('.timer', root);
-      if (el) el.innerHTML = `${icon('clock', 14)} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+      if (el) el.innerHTML = `${icon('timer', 14)} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
       if (left <= 0) {
         toast('Laiks beidzies!');
         fin();
@@ -105,7 +105,7 @@ export const quiz = {
       const box = $<HTMLElement>('.opts', root)!;
       if (opts.seconds) {
         const el = $<HTMLElement>('.timer', root)!;
-        el.innerHTML = `${icon('clock', 14)} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        el.innerHTML = `${icon('timer', 14)} ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
       }
       if (q.type === 'mc') {
         q.opts.forEach((o, idx) => {

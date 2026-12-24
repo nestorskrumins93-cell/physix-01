@@ -36,7 +36,7 @@ const kulons = (p: any) => (K * Math.abs(p.q1 * p.q2) * 1e-12) / (EPS[p.vide][1]
 
 const sim: SimDef<St> = {
   id: 'elektriskais-lauks',
-  icon: icon('bolt', 24),
+  icon: icon('electricity', 24),
   title: 'Elektriskais lauks un kondensators',
   desc: 'Velc lādiņus ar peli vai pirkstu, maini to lielumu – redzi Kulona spēku, spēka līnijas un potenciālu. Kondensatora režīmā maini klājumu laukumu, attālumu un dielektriķi.',
   theory: 'F = k·|q₁q₂| / (ε·r²) · E = U / d · C = εε₀S / d · W = CU² / 2',

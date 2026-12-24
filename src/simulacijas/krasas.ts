@@ -31,7 +31,7 @@ function krasasNosaukums([r, g, b]: number[]): string {
 
 const sim: SimDef = {
   id: 'krasas',
-  icon: icon('sun', 24),
+  icon: icon('optics', 24),
   title: 'Krāsu redze',
   desc: 'Jauc sarkanu, zaļu un zilu gaismu, pieliec filtru un apgaismo priekšmetu — redzi, kādu krāsu uztver acs.',
   theory: 'sarkans + zaļš = dzeltens · sarkans + zils = purpursarkans · zaļš + zils = ciāna · visas trīs = balts',

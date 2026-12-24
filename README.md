@@ -5,7 +5,7 @@ An interactive Latvian-language physics learning platform for grades 8–12, bui
 ## Features
 
 - **Lessons (`/kurss`)**: 39 topics (3 of them extra, `P.*`) and 366 lessons from `src/kursi/*.md`, free.
-- **Game layer (`src/modules/spele.ts`)**: topics are planets with a level map; lessons give 1–3 stars, a combo bonus and XP; the topic test is the boss (60 % wins the crown). Topic 11.2 has its own boss game (`src/modules/merkis.ts`, `/kurss/11.2/boss`).
+- **Game layer (`src/modules/spele.ts`)**: topics are planets with a level map (colour = field of physics, ring = part 2 of a topic from a lower grade, size = number of lessons; set in `src/data/kursi-saraksts.ts`); lessons give 1–3 stars, a combo bonus and XP; the topic test is the boss (60 % wins the crown). Topic 11.2 has its own boss game (`src/modules/merkis.ts`, `/kurss/11.2/boss`).
 - **Exams (`/eksameni`)**: class exams and topic tests with a 10-point grade, free.
 - **Simulations (`/simulacijas`)**: 19 interactive simulations with calculators; 14 free, 5 with Physix Pro (those without `free: true`).
 - **Formulas (`/formulas`)**: formula sheet linked to lessons.

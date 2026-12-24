@@ -53,7 +53,7 @@ export function renderLessonView(root: HTMLElement, rest: string[]): CleanupFn |
           const stepLocked = isStepLocked(t!, k);
           const cls = k === i ? 'cur' : stepLocked ? 'locked' : s.lessonSeen[t!.id]?.[k] ? 'seen' : '';
           return `<button title="${esc(x.title)}${stepLocked ? ' (Pro)' : ''}" data-k="${k}" class="${cls}">${
-            stepLocked ? icon('lock', 13) : k + 1
+            stepLocked ? icon('locked', 13) : k + 1
           }</button>`;
         })
         .join('')}</div>` +

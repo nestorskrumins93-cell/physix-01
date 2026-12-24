@@ -20,9 +20,9 @@ const steps: LessonStep[] = [
     title: 'Trīs jautājumi',
     render(r) {
       const qs = [
-        [icon('bolt', 24), 'Kāpēc zibeni redzam agrāk nekā dzirdam pērkonu?', 'Gaisma izplatās ap 300 000 km/s, skaņa tikai ap 340 m/s. Zibens uzplaiksnījums atnāk uzreiz, pērkons — vēlāk.'],
-        [icon('gas', 24), 'Kāpēc ledus peld uz ūdens?', 'Ledus blīvums (ap 917 kg/m³) ir mazāks nekā ūdenim (1000 kg/m³).'],
-        [icon('drop', 24), 'Kāpēc izmesta bumba krīt lejup?', 'Zeme pievelk visus ķermeņus — to sauc par smaguma spēku.'],
+        [icon('energy', 24), 'Kāpēc zibeni redzam agrāk nekā dzirdam pērkonu?', 'Gaisma izplatās ap 300 000 km/s, skaņa tikai ap 340 m/s. Zibens uzplaiksnījums atnāk uzreiz, pērkons — vēlāk.'],
+        [icon('thermodynamics', 24), 'Kāpēc ledus peld uz ūdens?', 'Ledus blīvums (ap 917 kg/m³) ir mazāks nekā ūdenim (1000 kg/m³).'],
+        [icon('gravitation', 24), 'Kāpēc izmesta bumba krīt lejup?', 'Zeme pievelk visus ķermeņus — to sauc par smaguma spēku.'],
       ];
       r.innerHTML =
         "<h2>Trīs jautājumi</h2><p class='muted'>Fizika meklē atbildes uz tādiem jautājumiem. Vispirms pamēģini minēt — neviena atbilde vēl nav „nepareiza”!</p><div class='grid'>" +
@@ -47,9 +47,9 @@ const steps: LessonStep[] = [
     render(r) {
       r.innerHTML =
         '<h2>Fizika pēta dabu</h2><p><b>Fizika</b> ir dabaszinātne, kas pēta dabas parādības un to likumus.</p>' +
-        `<div class="grid cols-3"><div class="card"><div class="icon-lg">${icon('force', 24)}</div><h3>Fizikālais ķermenis</h3><p class="muted">Priekšmets ar savu formu un izmēriem.</p><span class="tag">galds, bumba, zīmulis</span></div>` +
-        `<div class="card"><div class="icon-lg">${icon('atom', 24)}</div><h3>Viela</h3><p class="muted">Tas, no kā ķermenis ir veidots.</p><span class="tag">koks, dzelzs, ūdens</span></div>` +
-        `<div class="card"><div class="icon-lg">${icon('bolt', 24)}</div><h3>Fizikālā parādība</h3><p class="muted">Pārmaiņas, kas notiek dabā.</p><span class="tag">kušana, krišana, zibens</span></div></div>` +
+        `<div class="grid cols-3"><div class="card"><div class="icon-lg">${icon('mechanics', 24)}</div><h3>Fizikālais ķermenis</h3><p class="muted">Priekšmets ar savu formu un izmēriem.</p><span class="tag">galds, bumba, zīmulis</span></div>` +
+        `<div class="card"><div class="icon-lg">${icon('atomic_physics', 24)}</div><h3>Viela</h3><p class="muted">Tas, no kā ķermenis ir veidots.</p><span class="tag">koks, dzelzs, ūdens</span></div>` +
+        `<div class="card"><div class="icon-lg">${icon('energy', 24)}</div><h3>Fizikālā parādība</h3><p class="muted">Pārmaiņas, kas notiek dabā.</p><span class="tag">kušana, krišana, zibens</span></div></div>` +
         "<p class='muted' style='margin-top:12px'>Piemērs: ledus ir viela, ledus gabals ir ķermenis, un tā kušana ir parādība.</p>" +
         '<h3 class="mt">Spēle: ķermenis, viela vai parādība?</h3><div id="game" class="card"></div>';
       const items: [string, string][] = [
@@ -105,12 +105,12 @@ const steps: LessonStep[] = [
     title: 'Fizikas nozares',
     render(r) {
       const n = [
-        [icon('cog', 24), 'Mehānika', 'Kustība un spēki', 'ripojoša bumba, krītošs ābols'],
-        [icon('flame', 24), 'Siltums', 'Karsts un auksts', 'ledus kūst, ūdens vārās'],
-        [icon('wave', 24), 'Skaņa', 'Skaņas izplatīšanās', 'atbalss, mūzika, pērkons'],
-        [icon('eye', 24), 'Gaisma', 'Gaismas izplatīšanās', 'ēna, varavīksne, spogulis'],
-        [icon('bolt', 24), 'Elektrība', 'Lādiņi un strāva', 'zibens, baterija, spuldze'],
-        [icon('magnet', 24), 'Magnētisms', 'Magnēti un to lauks', 'kompass, magnēts uz ledusskapja'],
+        [icon('mechanics', 24), 'Mehānika', 'Kustība un spēki', 'ripojoša bumba, krītošs ābols'],
+        [icon('thermodynamics', 24), 'Siltums', 'Karsts un auksts', 'ledus kūst, ūdens vārās'],
+        [icon('waves', 24), 'Skaņa', 'Skaņas izplatīšanās', 'atbalss, mūzika, pērkons'],
+        [icon('optics', 24), 'Gaisma', 'Gaismas izplatīšanās', 'ēna, varavīksne, spogulis'],
+        [icon('electricity', 24), 'Elektrība', 'Lādiņi un strāva', 'zibens, baterija, spuldze'],
+        [icon('magnetism', 24), 'Magnētisms', 'Magnēti un to lauks', 'kompass, magnēts uz ledusskapja'],
       ];
       r.innerHTML =
         "<h2>Fizikas nozares</h2><p class='muted'>Šīs sešas nozares ir pamats. Vēlāk mācīsies arī optiku un atomu fiziku. Daudzas parādības pieder vairākām nozarēm — piemēram, zibens ir gan elektrība, gan gaisma, gan skaņa.</p><div class='grid cols-3'>" +

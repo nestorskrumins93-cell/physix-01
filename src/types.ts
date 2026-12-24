@@ -1,3 +1,5 @@
+import type { IconName } from './core/icons';
+
 export type CleanupFn = () => void;
 export type ViewFn = (root: HTMLElement, rest: string[]) => CleanupFn | void;
 
@@ -69,6 +71,7 @@ export type Question = MCQuestion | NumQuestion;
 
 export interface AchievementDef {
   id: string;
+  icon: IconName;
   title: string;
   desc: string;
   test: (s: StoreState) => boolean;

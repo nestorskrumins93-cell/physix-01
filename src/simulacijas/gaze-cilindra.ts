@@ -49,7 +49,7 @@ const kJ = (x: number) => `${fmt(Math.round(x))} J`;
 
 const sim: SimDef<{ s: number; t: number }> = {
   id: 'gaze-cilindra',
-  icon: icon('gas', 24),
+  icon: icon('thermodynamics', 24),
   title: 'Gāze cilindrā: p–V diagramma',
   desc: 'Izvēlies procesu un vēro virzuli, p–V līkni un siltuma bilanci Q = ΔU + A. Laukums zem līknes ir gāzes darbs.',
   theory: 'Q = ΔU + A · A = p·ΔV · ΔU = (3/2)·ν·R·ΔT',

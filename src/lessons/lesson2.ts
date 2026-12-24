@@ -153,11 +153,11 @@ const soli: LessonStep[] = [
     title: 'Gāzes modelis',
     render(r) {
       const kartinas = [
-        [icon('gas', 24), 'Ideāla gāze', 'Izdomāts modelis: molekulas ir sīki punkti, kas viena otru nepievelk, tikai atsitas.'],
-        [icon('wave', 24), 'Haotiska kustība', 'Molekulas skrien visos virzienos un ar dažādu ātrumu.'],
-        [icon('force', 24), 'Elastīga sadursme', 'Pēc sadursmes enerģija nepazūd.'],
-        [icon('sliders', 24), 'Spiediens p', 'Molekulu sitieni pret trauka sieniņām (mēra paskālos, Pa).'],
-        [icon('target', 24), 'Koncentrācija n', 'Cik molekulu ir vienā tilpuma vienībā: n = N / V.'],
+        [icon('atomic_physics', 24), 'Ideāla gāze', 'Izdomāts modelis: molekulas ir sīki punkti, kas viena otru nepievelk, tikai atsitas.'],
+        [icon('kinematics', 24), 'Haotiska kustība', 'Molekulas skrien visos virzienos un ar dažādu ātrumu.'],
+        [icon('dynamics', 24), 'Elastīga sadursme', 'Pēc sadursmes enerģija nepazūd.'],
+        [icon('expand', 24), 'Spiediens p', 'Molekulu sitieni pret trauka sieniņām (mēra paskālos, Pa).'],
+        [icon('statistics', 24), 'Koncentrācija n', 'Cik molekulu ir vienā tilpuma vienībā: n = N / V.'],
       ];
       r.innerHTML =
         "<h2>Gāzes modelis</h2><p class='muted'>Reālas gāzes ir sarežģītas, tāpēc fiziķi izmanto vienkāršotu modeli — <b>ideālo gāzi</b>.</p><div class='grid cols-3'>" +
@@ -297,17 +297,17 @@ const soli: LessonStep[] = [
       r.innerHTML =
         "<h2>Enerģija</h2><div class='grid cols-3'>" +
         [
-          [icon('bolt', 24), 'Iekšējā enerģija U', 'visu molekulu kustības enerģijas un mijiedarbības enerģijas summa.'],
-          [icon('gas', 24), 'Ideālas gāzes U', 'tikai kustības (kinētiskā) enerģija, jo molekulas nemijiedarbojas. Atkarīga no temperatūras un gāzes daudzuma, nevis no tilpuma.'],
-          [icon('flame', 24), 'Vidējā kin. enerģija Ē_k', 'vienas molekulas vidējā translācijas kustības enerģija: Ē_k = (3/2)·k·T. Vienāda visām gāzēm pie vienas temperatūras.'],
+          [icon('energy', 24), 'Iekšējā enerģija U', 'visu molekulu kustības enerģijas un mijiedarbības enerģijas summa.'],
+          [icon('atomic_physics', 24), 'Ideālas gāzes U', 'tikai kustības (kinētiskā) enerģija, jo molekulas nemijiedarbojas. Atkarīga no temperatūras un gāzes daudzuma, nevis no tilpuma.'],
+          [icon('kinematics', 24), 'Vidējā kin. enerģija Ē_k', 'vienas molekulas vidējā translācijas kustības enerģija: Ē_k = (3/2)·k·T. Vienāda visām gāzēm pie vienas temperatūras.'],
         ]
           .map((x) => `<div class="card"><div class="icon-lg">${x[0]}</div><h3>${esc(x[1])}</h3><p class="muted">${esc(x[2])}</p></div>`)
           .join('') +
         "</div><div class='grid cols-3 mt'>" +
         [
-          [icon('flame', 24), 'Siltums Q', 'enerģija, ko pārnes siltuma apmaiņā.'],
-          [icon('cog', 24), 'Darbs A', 'enerģijas izmaiņa, kad spēks kaut ko pārvieto (piemēram, saspiež gāzi).'],
-          [icon('sliders', 24), 'Temperatūra', 'rāda molekulu vidējo kustības enerģiju.'],
+          [icon('streak', 24), 'Siltums Q', 'enerģija, ko pārnes siltuma apmaiņā.'],
+          [icon('mechanics', 24), 'Darbs A', 'enerģijas izmaiņa, kad spēks kaut ko pārvieto (piemēram, saspiež gāzi).'],
+          [icon('thermodynamics', 24), 'Temperatūra', 'rāda molekulu vidējo kustības enerģiju.'],
         ]
           .map((x) => `<div class="card"><div class="icon-lg">${x[0]}</div><h3>${esc(x[1])}</h3><p class="muted">${esc(x[2])}</p></div>`)
           .join('') +
