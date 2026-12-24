@@ -1,6 +1,6 @@
 import { icon } from '../core/icons';
-import { $, $$, esc, iet, invalidatePalette, refreshSide, setAchievementsProvider, setRefreshSideHook, store, toast } from '../core/store';
-import { createAchievements } from '../data/questions';
+import { $, $$, esc, iet, refreshSide, setAchievementsProvider, setRefreshSideHook, store, toast, velak } from '../core/store';
+import { createAchievements } from '../data/sasniegumi';
 import { KURSI, NODARBIBU_SKAITS } from '../data/kursi-saraksts';
 import {
   dzestMakoni,
@@ -12,15 +12,14 @@ import {
   renderAccountView,
   setRerouteHook,
 } from './account';
-import { renderLessonView, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { bezmaksasSim, isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
 import { animacijuPoga, cikPabeigts, kronis, limenaJosla, mazKustibas, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
 import { tasks } from './tests';
-import type { CleanupFn, ViewFn } from '../types';
+import type { CleanupFn, StoreState, ViewFn } from '../types';
 
-const achievements = createAchievements(() => sims.length);
+const achievements = createAchievements(sims.length);
 setAchievementsProvider(achievements);
 
 function overallProgress(): number {
@@ -30,45 +29,34 @@ function overallProgress(): number {
 
 function updateThemeButtons(): void {
   const isLight = store.get().theme === 'light';
-  const ic = icon(isLight ? 'sun' : 'moon', 17);
-  const label = isLight ? 'Tumšais režīms' : 'Gaišais režīms';
   const b1 = $('#theme-btn');
-  const b2 = $('#theme-btn-top');
-  if (b1) b1.innerHTML = `${icon(isLight ? 'moon' : 'sun', 16)}<span>${label}</span>`;
-  if (b2) b2.innerHTML = ic;
+  if (b1) b1.innerHTML = `${icon(isLight ? 'moon' : 'sun', 16)}<span>${isLight ? 'Tumšais režīms' : 'Gaišais režīms'}</span>`;
+  $('#theme-btn-top')!.innerHTML = icon(isLight ? 'sun' : 'moon', 17);
 }
 
-function applyAccessibility(notifyCanvas = false): void {
+function applyAccessibility(): void {
   const s = store.get();
-  const rootEl = document.documentElement;
-  const scale = s.fontScale || 'md';
-  if (scale === 'md') delete rootEl.dataset.font;
-  else rootEl.dataset.font = scale;
-
-  if (s.highContrast) rootEl.dataset.contrast = 'high';
-  else delete rootEl.dataset.contrast;
-
-  if (mazKustibas()) rootEl.dataset.motion = 'reduce';
-  else delete rootEl.dataset.motion;
-
-  if (s.wideReading) rootEl.dataset.reading = 'wide';
-  else delete rootEl.dataset.reading;
-
-  if (notifyCanvas) {
-    invalidatePalette();
-    window.dispatchEvent(new CustomEvent('fz:theme', { detail: s.theme }));
+  const izv: Record<string, string | false | undefined> = {
+    font: s.fontScale !== 'md' && s.fontScale,
+    contrast: s.highContrast && 'high',
+    motion: mazKustibas() && 'reduce',
+    reading: s.wideReading && 'wide',
+  };
+  for (const [k, v] of Object.entries(izv)) {
+    if (v) document.documentElement.dataset[k] = v;
+    else delete document.documentElement.dataset[k];
   }
 }
 
-function applyTheme(theme: 'dark' | 'light'): void {
-  const s = store.get();
-  s.theme = theme;
+function applyTheme(theme: StoreState['theme']): void {
+  store.get().theme = theme;
   document.documentElement.dataset.theme = theme;
-  invalidatePalette();
   updateThemeButtons();
   store.save();
-  window.dispatchEvent(new CustomEvent('fz:theme', { detail: theme }));
+  window.dispatchEvent(new Event('fz:theme'));
 }
+
+const toggleTheme = () => applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
 
 function syncAdminNav(): void {
   const nav = $('#nav');
@@ -92,7 +80,6 @@ function renderSidebarCard(): void {
   const s = store.get();
   const loggedIn = isLoggedIn();
   const pro = isPro();
-  const isLight = s.theme === 'light';
   const activeRoute = location.pathname.split('/')[1] || 'sakums';
   const onProfileRoute = /^(profils|konts|abonements|sasniegumi)$/.test(activeRoute);
 
@@ -113,17 +100,12 @@ function renderSidebarCard(): void {
       accountBlock +
       skanasPoga('side-util-btn', true) +
       animacijuPoga() +
-      `<button type="button" class="side-util-btn" id="theme-btn">${icon(isLight ? 'moon' : 'sun', 16)}<span>${
-        isLight ? 'Tumšais režīms' : 'Gaišais režīms'
-      }</span></button>`;
-
+      '<button type="button" class="side-util-btn" id="theme-btn"></button>';
+    $<HTMLButtonElement>('#theme-btn', sf)!.onclick = toggleTheme;
     $<HTMLButtonElement>('#anim-btn', sf)!.onclick = () => {
       s.reduceMotion = !s.reduceMotion;
       store.save();
       renderSidebarCard();
-    };
-    $<HTMLButtonElement>('#theme-btn', sf)!.onclick = () => {
-      applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
     };
   }
   $('#xp-top')!.innerHTML = `<b>${store.level()}. līm.</b> ${icon('streak', 14)} ${s.streak}`;
@@ -135,8 +117,6 @@ function renderStartView(root: HTMLElement): void {
   const s = store.get();
   const prog = overallProgress();
   const loggedIn = isLoggedIn();
-  const resumeHref = s.lastTopic ? `/tema/${s.lastTopic}/${s.lastStep}` : '';
-  const resumeTopic = s.lastTopic ? topics.find((t) => t.id === s.lastTopic) : null;
   const [tId, , tNos, tN] = tagadejais();
 
   root.innerHTML =
@@ -150,7 +130,7 @@ function renderStartView(root: HTMLElement): void {
       : '<a class="btn primary" href="/kurss">Sākt mācīties</a>') +
     '<a class="btn" href="/simulacijas">Atvērt simulācijas</a>' +
     '</div>' +
-    (resumeTopic ? `<p class="start-resume">Turpināt pēdējo tēmu: <a href="${resumeHref}">${esc(resumeTopic.title)}</a></p>` : '') +
+    (s.lastTopic ? `<p class="start-resume"><a href="/tema/${s.lastTopic}/${s.lastStep}">Turpināt pēdējo tēmu</a></p>` : '') +
     (s.kursi.length ? `<p class="start-resume">Uz šīs planētas pabeigti ${cikPabeigts(tId)} no ${tN} līmeņiem.</p>` : '') +
     '</section>' +
     '<section class="start-section"><div class="card" id="daily"></div></section>' +
@@ -214,10 +194,11 @@ function dienasUzdevums(dc: HTMLElement): void {
 /* ---------- Apvienotā profila lapa (Profils + Konts + Physix Pro + Sasniegumi) ---------- */
 type ProfileTab = 'all' | 'profils' | 'konts' | 'pro' | 'sasniegumi';
 
-function renderProfileHubView(root: HTMLElement, _params?: string[], initialSection?: ProfileTab): void {
-  const loggedIn = isLoggedIn();
-  if (!loggedIn) {
-    store.visit(initialSection === 'pro' ? { route: 'abonements', title: 'Physix Pro' } : { route: 'konts', title: 'Konts' });
+const ritinat = (el: HTMLElement) => el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+function renderProfileHubView(root: HTMLElement, initialSection?: ProfileTab): void {
+  if (!isLoggedIn()) {
+    store.visit(initialSection === 'pro' ? 'Physix Pro' : 'Konts');
     root.innerHTML =
       '<div class="page-head"><h1>Konts un Physix Pro</h1><p>Piesakies vai izveido kontu, lai saglabātu savu profilu, progresu, sasniegumus un Physix Pro abonementu visās ierīcēs.</p></div>' +
       '<section id="sec-konts"></section>' +
@@ -225,25 +206,25 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
 
     const secKonts = $<HTMLElement>('#sec-konts', root)!;
     const secPro = $<HTMLElement>('#sec-pro', root)!;
-    renderAccountView(secKonts, { embedded: true });
-    renderPricingView(secPro, { embedded: true });
+    renderAccountView(secKonts);
+    renderPricingView(secPro);
 
     secPro.addEventListener('click', (e) => {
       const link = (e.target as Element).closest('a[href="/konts"]');
       if (!link) return;
       e.preventDefault();
-      secKonts.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      ritinat(secKonts);
       setTimeout(() => $<HTMLInputElement>('#ep', secKonts)?.focus(), 200);
     });
 
     if (initialSection === 'pro') {
-      setTimeout(() => secPro.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
+      setTimeout(() => ritinat(secPro), 40);
     }
     return;
   }
 
   const s = store.get();
-  store.visit({ route: 'profils', title: 'Mans profils' });
+  store.visit('Mans profils');
   const lvl = store.level();
 
   const days: [string, number][] = [];
@@ -268,8 +249,6 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
       .join('') +
     '<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f48ff"/><stop offset="1" stop-color="#8f1eae"/></linearGradient></defs></svg>';
 
-  let activeTab: ProfileTab = 'all';
-
   const tabs: [ProfileTab, string][] = [
     ['all', 'Viss'],
     ['profils', 'Profils'],
@@ -283,9 +262,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
     `<div class="seg-tabs" id="profile-tabs" role="tablist" aria-label="Profila sadaļas">${tabs
       .map(
         ([key, label]) =>
-          `<button type="button" role="tab" aria-selected="${key === activeTab}" class="seg-tab${
-            key === activeTab ? ' on' : ''
-          }" data-ptab="${key}">${esc(label)}</button>`,
+          `<button type="button" role="tab" aria-selected="${key === 'all'}" class="seg-tab${key === 'all' ? ' on' : ''}" data-ptab="${key}">${esc(label)}</button>`,
       )
       .join('')}</div>` +
     '<section id="sec-profils">' +
@@ -330,61 +307,35 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
       })
       .join('')}</div></section>`;
 
-  const secProfils = $<HTMLElement>('#sec-profils', root)!;
-  const secKonts = $<HTMLElement>('#sec-konts', root)!;
-  const secPro = $<HTMLElement>('#sec-pro', root)!;
-  const secSasniegumi = $<HTMLElement>('#sec-sasniegumi', root)!;
-
-  renderAccountView(secKonts, { embedded: true });
-  renderPricingView(secPro, { embedded: true });
-
-  secPro.addEventListener('click', (e) => {
-    const link = (e.target as Element).closest('a[href="/konts"]');
-    if (!link) return;
-    e.preventDefault();
-    if (secKonts.style.display === 'none') {
-      applyTab('konts');
-    }
-    secKonts.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setTimeout(() => $<HTMLInputElement>('#ep', secKonts)?.focus(), 200);
-  });
+  const sadalas: Record<Exclude<ProfileTab, 'all'>, HTMLElement> = {
+    profils: $('#sec-profils', root)!,
+    konts: $('#sec-konts', root)!,
+    pro: $('#sec-pro', root)!,
+    sasniegumi: $('#sec-sasniegumi', root)!,
+  };
+  renderAccountView(sadalas.konts);
+  renderPricingView(sadalas.pro);
 
   function applyTab(tab: ProfileTab): void {
-    activeTab = tab;
     $$<HTMLButtonElement>('[data-ptab]', root).forEach((b) => {
       const on = b.dataset.ptab === tab;
       b.classList.toggle('on', on);
       b.setAttribute('aria-selected', String(on));
     });
-    secProfils.style.display = tab === 'all' || tab === 'profils' ? '' : 'none';
-    secKonts.style.display = tab === 'all' || tab === 'konts' ? '' : 'none';
-    secPro.style.display = tab === 'all' || tab === 'pro' ? '' : 'none';
-    secSasniegumi.style.display = tab === 'all' || tab === 'sasniegumi' ? '' : 'none';
+    for (const [nos, el] of Object.entries(sadalas)) el.style.display = tab === 'all' || tab === nos ? '' : 'none';
   }
-
   $$<HTMLButtonElement>('[data-ptab]', root).forEach((btn) => {
-    btn.onclick = () => {
-      applyTab((btn.dataset.ptab as ProfileTab) || 'all');
-    };
+    btn.onclick = () => applyTab(btn.dataset.ptab as ProfileTab);
   });
 
   if (isPasswordRecovery()) {
     applyTab('konts');
     setTimeout(() => {
-      secKonts.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      $<HTMLInputElement>('#jp', secKonts)?.focus();
+      ritinat(sadalas.konts);
+      $<HTMLInputElement>('#jp', sadalas.konts)?.focus();
     }, 60);
   } else if (initialSection && initialSection !== 'all') {
-    const targetMap: Record<Exclude<ProfileTab, 'all'>, HTMLElement> = {
-      profils: secProfils,
-      konts: secKonts,
-      pro: secPro,
-      sasniegumi: secSasniegumi,
-    };
-    const target = targetMap[initialSection];
-    if (target) {
-      setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
-    }
+    setTimeout(() => ritinat(sadalas[initialSection]), 40);
   }
 
   $<HTMLInputElement>('#pn', root)!.addEventListener('change', (e) => {
@@ -399,7 +350,7 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
   $<HTMLElement>('#th', root)!.onclick = (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-t]');
     if (!b || !b.dataset.t) return;
-    applyTheme(b.dataset.t as 'dark' | 'light');
+    applyTheme(b.dataset.t as StoreState['theme']);
     $$<HTMLElement>('#th .chip', root).forEach((x) => x.classList.toggle('on', x === b));
   };
 
@@ -429,26 +380,22 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
 const ienak = (el: HTMLElement) => {
   if (!mazKustibas()) el.animate({ opacity: [0, 1], translate: ['0 14px', '0 0'] }, { duration: 320, easing: 'ease-out' });
 };
-let ieladesKarta = 0;
-function lazy(ielade: () => Promise<ViewFn>): ViewFn {
-  return (root, rest) => {
-    const mana = ++ieladesKarta;
-    let tirit: CleanupFn | void;
+const lazy =
+  (ielade: () => Promise<ViewFn>): ViewFn =>
+  (root, rest) => {
     root.innerHTML = '<p class="muted">Ielādē…</p>';
-    void ielade().then((view) => {
-      if (mana !== ieladesKarta) return; // lietotājs jau pārgāja uz citu lapu
-      root.innerHTML = '';
-      tirit = view(root, rest);
-      ienak(root);
-    });
-    return () => {
-      ieladesKarta++;
-      tirit?.();
-    };
+    return velak(() =>
+      ielade().then((view) => () => {
+        root.innerHTML = '';
+        const tirit = view(root, rest);
+        ienak(root);
+        return tirit;
+      }),
+    );
   };
-}
 const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiView));
 const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
+const renderLessonView = lazy(() => import('./lessons').then((m) => m.renderLessonView));
 const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
 const renderPiezimesView = lazy(() => import('./piezimes').then((m) => m.renderPiezimesView));
 const renderFormulasView = lazy(() => import('./formulas').then((m) => m.renderFormulasView));
@@ -471,10 +418,10 @@ const routes: Record<string, ViewFn> = {
   uzdevumi: renderEksameniView,
   eksameni: renderEksameniView,
   skolotajs: renderKursiView,
-  sasniegumi: (root, params) => renderProfileHubView(root, params, 'sasniegumi'),
-  abonements: (root, params) => renderProfileHubView(root, params, 'pro'),
-  profils: (root, params) => renderProfileHubView(root, params),
-  konts: (root, params) => renderProfileHubView(root, params, 'konts'),
+  sasniegumi: (root) => renderProfileHubView(root, 'sasniegumi'),
+  abonements: (root) => renderProfileHubView(root, 'pro'),
+  profils: (root) => renderProfileHubView(root),
+  konts: (root) => renderProfileHubView(root, 'konts'),
   noteikumi: renderTermsView,
   privatums: renderPrivacyView,
   sikdatnes: renderCookiesView,
@@ -489,7 +436,7 @@ function closeMenu(): void {
   $('#menu-btn')?.setAttribute('aria-expanded', 'false');
 }
 
-export function route(): void {
+function route(): void {
   if (cleanup) {
     try {
       cleanup();
@@ -538,9 +485,6 @@ export function initApp(): void {
   applyAccessibility();
   updateThemeButtons();
 
-  const toggleTheme = () => {
-    applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
-  };
   $('#theme-btn-top')?.addEventListener('click', toggleTheme);
 
   const menuBtn = $('#menu-btn');

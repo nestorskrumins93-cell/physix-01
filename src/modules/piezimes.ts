@@ -1,8 +1,9 @@
 /* ===== Piezīmes: katrs raksta savas, pievieno nodarbības un saglabā PDF ===== */
 import { esc, iet, store } from '../core/store';
+import { KURSI } from '../data/kursi-saraksts';
 import type { Piezime, ViewFn } from '../types';
 import { FORMULAS, SADALAS } from '../data/formulas';
-import { html, KURSI, nodarbibas } from './kursi';
+import { html, nodarbibas } from './kursi';
 import { isLoggedIn } from './account';
 
 type Bloks = Piezime['bloki'][number];
@@ -30,7 +31,7 @@ async function nodarbibasHtml(n: string): Promise<string> {
 }
 
 function saraksts(root: HTMLElement): void {
-  store.visit({ route: 'piezimes', title: 'Piezīmes' });
+  store.visit('Piezīmes');
   const visas = Object.entries(store.get().piezimes)
     .filter(([, p]) => !p.dzesta)
     .sort((a, b) => b[1].laiks - a[1].laiks);
@@ -54,7 +55,7 @@ function saraksts(root: HTMLElement): void {
 
 function redaktors(root: HTMLElement, id: string): () => void {
   const p = () => store.get().piezimes[id];
-  store.visit({ route: 'piezimes', title: p().nos || 'Piezīme' });
+  store.visit(p().nos || 'Piezīme');
   root.innerHTML =
     `<div class="nedruka"><div class="crumbs"><a href="/piezimes">Piezīmes</a></div>` +
     `<input type="text" id="p-nos" maxlength="120" aria-label="Nosaukums" placeholder="Nosaukums" value="${esc(p().nos)}">` +

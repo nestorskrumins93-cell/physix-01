@@ -1,6 +1,5 @@
-import { fmt } from '../core/store';
 import type { Palette, SimDef } from '../types';
-import { line, sup, text, vilnKrasa, zin } from '../simulacijas/zimet';
+import { line, text, vilnKrasa, zin } from '../simulacijas/zimet';
 
 // Elektromagnētisko viļņu skala: no radioviļņiem līdz gamma starojumam; izvēlētais viļņa garums un tā lietojums.
 

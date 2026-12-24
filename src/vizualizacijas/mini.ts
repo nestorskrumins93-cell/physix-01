@@ -1,4 +1,4 @@
-import { esc, getPalette } from '../core/store';
+import { esc, getPalette, velak } from '../core/store';
 import type { CleanupFn, SimDef } from '../types';
 
 // Kompakta vizualizācija nodarbības solim: zīmējums, daži regulatori un rezultāti vienā rindā.
@@ -93,13 +93,5 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
 
 /** Kā mountMini, bet simulāciju vispirms ielādē; ja solis aizvērts pirms ielādes – neko nepievieno. */
 export function mountMiniVelak(ielade: () => Promise<SimDef<any>>, box: HTMLElement, sakums: Record<string, any> = {}): CleanupFn {
-  let tirit: CleanupFn | null = null,
-    atcelts = false;
-  void ielade().then((sim) => {
-    if (!atcelts) tirit = mountMini(sim, box, sakums);
-  });
-  return () => {
-    atcelts = true;
-    tirit?.();
-  };
+  return velak(() => ielade().then((sim) => () => mountMini(sim, box, sakums)));
 }

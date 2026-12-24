@@ -36,7 +36,7 @@ const sim: SimDef<{ y: number; v: number }> = {
     st.y += st.v * dt;
   },
   isIdle: (st, p) => Math.abs(st.v) < 1e-4 && Math.abs(st.y - (p.m * PLAN[p.pl][1]) / K) < 1e-4,
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
     const g = PLAN[p.pl][1];
     const cx = W * 0.3,
       top = 20,

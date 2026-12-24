@@ -1,8 +1,4 @@
 :root {
-  --brand-blue: #1f48ff;
-  --brand-violet: #4910bc;
-  --brand-magenta: #8f1eae;
-  --brand-cyan: #38b6ff;
   --bg: #000000;
   --bg2: #07041a;
   --panel: rgba(255, 255, 255, .045);
@@ -135,7 +131,6 @@ h1 { font-size: clamp(2.2rem, 4.5vw, 3.2rem); }
 h2 { font-size: 1.7rem; }
 h3 { font-size: 1.25rem; font-weight: 600; }
 p { margin: .4em 0 .8em; }
-code, .formula { }
 .formula {
   display: inline-block;
   background: rgba(31, 72, 255, .12);
@@ -306,35 +301,6 @@ html[data-theme="light"] .footer-ja-logo {
   padding-top: 24px;
   border-top: 1px solid var(--border);
 }
-.class-head {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 8px 16px;
-  margin-bottom: 14px;
-}
-.class-head h2 { margin: 0 0 2px; font-size: 1.28rem; }
-.class-head p { margin: 0; font-size: .92rem; }
-.class-meta {
-  font-size: .84rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.hero {
-  position: relative; overflow: hidden; padding: 28px; border-radius: 22px;
-  border: 1px solid var(--border-strong);
-  background: linear-gradient(120deg, rgba(31, 72, 255, .25), rgba(143, 30, 174, .22) 60%, rgba(56, 182, 255, .12));
-}
-.hero-copy { position: relative; z-index: 1; max-width: 720px; }
-.hero h1 { margin-bottom: 6px; }
-.hero .atom {
-  position: absolute; right: 28px; top: 50%; transform: translateY(-50%);
-  height: 72%; width: auto; opacity: .42; pointer-events: none;
-}
-
 /* Sākumlapas pilnais fons */
 body.is-start-page .main-col {
   background-image:
@@ -692,22 +658,6 @@ canvas.gas-dist-cv { height: 112px !important; }
   .gas-lab-top { grid-template-columns: 1fr; }
 }
 
-/* Chat */
-.chat { display: flex; flex-direction: column; height: min(620px, 70vh); }
-.msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 6px 4px 12px; }
-.msg { max-width: 86%; padding: 12px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--border); }
-.msg.me { align-self: flex-end; background: var(--grad); color: #fff; border: none; }
-.msg.bot { align-self: flex-start; }
-.msg ol, .msg ul { margin: .4em 0; padding-left: 1.2em; }
-.msg .btn { margin-top: 6px; }
-.chat-in { display: flex; gap: 10px; margin-top: 8px; }
-
-.ring {
-  --p: 0; width: 120px; height: 120px; border-radius: 50%; display: grid; place-items: center;
-  background: conic-gradient(var(--accent) calc(var(--p) * 1%), rgba(255, 255, 255, .08) 0); position: relative; flex: none;
-}
-.ring::before { content: ""; position: absolute; inset: 10px; border-radius: 50%; background: var(--panel-solid); }
-.ring b { position: relative; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 .badge { text-align: center; padding: 18px 12px; }
 .badge .icon-lg { display: flex; margin-bottom: 8px; }
 .badge.off { opacity: .4; filter: grayscale(1); }
@@ -764,8 +714,6 @@ canvas.gas-dist-cv { height: 112px !important; }
   .view { padding: 20px 16px 36px; }
   .cookie-banner { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 10px 12px; gap: 10px; }
   .cookie-text { font-size: .8rem; }
-  .hero { padding: 22px 18px; }
-  .hero .atom { height: 76px; top: 14px; right: 14px; transform: none; opacity: .28; }
   .steps button { min-width: 44px; height: 44px; }
 }
 @media (max-width: 640px) {
@@ -787,9 +735,6 @@ canvas.gas-dist-cv { height: 112px !important; }
   .lesson-nav { flex-wrap: wrap; }
   .lesson-nav .btn { flex: 1 1 130px; }
   .row > input[type=text], .row > input[type=number], .row > select { min-width: 0; flex: 1 1 120px; }
-  .chat { height: min(560px, calc(100dvh - 205px)); min-height: 340px; }
-  .chat-in input { min-width: 0; flex: 1; }
-  .chat-in button { flex: none; }
   .sim-wrap canvas.sim { height: 220px !important; }
   .simcalc-results { grid-template-columns: 1fr; }
   .start-cta-band { padding: 18px 16px; }
@@ -812,8 +757,7 @@ canvas.gas-dist-cv { height: 112px !important; }
 .kurss-teksts table { margin: 10px 0; }
 .kurss-teksts td, .kurss-teksts th { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .formula-blk { overflow-x: auto; margin: 10px 0; padding: 4px 12px; border-left: 3px solid var(--accent); }
-.atb { filter: blur(5px); cursor: pointer; transition: filter .2s; }
-.atb.vala { filter: none; }
+.atb { filter: blur(5px); }
 .kurss-teksts .seg-tabs { margin-bottom: 14px; }
 .nod-list a.gatavs { border-color: var(--good); }
 .nod-list a.gatavs::after { content: " ✓"; color: var(--good); }

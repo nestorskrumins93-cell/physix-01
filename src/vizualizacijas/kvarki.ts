@@ -37,7 +37,7 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt;
   },
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, _W, H, p, st, c: Palette) {
     const [nos, sast] = DAL[p.d];
     const cx = 150,
       cy = H / 2;

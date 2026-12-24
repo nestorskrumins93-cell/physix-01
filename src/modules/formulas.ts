@@ -1,5 +1,5 @@
 /* ===== Formulu lapa: katra formula atver lielumu skaidrojumu un kalkulatoru ===== */
-import { $, esc, fmt, meklet, mekletajs, parseNum, store } from '../core/store';
+import { $, esc, fmt, meklet, mekletajs, parseNum, store, velak } from '../core/store';
 import type { ViewFn } from '../types';
 import { FORMULAS, SADALAS, atrisini, lielumi, nodarbibasNos, type Aprekins, type Formula } from '../data/formulas';
 import { VIETAS, type Vieta } from '../data/vietas';
@@ -108,13 +108,11 @@ function atvert(logs: HTMLDialogElement, [sad, lim, f, cels, ...apr]: Formula, t
 }
 
 export const renderFormulasView: ViewFn = (root) => {
-  store.visit({ route: 'formulas', title: 'Formulas' });
+  store.visit('Formulas');
   root.innerHTML = '<p class="muted">Ielādē…</p>';
-  let dzivs = true;
-  const beigas = new AbortController();
 
-  Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(([{ default: katex }]) => {
-    if (!dzivs) return;
+  const ielade = Promise.all([import('katex'), import('katex/dist/katex.min.css')]);
+  return velak(() => ielade.then(([{ default: katex }]) => () => {
     const tex: Tex = (s) => katex.renderToString(s, { throwOnError: false });
 
     root.innerHTML =
@@ -149,9 +147,9 @@ export const renderFormulasView: ViewFn = (root) => {
       else if (kas === logs || kas.closest('[data-aizvert]')) logs.close(); // spiediens blakus logam
     };
 
+    const beigas = new AbortController();
     const kaste = $('.globuss', root)!;
     const lode = globuss(kaste);
-    beigas.signal.onabort = lode.beigt;
     let tagad: Vieta | undefined;
     const radit = (el: Element | null) => {
       const nr = el?.closest<HTMLElement>('[data-f]')?.dataset.f;
@@ -167,11 +165,10 @@ export const renderFormulasView: ViewFn = (root) => {
     if (matchMedia('(hover: none)').matches)
       addEventListener('scroll', () => radit(document.elementFromPoint(innerWidth / 4, innerHeight * 0.6)), beigas);
     else root.addEventListener('mouseover', (e) => radit(e.target as Element), beigas);
-  });
-
-  return () => {
-    dzivs = false;
-    beigas.abort();
-    root.onclick = null;
-  };
+    return () => {
+      beigas.abort();
+      lode.beigt();
+      root.onclick = null;
+    };
+  }));
 };

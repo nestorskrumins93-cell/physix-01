@@ -14,6 +14,35 @@ export function skaitli(t: string): number[] {
   return (t.match(/-?\d+(?:\.\d+)?(?:e-?\d+)?/g) || []).map(Number);
 }
 
+// Izteiksme ar + - * / ** un iekavām; NaN, ja tā nav pareiza (eval un Function vietnē bloķē CSP)
+export function aprekini(t: string): number {
+  const z: (string | undefined)[] = t.match(/\d*\.?\d+|\*\*|[-+*/()]/g) || [];
+  const loceklis = (): number => {
+    const x = z.shift();
+    if (x === '-') return -pakape();
+    if (x === '+') return pakape();
+    if (x !== '(') return Number(x);
+    const v = summa();
+    return z.shift() === ')' ? v : NaN;
+  };
+  const pakape = (): number => {
+    const a = loceklis();
+    return z[0] === '**' ? (z.shift(), a ** pakape()) : a;
+  };
+  const reizinajums = (): number => {
+    let a = pakape();
+    while (z[0] === '*' || z[0] === '/') a = z.shift() === '*' ? a * pakape() : a / pakape();
+    return a;
+  };
+  const summa = (): number => {
+    let a = reizinajums();
+    while (z[0] === '+' || z[0] === '-') a = z.shift() === '+' ? a + reizinajums() : a - reizinajums();
+    return a;
+  };
+  const v = summa();
+  return z.length ? NaN : v;
+}
+
 // Skolēna ievade: izteiksme ("0,2 · 900"), rezultāts pēc "=" un visi skaitļi
 function ievadesSkaitli(t: string): number[] {
   const visi = skaitli(t);
@@ -27,12 +56,8 @@ function ievadesSkaitli(t: string): number[] {
     .replace(/[\p{L}°³²%/]+$/u, '')
     .trim();
   if (/^[\d.\s*/+\-()]+$/.test(izt) && /[*/+]/.test(izt)) {
-    try {
-      const v = Function(`"use strict";return (${izt})`)();
-      if (typeof v === 'number' && isFinite(v)) visi.push(v);
-    } catch {
-      // nav izteiksme
-    }
+    const v = aprekini(izt);
+    if (isFinite(v)) visi.push(v);
   }
   return visi;
 }

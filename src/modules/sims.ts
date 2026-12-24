@@ -1,5 +1,5 @@
 import { icon } from '../core/icons';
-import { $, esc, fmt, getPalette, mekletajs, meklet, parseNum, store } from '../core/store';
+import { $, esc, getPalette, mekletajs, meklet, parseNum, sk, store, velak } from '../core/store';
 import { isSimLocked, renderPaywallGate } from './paywall';
 import { arrow, dot, line, text } from '../simulacijas/zimet';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
@@ -7,25 +7,6 @@ import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
 const PI = Math.PI;
 const rad = (d: number) => (d * PI) / 180;
 const deg = (r: number) => (r * 180) / PI;
-const qfmt = (x: number) => fmt(+Number(x).toPrecision(4));
-
-function pathOf(pts: [number, number][]) {
-  const cum = [0];
-  for (let i = 1; i < pts.length; i++) {
-    cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  }
-  const total = cum[cum.length - 1];
-  return {
-    total,
-    at(s: number): [number, number] {
-      s = ((s % total) + total) % total;
-      let i = 1;
-      while (i < cum.length - 1 && cum[i] < s) i++;
-      const k = (s - cum[i - 1]) / (cum[i] - cum[i - 1] || 1);
-      return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k];
-    },
-  };
-}
 
 export const sims: SimDef<any>[] = [
   /* ---------- Brīvā krišana ---------- */
@@ -68,7 +49,7 @@ export const sims: SimDef<any>[] = [
       for (let m = 0; m <= p.h + stepM * 1e-6; m += stepM) {
         const y = gy - 10 - m * sc;
         line(ctx, W - 78, y, W - 60, y, c.muted, 1);
-        text(ctx, `${qfmt(m)} m`, W - 54, y + 4, c.muted);
+        text(ctx, `${sk(m)} m`, W - 54, y + 4, c.muted);
       }
       ctx.fillStyle = c.muted;
       ctx.globalAlpha = 0.35;
@@ -91,10 +72,10 @@ export const sims: SimDef<any>[] = [
     read: (p, st) => {
       const T = Math.sqrt((2 * p.h) / p.g);
       return [
-        ['Krišanas laiks', `${qfmt(T)} s`],
-        ['Ātrums zemē', `${qfmt(p.g * T)} m/s`],
-        ['Augstums tagad', `${qfmt(Math.max(0, p.h - 0.5 * p.g * st.t * st.t))} m`],
-        ['Ātrums tagad', `${qfmt(p.g * st.t)} m/s`],
+        ['Krišanas laiks', `${sk(T)} s`],
+        ['Ātrums zemē', `${sk(p.g * T)} m/s`],
+        ['Augstums tagad', `${sk(Math.max(0, p.h - 0.5 * p.g * st.t * st.t))} m`],
+        ['Ātrums tagad', `${sk(p.g * st.t)} m/s`],
       ];
     },
   },
@@ -201,7 +182,7 @@ export const sims: SimDef<any>[] = [
       } else {
         text(
           ctx,
-          rez === 'vienmeriga' ? 'Vienmērīga kustība (a = 0)' : `Paātrināta kustība (a = ${qfmt(aEff)} m/s²)`,
+          rez === 'vienmeriga' ? 'Vienmērīga kustība (a = 0)' : `Paātrināta kustība (a = ${sk(aEff)} m/s²)`,
           gx1 + 38,
           16,
           rez === 'vienmeriga' ? c.accent : c.accent2,
@@ -219,7 +200,7 @@ export const sims: SimDef<any>[] = [
         const dTick = (sMax * idx) / tickCount;
         const xx = x0 + (rw * idx) / tickCount;
         line(ctx, xx, ry + 14, xx, ry + 20, c.muted, 1);
-        text(ctx, `${qfmt(dTick)} m`, xx, ry + 32, c.muted, 10, 'center');
+        text(ctx, `${sk(dTick)} m`, xx, ry + 32, c.muted, 10, 'center');
       }
 
       const zimetAuto = (sxPos: number, yBase: number, krasa: string, irPaatrinajums: boolean) => {
@@ -253,24 +234,24 @@ export const sims: SimDef<any>[] = [
       const s2 = p.v * st.t + 0.5 * aEff * st.t * st.t;
       if (rez === 'vienmeriga') {
         return [
-          ['Laiks t', `${qfmt(st.t)} s`],
-          ['Ātrums v (nemainīgs)', `${qfmt(p.v)} m/s`],
-          ['Ceļš s = v₀·t', `${qfmt(s1)} m`],
+          ['Laiks t', `${sk(st.t)} s`],
+          ['Ātrums v (nemainīgs)', `${sk(p.v)} m/s`],
+          ['Ceļš s = v₀·t', `${sk(s1)} m`],
         ];
       }
       if (rez === 'paatrinata') {
         return [
-          ['Laiks t', `${qfmt(st.t)} s`],
-          ['Ātrums v(t)', `${qfmt(v2)} m/s`],
-          ['Paātrinājums a', `${qfmt(aEff)} m/s²`],
-          ['Ceļš s(t)', `${qfmt(s2)} m`],
+          ['Laiks t', `${sk(st.t)} s`],
+          ['Ātrums v(t)', `${sk(v2)} m/s`],
+          ['Paātrinājums a', `${sk(aEff)} m/s²`],
+          ['Ceļš s(t)', `${sk(s2)} m`],
         ];
       }
       return [
-        ['Vienmērīgi: s₁', `${qfmt(s1)} m (${qfmt(p.v)} m/s)`],
-        ['Paātrināti: s₂', `${qfmt(s2)} m (${qfmt(v2)} m/s)`],
-        ['Starpība Δs', `${qfmt(s2 - s1)} m`],
-        ['Laiks t', `${qfmt(st.t)} s`],
+        ['Vienmērīgi: s₁', `${sk(s1)} m (${sk(p.v)} m/s)`],
+        ['Paātrināti: s₂', `${sk(s2)} m (${sk(v2)} m/s)`],
+        ['Starpība Δs', `${sk(s2 - s1)} m`],
+        ['Laiks t', `${sk(st.t)} s`],
       ];
     },
   },
@@ -304,15 +285,15 @@ export const sims: SimDef<any>[] = [
       const bx = 95 + (Math.min(x, xMax) / xMax) * Math.max(40, W - 270 - bw);
       ctx.fillStyle = c.accent2;
       ctx.fillRect(bx, gy - bh, bw, bh);
-      text(ctx, `${qfmt(p.m)} kg`, bx + bw / 2, gy - bh / 2 + 4, '#fff', 13, 'center');
+      text(ctx, `${sk(p.m)} kg`, bx + bw / 2, gy - bh / 2 + 4, '#fff', 13, 'center');
       const fMax = Math.max(p.F, p.Fb, 1);
       const fLen = p.F > 0 ? 18 + Math.min(110, (p.F / fMax) * 90) : 12;
       arrow(ctx, bx + bw, gy - bh / 2, bx + bw + fLen, gy - bh / 2, c.good);
-      text(ctx, `F = ${qfmt(p.F)} N`, bx + bw + 10, gy - bh / 2 - 12, c.good, 12);
+      text(ctx, `F = ${sk(p.F)} N`, bx + bw + 10, gy - bh / 2 - 12, c.good, 12);
       if (p.Fb > 0) {
         const fbLen = 18 + Math.min(80, (p.Fb / fMax) * 70);
         arrow(ctx, bx, gy - 10, bx - fbLen, gy - 10, c.bad);
-        text(ctx, `Fb = ${qfmt(p.Fb)} N`, bx - 10, gy + 20, c.bad, 12, 'right');
+        text(ctx, `Fb = ${sk(p.Fb)} N`, bx - 10, gy + 20, c.bad, 12, 'right');
       }
       if (a === 0) {
         text(ctx, 'Vilcēja spēks nepārsniedz berzi — ķermenis paliek miera stāvoklī', W / 2, 40, c.warn, 14, 'center');
@@ -321,10 +302,10 @@ export const sims: SimDef<any>[] = [
     read: (p, st) => {
       const a = Math.max(0, p.F - p.Fb) / p.m;
       return [
-        ['Rezultējošais spēks', `${qfmt(Math.max(0, p.F - p.Fb))} N`],
-        ['Paātrinājums a', `${qfmt(a)} m/s²`],
-        ['Ātrums tagad', `${qfmt(a * st.t)} m/s`],
-        ['Ceļš', `${qfmt(0.5 * a * st.t * st.t)} m`],
+        ['Rezultējošais spēks', `${sk(Math.max(0, p.F - p.Fb))} N`],
+        ['Paātrinājums a', `${sk(a)} m/s²`],
+        ['Ātrums tagad', `${sk(a * st.t)} m/s`],
+        ['Ceļš', `${sk(0.5 * a * st.t * st.t)} m`],
       ];
     },
   },
@@ -398,10 +379,10 @@ export const sims: SimDef<any>[] = [
     read(p, st) {
       const a = this.acc!(p);
       return [
-        ['Paātrinājums', `${qfmt(a)} m/s²`],
+        ['Paātrinājums', `${sk(a)} m/s²`],
         ['Stāvoklis', a > 0 ? 'slīd' : 'stāv'],
-        ['Ātrums', `${qfmt(st.v)} m/s`],
-        ['Nogrieztais ceļš', `${qfmt(st.s)} m`],
+        ['Ātrums', `${sk(st.v)} m/s`],
+        ['Nogrieztais ceļš', `${sk(st.s)} m`],
       ];
     },
   },
@@ -443,8 +424,8 @@ export const sims: SimDef<any>[] = [
     read: (p) => {
       const T = 2 * PI * Math.sqrt(p.L / p.g);
       return [
-        ['Periods T', `${qfmt(T)} s`],
-        ['Frekvence f', `${qfmt(1 / T)} Hz`],
+        ['Periods T', `${sk(T)} s`],
+        ['Frekvence f', `${sk(1 / T)} Hz`],
         ['Piezīme', 'T aprēķināts mazu leņķu tuvinājumā'],
       ];
     },
@@ -484,8 +465,8 @@ export const sims: SimDef<any>[] = [
       ctx.setLineDash([6, 6]);
       line(ctx, cx, cy - R, cx, cy + R, c.muted, 1);
       ctx.setLineDash([]);
-      text(ctx, `n₁ = ${qfmt(p.n1)}`, 14, 24, c.text, 14);
-      text(ctx, `n₂ = ${qfmt(p.n2)}`, 14, H - 14, c.text, 14);
+      text(ctx, `n₁ = ${sk(p.n1)}`, 14, 24, c.text, 14);
+      text(ctx, `n₂ = ${sk(p.n2)}`, 14, H - 14, c.text, 14);
       arrow(ctx, cx - R * Math.sin(r.a), cy - R * Math.cos(r.a), cx - 4 * Math.sin(r.a), cy - 4 * Math.cos(r.a), c.warn, 3);
       if (r.tir) {
         arrow(ctx, cx, cy, cx + R * Math.sin(r.a), cy - R * Math.cos(r.a), c.bad, 3);
@@ -500,10 +481,10 @@ export const sims: SimDef<any>[] = [
       const r = this.calc!(p);
       const crit = p.n1 > p.n2 ? (Math.asin(p.n2 / p.n1) * 180) / PI : null;
       return [
-        ['Laušanas leņķis β', r.tir ? 'nav (atstarošanās)' : `${qfmt((r.b * 180) / PI)}°`],
-        ['Kritiskais leņķis', crit ? `${qfmt(crit)}°` : 'nav (n₁ ≤ n₂)'],
-        ['n₁·sin α', qfmt(p.n1 * Math.sin(r.a))],
-        ['n₂·sin β', r.tir ? '—' : qfmt(p.n2 * r.sb)],
+        ['Laušanas leņķis β', r.tir ? 'nav (atstarošanās)' : `${sk((r.b * 180) / PI)}°`],
+        ['Kritiskais leņķis', crit ? `${sk(crit)}°` : 'nav (n₁ ≤ n₂)'],
+        ['n₁·sin α', sk(p.n1 * Math.sin(r.a))],
+        ['n₂·sin β', r.tir ? '—' : sk(p.n2 * r.sb)],
       ];
     },
   },
@@ -549,15 +530,15 @@ export const sims: SimDef<any>[] = [
         const xb = ox + (x0 + lam) * sc;
         const yy = my - ap - 22;
         line(ctx, xa, yy, xb, yy, c.warn, 2);
-        text(ctx, `λ = ${qfmt(lam)} m`, (xa + xb) / 2, yy - 6, c.warn, 13, 'center');
+        text(ctx, `λ = ${sk(lam)} m`, (xa + xb) / 2, yy - 6, c.warn, 13, 'center');
       }
-      text(ctx, `A = ${qfmt(p.A)} cm`, ox + 4, my - ap - 8, c.muted, 12);
+      text(ctx, `A = ${sk(p.A)} cm`, ox + 4, my - ap - 8, c.muted, 12);
     },
     read: (p) => [
-      ['Periods T', `${qfmt(1 / p.f)} s`],
-      ['Viļņa garums λ', `${qfmt(p.v / p.f)} m`],
-      ['Frekvence f', `${qfmt(p.f)} Hz`],
-      ['Ātrums v', `${qfmt(p.v)} m/s`],
+      ['Periods T', `${sk(1 / p.f)} s`],
+      ['Viļņa garums λ', `${sk(p.v / p.f)} m`],
+      ['Frekvence f', `${sk(p.f)} Hz`],
+      ['Ātrums v', `${sk(p.v)} m/s`],
     ],
   },
 
@@ -569,42 +550,34 @@ export const sims: SimDef<any>[] = [
     desc: 'Pievieno rezistorus, spuldzes, slēdžus, drošinātāju, kondensatoru, spoli vai diodi — virknē vai paralēli, līdzstrāvā un maiņstrāvā.',
     theory: 'I = U / Z · P = U·I',
     free: true,
-    bezLaika: true,
     params: [],
     reset: () => ({}),
     step() {},
     draw() {},
     read: () => [],
+    // React un ķēdes konstruktors ielādējas tikai tad, kad ķēdi atver
     customMount(box) {
-      // React un ķēdes konstruktors ielādējas tikai tad, kad ķēdi atver
-      let atcelt = false,
-        nonemt = () => {};
       box.innerHTML = '<p class="muted">Ielādē…</p>';
-      void Promise.all([import('react'), import('react-dom/client'), import('./MainstravaSim')]).then(
-        ([{ createElement }, { createRoot }, m]) => {
-          if (atcelt) return;
+      return velak(() =>
+        Promise.all([import('react'), import('react-dom/client'), import('./MainstravaSim')]).then(([{ createElement }, { createRoot }, m]) => () => {
           box.innerHTML = '';
           const sakne = createRoot(box);
           sakne.render(createElement(m.default, { sakumaRezims: 'ac' }));
-          nonemt = () => sakne.unmount();
-        },
+          return () => sakne.unmount();
+        }),
       );
-      return () => {
-        atcelt = true;
-        nonemt();
-      };
     },
   },
 ];
 
-export const simEQ: Record<string, SimEqFn> = {
+const simEQ: Record<string, SimEqFn> = {
   freefall: (p, st) => {
     const T = Math.sqrt((2 * p.h) / p.g);
     const t = st.t;
     return [
-      ['Krišanas laiks', 't = √(2·h / g)', `t = √(2·${qfmt(p.h)} / ${qfmt(p.g)}) = ${qfmt(T)} s`],
-      ['Ātrums zemē', 'v = g·t', `v = ${qfmt(p.g)} · ${qfmt(T)} = ${qfmt(p.g * T)} m/s`],
-      ['Nokrītošais ceļš tagad', 's = g·t² / 2', `s = ${qfmt(p.g)} · ${qfmt(t)}² / 2 = ${qfmt((p.g * t * t) / 2)} m`],
+      ['Krišanas laiks', 't = √(2·h / g)', `t = √(2·${sk(p.h)} / ${sk(p.g)}) = ${sk(T)} s`],
+      ['Ātrums zemē', 'v = g·t', `v = ${sk(p.g)} · ${sk(T)} = ${sk(p.g * T)} m/s`],
+      ['Nokrītošais ceļš tagad', 's = g·t² / 2', `s = ${sk(p.g)} · ${sk(t)}² / 2 = ${sk((p.g * t * t) / 2)} m`],
     ];
   },
   motion: (p, st) => {
@@ -616,24 +589,24 @@ export const simEQ: Record<string, SimEqFn> = {
     const s2 = p.v * t + 0.5 * aEff * t * t;
     if (rez === 'vienmeriga') {
       return [
-        ['Ceļš (vienmērīga kustība)', 's = v₀·t', `s = ${qfmt(p.v)} · ${qfmt(t)} = ${qfmt(s1)} m`],
-        ['Ātrums (nemainīgs)', 'v = s / t', `v = ${qfmt(s1)} / ${qfmt(t || 1)} = ${qfmt(p.v)} m/s`],
+        ['Ceļš (vienmērīga kustība)', 's = v₀·t', `s = ${sk(p.v)} · ${sk(t)} = ${sk(s1)} m`],
+        ['Ātrums (nemainīgs)', 'v = s / t', `v = ${sk(s1)} / ${sk(t || 1)} = ${sk(p.v)} m/s`],
       ];
     }
     return [
-      ['Ātrums paātrinātā kustībā', 'v = v₀ + a·t', `v = ${qfmt(p.v)} + ${qfmt(aEff)} · ${qfmt(t)} = ${qfmt(vNow)} m/s`],
-      ['Ceļš paātrinātā kustībā', 's = v₀·t + a·t² / 2', `s = ${qfmt(p.v)}·${qfmt(t)} + ${qfmt(aEff)}·${qfmt(t)}² / 2 = ${qfmt(s2)} m`],
-      ['Ceļš vienmērīgā kustībā (a = 0)', 's₁ = v₀·t', `s₁ = ${qfmt(p.v)} · ${qfmt(t)} = ${qfmt(s1)} m`],
+      ['Ātrums paātrinātā kustībā', 'v = v₀ + a·t', `v = ${sk(p.v)} + ${sk(aEff)} · ${sk(t)} = ${sk(vNow)} m/s`],
+      ['Ceļš paātrinātā kustībā', 's = v₀·t + a·t² / 2', `s = ${sk(p.v)}·${sk(t)} + ${sk(aEff)}·${sk(t)}² / 2 = ${sk(s2)} m`],
+      ['Ceļš vienmērīgā kustībā (a = 0)', 's₁ = v₀·t', `s₁ = ${sk(p.v)} · ${sk(t)} = ${sk(s1)} m`],
     ];
   },
   newton: (p, st) => {
     const Fr = Math.max(0, p.F - p.Fb);
     const a = Fr / p.m;
     return [
-      ['Rezultējošais spēks', 'Frez = F − Fb', `Frez = ${qfmt(p.F)} − ${qfmt(p.Fb)} = ${qfmt(Fr)} N`],
-      ['Paātrinājums', 'a = Frez / m', `a = ${qfmt(Fr)} / ${qfmt(p.m)} = ${qfmt(a)} m/s²`],
-      ['Ātrums tagad', 'v = a·t', `v = ${qfmt(a)} · ${qfmt(st.t)} = ${qfmt(a * st.t)} m/s`],
-      ['Ceļš tagad', 's = a·t² / 2', `s = ${qfmt(a)} · ${qfmt(st.t)}² / 2 = ${qfmt((a * st.t * st.t) / 2)} m`],
+      ['Rezultējošais spēks', 'Frez = F − Fb', `Frez = ${sk(p.F)} − ${sk(p.Fb)} = ${sk(Fr)} N`],
+      ['Paātrinājums', 'a = Frez / m', `a = ${sk(Fr)} / ${sk(p.m)} = ${sk(a)} m/s²`],
+      ['Ātrums tagad', 'v = a·t', `v = ${sk(a)} · ${sk(st.t)} = ${sk(a * st.t)} m/s`],
+      ['Ceļš tagad', 's = a·t² / 2', `s = ${sk(a)} · ${sk(st.t)}² / 2 = ${sk((a * st.t * st.t) / 2)} m`],
     ];
   },
   incline: (p) => {
@@ -643,50 +616,45 @@ export const simEQ: Record<string, SimEqFn> = {
       [
         'Paātrinājums',
         'a = g·(sin α − μ·cos α)',
-        `a = 9,81 · (sin ${p.ang}° − ${qfmt(p.mu)} · cos ${p.ang}°) = ${qfmt(raw)} m/s²${raw <= 0 ? ' → klucis paliek vietā' : ''}`,
+        `a = 9,81 · (sin ${p.ang}° − ${sk(p.mu)} · cos ${p.ang}°) = ${sk(raw)} m/s²${raw <= 0 ? ' → klucis paliek vietā' : ''}`,
       ],
       [
         'Vai klucis slīdēs?',
         'slīd, ja tg α > μ',
-        `tg ${p.ang}° = ${qfmt(Math.tan(th))}${Math.tan(th) > p.mu ? ' > ' : ' ≤ '}${qfmt(p.mu)}${Math.tan(th) > p.mu ? ' → slīd' : ' → neslīd'}`,
+        `tg ${p.ang}° = ${sk(Math.tan(th))}${Math.tan(th) > p.mu ? ' > ' : ' ≤ '}${sk(p.mu)}${Math.tan(th) > p.mu ? ' → slīd' : ' → neslīd'}`,
       ],
     ];
   },
   pendulum: (p) => {
     const T = 2 * PI * Math.sqrt(p.L / p.g);
     return [
-      ['Svārstību periods', 'T = 2π·√(L / g)', `T = 2π · √(${qfmt(p.L)} / ${qfmt(p.g)}) = ${qfmt(T)} s`],
-      ['Frekvence', 'f = 1 / T', `f = 1 / ${qfmt(T)} = ${qfmt(1 / T)} Hz`],
+      ['Svārstību periods', 'T = 2π·√(L / g)', `T = 2π · √(${sk(p.L)} / ${sk(p.g)}) = ${sk(T)} s`],
+      ['Frekvence', 'f = 1 / T', `f = 1 / ${sk(T)} = ${sk(1 / T)} Hz`],
     ];
   },
   refraction: (p) => {
     const sb = (p.n1 * Math.sin(rad(p.al))) / p.n2;
     const out: [string, string, string][] = [
-      ['Snella likums', 'n₁·sin α = n₂·sin β', `${qfmt(p.n1)} · sin ${p.al}° = ${qfmt(p.n2)} · sin β`],
+      ['Snella likums', 'n₁·sin α = n₂·sin β', `${sk(p.n1)} · sin ${p.al}° = ${sk(p.n2)} · sin β`],
     ];
     if (sb > 1) {
-      out.push(['Lauztais stars', 'sin β = n₁·sin α / n₂', `sin β = ${qfmt(sb)} > 1 → pilnīgā iekšējā atstarošanās`]);
+      out.push(['Lauztais stars', 'sin β = n₁·sin α / n₂', `sin β = ${sk(sb)} > 1 → pilnīgā iekšējā atstarošanās`]);
     } else {
-      out.push(['Lauztais stars', 'sin β = n₁·sin α / n₂', `sin β = ${qfmt(sb)} → β = ${qfmt(deg(Math.asin(sb)))}°`]);
+      out.push(['Lauztais stars', 'sin β = n₁·sin α / n₂', `sin β = ${sk(sb)} → β = ${sk(deg(Math.asin(sb)))}°`]);
     }
     if (p.n1 > p.n2) {
-      out.push(['Kritiskais leņķis', 'sin α₍kr₎ = n₂ / n₁', `α₍kr₎ = ${qfmt(deg(Math.asin(p.n2 / p.n1)))}°`]);
+      out.push(['Kritiskais leņķis', 'sin α₍kr₎ = n₂ / n₁', `α₍kr₎ = ${sk(deg(Math.asin(p.n2 / p.n1)))}°`]);
     }
     return out;
   },
   waves: (p) => [
-    ['Periods', 'T = 1 / f', `T = 1 / ${qfmt(p.f)} = ${qfmt(1 / p.f)} s`],
-    ['Viļņa garums', 'λ = v / f', `λ = ${qfmt(p.v)} / ${qfmt(p.f)} = ${qfmt(p.v / p.f)} m`],
-    ['Viļņa ātrums', 'v = λ·f', `v = ${qfmt(p.v / p.f)} · ${qfmt(p.f)} = ${qfmt(p.v)} m/s`],
+    ['Periods', 'T = 1 / f', `T = 1 / ${sk(p.f)} = ${sk(1 / p.f)} s`],
+    ['Viļņa garums', 'λ = v / f', `λ = ${sk(p.v)} / ${sk(p.f)} = ${sk(p.v / p.f)} m`],
+    ['Viļņa ātrums', 'v = λ·f', `v = ${sk(p.v / p.f)} · ${sk(p.f)} = ${sk(p.v)} m/s`],
   ],
 };
 
-export function registerSim(sim: SimDef<any>, eqFn?: SimEqFn): void {
-  sims.push(sim);
-  if (eqFn) simEQ[sim.id] = eqFn;
-}
-
-export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any> = {}): CleanupFn {
+function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any> = {}): CleanupFn {
   if (sim.customMount) return sim.customMount(box);
   const p: Record<string, any> = {};
   sim.params.forEach((q) => {
@@ -768,11 +736,6 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
       const dt = count ? eff / count : 0;
       for (let i = 0; i < count; i++) sim.step(next, params, dt);
     } else if (sim.id === 'waves') next.t = seconds;
-    else if (sim.id === 'circuit') {
-      const r = sim.calc!(params);
-      next.o1 = Math.min(300, 25 + 35 * r.I1) * seconds;
-      next.o2 = Math.min(300, 25 + 35 * r.I2) * seconds;
-    }
     return next;
   }
 
@@ -788,13 +751,10 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
   function computeReadoutAndEq(): { values: [string, string][]; eqs: [string, string, string][] } {
     const t = timeOf();
     const values = sim.read(p, st);
-    if (!sim.bezLaika && !values.some((v) => /^Laiks/.test(v[0]))) values.push(['Laiks t', `${qfmt(t)} s`]);
-    if (sim.id === 'pendulum') values.push(['Svārstību skaits', qfmt(t / (2 * PI * Math.sqrt(p.L / p.g)))]);
-    if (sim.id === 'waves') values.push(['Svārstību skaits', qfmt(t * p.f)]);
-    if (sim.id === 'circuit') values.push(['Elektriskais lādiņš Q = I·t', `${qfmt(sim.calc!(p).I * t)} C`]);
-    const eqFn = simEQ[sim.id];
-    const eqs = eqFn ? eqFn(p, st) : [];
-    return { values, eqs };
+    if (!sim.bezLaika && !values.some((v) => /^Laiks/.test(v[0]))) values.push(['Laiks t', `${sk(t)} s`]);
+    if (sim.id === 'pendulum') values.push(['Svārstību skaits', sk(t / (2 * PI * Math.sqrt(p.L / p.g)))]);
+    if (sim.id === 'waves') values.push(['Svārstību skaits', sk(t * p.f)]);
+    return { values, eqs: simEQ[sim.id]?.(p, st) ?? [] };
   }
 
   function buildResultSkeleton(values: [string, string][], eqs: [string, string, string][]): void {
@@ -917,7 +877,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
         if (!isFinite(value) || value < q.min || value > q.max) {
           calcError = true;
           skeletonBuilt = false;
-          calcResult.innerHTML = `<p class="no">„${esc(q.label)}” jābūt robežās no ${qfmt(q.min)} līdz ${qfmt(q.max)}.</p>`;
+          calcResult.innerHTML = `<p class="no">„${esc(q.label)}” jābūt robežās no ${sk(q.min)} līdz ${sk(q.max)}.</p>`;
           return;
         }
         next[q.id] = value;
@@ -981,8 +941,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
     cv.addEventListener('pointercancel', uzAudekla('up'));
   }
 
-  const onThemeChange = () => drawOnce();
-  window.addEventListener('fz:theme', onThemeChange);
+  window.addEventListener('fz:theme', drawOnce);
 
   fit();
   updateFromCalculator();
@@ -992,7 +951,7 @@ export function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<stri
     ro?.disconnect();
     window.removeEventListener('resize', fit);
     document.removeEventListener('visibilitychange', onVis);
-    window.removeEventListener('fz:theme', onThemeChange);
+    window.removeEventListener('fz:theme', drawOnce);
   };
 }
 
@@ -1001,7 +960,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
   const id = rawId === 'mainstrava' ? 'circuit' : rawId;
   const sim = sims.find((s) => s.id === id);
   if (!sim) {
-    store.visit({ route: 'simulacijas', title: 'Simulācijas' });
+    store.visit('Simulācijas');
     const flags = store.get().flags;
     root.innerHTML =
       '<div class="page-head"><h1>Simulācijas</h1><p>Eksperimentē ar fizikas likumiem: maini parametrus un redzi rezultātu uzreiz.</p></div>' +
@@ -1024,7 +983,7 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
     meklet(root);
     return;
   }
-  store.visit({ route: `simulacijas/${id}`, title: `Simulācija: ${sim.title}` });
+  store.visit(`Simulācija: ${sim.title}`);
   if (isSimLocked(sim)) {
     root.innerHTML =
       `<div class="crumbs"><a href="/simulacijas">Visas simulācijas</a></div>` +
@@ -1057,4 +1016,8 @@ export function renderSimsView(root: HTMLElement, rest: string[]): CleanupFn | v
 
 // katra fails mapē src/simulacijas (izņemot zimet.ts) eksportē simulāciju un tās formulas
 const faili = import.meta.glob<{ default: SimDef<any>; formulas?: SimEqFn }>('../simulacijas/*.ts', { eager: true });
-for (const m of Object.values(faili)) if (m.default) registerSim(m.default, m.formulas);
+for (const { default: sim, formulas } of Object.values(faili)) {
+  if (!sim) continue;
+  sims.push(sim);
+  if (formulas) simEQ[sim.id] = formulas;
+}

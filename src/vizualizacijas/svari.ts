@@ -28,7 +28,7 @@ const sim: SimDef<{ a: number }> = {
     st.a += (merkis - st.a) * Math.min(1, dt * 4);
   },
   isIdle: (st, p) => Math.abs(st.a - Math.max(-0.25, Math.min(0.25, (p.at - PRIEKSMETI[p.pr][1]) / 200))) < 1e-3,
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
     const [nos, m, kr] = PRIEKSMETI[p.pr];
     const cx = W / 2,
       cy = 70,

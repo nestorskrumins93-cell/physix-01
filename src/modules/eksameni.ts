@@ -1,7 +1,8 @@
 // Eksāmeni pa klasēm: jautājumi no nodarbību dokumentiem (src/kursi/*.md)
-import { esc, store } from '../core/store';
+import { esc, shuffle, store } from '../core/store';
+import { KLASES, KURSI } from '../data/kursi-saraksts';
 import type { ViewFn } from '../types';
-import { faili, KURSI, viktorina } from './kursi';
+import { faili, viktorina } from './kursi';
 import { BOSA_PROC, kronet, kronis, planeta, reakcija, skan } from './spele';
 import { genereti } from './uzdevumi';
 
@@ -19,7 +20,7 @@ function uzdevums(t: string): Jaut | null {
 }
 
 // Visi jautājumi ar atbildēm no viena temata dokumenta
-export function jautajumi(md: string): Jaut[] {
+function jautajumi(md: string): Jaut[] {
   const out: Jaut[] = [];
   let uzdevumi = false;
   for (const rinda of md.split('\n')) {
@@ -59,7 +60,7 @@ export function jautajumi(md: string): Jaut[] {
 }
 
 /** Eksāmenam tikai jautājumi, kuru atbilde nav acīmredzama: bez Jā/Nē un bez atbildes vārdiem jautājumā. */
-export function navAcimredzams({ q, a }: Jaut): boolean {
+function navAcimredzams({ q, a }: Jaut): boolean {
   if (/^(Jā|Nē)(?=[,.;\s]|$)/.test(a)) return false;
   if (q.replace(/\$[^$]*\$/g, '').length < 35) return false; // pārāk īss – bez nodarbības konteksta nav saprotams
   // 1–2 vārdu atbilde bez skaitļiem, kuras vārds jau ir jautājumā (piem., "izobāriska … → Izobāra")
@@ -76,19 +77,13 @@ const labakais = (key: string) => {
 const atzime = (p: number) =>
   p >= 95 ? 10 : p >= 85 ? 9 : p >= 75 ? 8 : p >= 65 ? 7 : p >= 55 ? 6 : p >= 45 ? 5 : p >= 35 ? 4 : p >= 25 ? 3 : p >= 15 ? 2 : 1;
 
-const jaukt = <T>(a: T[]): T[] =>
-  a
-    .map((x) => [Math.random(), x] as const)
-    .sort((p, q) => p[0] - q[0])
-    .map((x) => x[1]);
-const KLASES = [...new Set(KURSI.map((k) => k[1]))];
 // klases daļa adresē ir temata numura sākums: 8.1 -> 8, P.1 -> P
 const klasesNos = (nr: string) => KURSI.find(([id]) => id.startsWith(`${nr}.`))?.[1];
 const ielasit = (ids: string[]) => Promise.all(ids.map(async (id) => ({ id, j: jautajumi(await faili[`../kursi/${id}.md`]()) })));
 
 /* ---------- Skati ---------- */
 function saraksts(root: HTMLElement): void {
-  store.visit({ route: 'eksameni', title: 'Eksāmeni' });
+  store.visit('Eksāmeni');
   root.innerHTML =
     '<div class="page-head"><h1>Eksāmeni</h1><p>Izvēlies klasi un kārto klases eksāmenu vai atsevišķa temata pārbaudes darbu.</p></div>' +
     '<div class="grid auto">' +
@@ -103,7 +98,7 @@ function saraksts(root: HTMLElement): void {
 async function klase(root: HTMLElement, nr: string): Promise<void> {
   const kl = klasesNos(nr)!;
   const temati = KURSI.filter((k) => k[1] === kl);
-  store.visit({ route: 'eksameni', title: `Eksāmeni: ${kl}` });
+  store.visit(`Eksāmeni: ${kl}`);
   root.innerHTML = '<p class="muted">Ielādē…</p>';
   const dati = await ielasit(temati.map((k) => k[0]));
   const kopa = dati.reduce((s, d) => s + d.j.length, 0);
@@ -131,7 +126,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   if (!ids.length) return klase(root, nr);
   const virsraksts = visi ? `${kl}: eksāmens` : `${kas} ${temats![2]}: pārbaudes darbs`;
   const key = visi ? nr : kas;
-  store.visit({ route: 'eksameni', title: virsraksts });
+  store.visit(virsraksts);
   root.innerHTML = '<p class="muted">Ielādē…</p>';
 
   const [{ marked }, dati] = await Promise.all([import('marked'), ielasit(ids)]);
@@ -140,9 +135,9 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   const jauni = genereti(visi ? [`${nr}.`] : [kas], visi ? 12 : 10);
   const visiJ = dati.flatMap((d) => d.j);
   // vispirms grūtie; ja to par maz (mazi temati), papildina ar pārējiem, izņemot Jā/Nē
-  const gruti = jaukt(visiJ.filter(navAcimredzams));
-  const parejie = jaukt(visiJ.filter((x) => !gruti.includes(x) && !/^(Jā|Nē)(?=[,.;\s]|$)/.test(x.a)));
-  const izlase = jaukt([...jauni, ...[...gruti, ...parejie].slice(0, n - jauni.length)]);
+  const gruti = shuffle(visiJ.filter(navAcimredzams));
+  const parejie = shuffle(visiJ.filter((x) => !gruti.includes(x) && !/^(Jā|Nē)(?=[,.;\s]|$)/.test(x.a)));
+  const izlase = shuffle([...jauni, ...[...gruti, ...parejie].slice(0, n - jauni.length)]);
   root.innerHTML =
     `<div class="crumbs"><a href="/eksameni">Eksāmeni</a> / <a href="/eksameni/${nr}">${kl}</a></div>` +
     `<div class="page-head"><h1>${esc(virsraksts)}</h1><p class="muted">${izlase.length} jautājumi. Formulas nav dotas, skaitļi katrā mēģinājumā citi, katrai skaitliskai atbildei viens mēģinājums.</p><div id="eks-josla"></div></div>` +
@@ -151,7 +146,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
       .join('')}</ol><div id="eks-rez"></div></article>`;
 
   const el = root.querySelector<HTMLElement>('.kurss-teksts')!;
-  viktorina(el, [], 1); // eksāmenā skaitliskai atbildei viens mēģinājums
+  viktorina(el, 1); // eksāmenā skaitliskai atbildei viens mēģinājums
   el.querySelector('.pasparb')?.remove();
   const josla = root.querySelector<HTMLElement>('#eks-josla')!;
   const vajag = Math.ceil((izlase.length * BOSA_PROC) / 100);

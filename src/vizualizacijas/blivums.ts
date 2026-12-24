@@ -30,7 +30,7 @@ const sim: SimDef<{ t: number }> = {
     st.t += dt;
   },
   isIdle: (st) => st.t > 3,
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
     const [nos, rho, kr] = VIELAS[p.viela];
     const m = rho * p.V;
     // svirsvari: pa kreisi viela, pa labi tāds pats tilpums ūdens

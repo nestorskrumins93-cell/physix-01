@@ -8,7 +8,7 @@ type Sablons = [temats: string, gen: () => Uzd];
 
 const r = (no: number, lidz: number, solis = 1) => no + Math.floor(Math.random() * (Math.round((lidz - no) / solis) + 1)) * solis;
 /** Skaitlis latviski: 3 zīmīgie cipari, komats. */
-export const sk = (x: number, z = 3) => String(+x.toPrecision(z)).replace('.', ',');
+const sk = (x: number, z = 3) => String(+x.toPrecision(z)).replace('.', ',');
 /** Ļoti lieli vai mazi skaitļi formā a·10ⁿ. */
 const zin = (x: number) => {
   const e = Math.floor(Math.log10(Math.abs(x)));
@@ -16,7 +16,7 @@ const zin = (x: number) => {
 };
 const G = 9.8;
 
-export const SABLONI: Sablons[] = [
+const SABLONI: Sablons[] = [
   // ---------- 8. klase ----------
   [
     '8.1',

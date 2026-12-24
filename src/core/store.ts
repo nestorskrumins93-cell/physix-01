@@ -1,4 +1,4 @@
-import type { AchievementDef, Palette, StoreState } from '../types';
+import type { AchievementDef, CleanupFn, Palette, StoreState } from '../types';
 
 const KEY = 'fizikalv:v2';
 
@@ -14,7 +14,6 @@ const defaults = (): StoreState => ({
   zvaigznes: {},
   klusums: false,
   piezimes: {},
-  visited: [],
   lastTopic: null,
   lastStep: 0,
   solved: 0,
@@ -23,7 +22,6 @@ const defaults = (): StoreState => ({
   lastDay: '',
   xpLog: {},
   history: [],
-  tags: {},
   flags: {},
   daily: {},
   ach: [],
@@ -36,7 +34,7 @@ const defaults = (): StoreState => ({
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-export const dayKey = (d: Date = new Date()): string =>
+const dayKey = (d: Date = new Date()): string =>
   `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
 // Līdz 2026-12 nodarbības un eksāmeni glabājās atsevišķās atslēgās – vienreiz pārceļ uz kopējo stāvokli.
@@ -78,8 +76,7 @@ let state: StoreState = loadState();
 let achievementsList: AchievementDef[] = [];
 let onSaveHook: (() => void) | null = null;
 let refreshSideHook: (() => void) | null = null;
-let cachedPalette: Palette | null = null;
-let cachedPaletteTheme: string | null = null;
+let palete: { theme: string; krasas: Palette } | null = null;
 
 export function setAchievementsProvider(list: AchievementDef[]): void {
   achievementsList = list;
@@ -97,17 +94,12 @@ export function refreshSide(): void {
   refreshSideHook?.();
 }
 
-export function invalidatePalette(): void {
-  cachedPalette = null;
-  cachedPaletteTheme = null;
-}
-
 export function getPalette(): Palette {
   const theme = document.documentElement.dataset.theme || 'dark';
-  if (cachedPalette && cachedPaletteTheme === theme) return cachedPalette;
+  if (palete?.theme === theme) return palete.krasas;
   const cs = getComputedStyle(document.documentElement);
   const g = (name: string) => cs.getPropertyValue(name).trim();
-  cachedPalette = {
+  const krasas = {
     text: g('--text'),
     muted: g('--muted'),
     accent: g('--accent'),
@@ -118,8 +110,8 @@ export function getPalette(): Palette {
     warn: g('--warn'),
     border: g('--border-strong'),
   };
-  cachedPaletteTheme = theme;
-  return cachedPalette;
+  palete = { theme, krasas };
+  return krasas;
 }
 
 function writeStorage(): void {
@@ -180,17 +172,9 @@ export const store = {
     }
     return true;
   },
-  recordTag(tag: string | undefined, ok: boolean): void {
-    if (!tag) return;
-    const t = state.tags[tag] || { ok: 0, total: 0 };
-    t.total++;
-    if (ok) t.ok++;
-    state.tags[tag] = t;
-    writeStorage();
-  },
-  visit(entry: { route: string; title: string }): void {
-    document.title = `${entry.title} – Physix`;
-    state.visited = [entry].concat(state.visited.filter((v) => v.route !== entry.route)).slice(0, 5);
+  /** Atvērta lapa: nosaukums pārlūkā un dienu sērija. */
+  visit(title: string): void {
+    document.title = `${title} – Physix`;
     store.touchDay();
     writeStorage();
   },
@@ -219,6 +203,19 @@ export const store = {
     state = defaults();
   },
 };
+
+/** Palaiž skatu, kad tas ielādēts; ja lapa pirms tam aizvērta – vairs nepalaiž. */
+export function velak(ielade: () => Promise<() => CleanupFn | void>): CleanupFn {
+  let atcelts = false;
+  let tirit: CleanupFn | void;
+  void ielade().then((sakt) => {
+    if (!atcelts) tirit = sakt();
+  });
+  return () => {
+    atcelts = true;
+    tirit?.();
+  };
+}
 
 // Navigācija bez lapas pārlādes (History API)
 export function iet(cels: string): void {
@@ -297,6 +294,9 @@ export function fmt(x: number): string {
     : String(parseFloat(x.toPrecision(6)));
   return t.replace('.', ',');
 }
+
+/** Skaitlis ar z zīmīgajiem cipariem. */
+export const sk = (x: number, z = 4): string => fmt(+x.toPrecision(z));
 
 export function parseNum(str: string): number {
   // der arī 1,6e-19 un 1,6*10^-19

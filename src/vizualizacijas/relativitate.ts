@@ -19,7 +19,7 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt;
   },
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, _W, _H, p, st, c: Palette) {
     const g = gamma(p.v / 100);
     // divi pulksteņi: miera stāvoklī un kosmosa kuģī
     const pulk = (x: number, y: number, t: number, nos: string) => {

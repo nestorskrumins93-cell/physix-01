@@ -26,7 +26,7 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt;
   },
-  draw(ctx, W, H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
     const izv = PARADIBAS.find(([k]) => k === p.par)![2];
     const w = (W - 24) / 5;
     JOMAS.forEach((nos, i) => {
