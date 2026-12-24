@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import { KURSI } from './src/data/kursi-saraksts';
 
 export default defineConfig(() => {
   return {
@@ -28,28 +29,61 @@ export default defineConfig(() => {
         },
       },
       {
-        // sitemap.xml no kursu failiem un simulācijām, lai Google atrod visas lapas
-        name: 'sitemap',
+        // katrai lapai savs HTML (nosaukums, apraksts, canonical), 404.html un sitemap.xml
+        name: 'lapas',
         apply: 'build',
         closeBundle(): void {
           const lasit = (f: string) => fs.readFileSync(path.resolve(__dirname, f), 'utf8');
-          const celi = ['/', '/kurss', '/simulacijas', '/eksameni', '/noteikumi', '/privatums', '/sikdatnes'];
-          for (const f of fs.readdirSync(path.resolve(__dirname, 'src/kursi')).sort()) {
-            const id = f.replace(/\.md$/, '');
-            const skaits = (lasit(`src/kursi/${f}`).match(/\n### /g) || []).length;
-            celi.push(`/kurss/${id}`, ...Array.from({ length: skaits }, (_, j) => `/kurss/${id}/${j}`));
+          const rakstit = (f: string, s: string) => {
+            const cels = path.join(__dirname, 'dist', f);
+            fs.mkdirSync(path.dirname(cels), { recursive: true });
+            fs.writeFileSync(cels, s);
+          };
+          const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+          const veidne = lasit('dist/index.html');
+          const lapa = (cels: string, nos: string, apraksts?: string) => {
+            let h = veidne
+              .replace(/<title>.*?<\/title>/, () => `<title>${esc(nos)} – Physix</title>`)
+              .replace(/(property="og:title" content=")[^"]*/, (_, a) => `${a}${esc(nos)} – Physix`)
+              .replace(/((?:property="og:url" content|rel="canonical" href)=")[^"]*/g, (_, a) => `${a}https://physixlv.com${cels}`);
+            if (apraksts) h = h.replace(/((?:name="|property="og:)description" content=")[^"]*/g, (_, a) => a + esc(apraksts));
+            rakstit(`${cels}/index.html`, h);
+          };
+
+          // [ceļš, nosaukums, apraksts]
+          const publiskas: [string, string, string?][] = [
+            ['/kurss', 'Nodarbības', 'Visa fizikas programma 8.–12. klasei: teorija, simulācijas un pašpārbaude.'],
+            ['/simulacijas', 'Simulācijas', 'Interaktīvas fizikas simulācijas: maini parametrus un redzi rezultātu uzreiz.'],
+            ['/formulas', 'Formulas', 'Fizikas formulu lapa ar saitēm uz nodarbībām.'],
+            ['/eksameni', 'Eksāmeni', 'Klases eksāmeni un temata pārbaudes darbi fizikā 8.–12. klasei.'],
+            ['/abonements', 'Physix Pro'],
+            ['/noteikumi', 'Lietošanas noteikumi'],
+            ['/privatums', 'Privātuma politika'],
+            ['/sikdatnes', 'Sīkdatņu un vietējās krātuves politika'],
+          ];
+          for (const [id, klase, nos] of KURSI) {
+            const nr = klase.replace('. klase', '');
+            publiskas.push([`/kurss/${id}`, `${id} ${nos}`, `${klase}: ${nos} Nodarbības ar teoriju, simulācijām un pašpārbaudi.`]);
+            lasit(`src/kursi/${id}.md`).split(/\n### /).slice(1).forEach((n, j) => {
+              const merkis = n.match(/\*\*Mērķis\.\*\*\s*(.+)/)?.[1].replace(/[*$\\]/g, '');
+              publiskas.push([`/kurss/${id}/${j}`, n.split('\n')[0].trim(), merkis]);
+            });
+            lapa(`/eksameni/${nr}`, `Eksāmeni: ${klase}`);
+            lapa(`/eksameni/${nr}/visi`, `${klase}: klases eksāmens`);
+            lapa(`/eksameni/${nr}/${id}`, `${id} ${nos}: pārbaudes darbs`);
           }
-          const simId = [...lasit('src/modules/sims.ts').matchAll(/^ {4}id: '([\w-]+)'/gm)].map((m) => m[1]);
-          for (const f of fs.readdirSync(path.resolve(__dirname, 'src/simulacijas'))) {
-            const m = lasit(`src/simulacijas/${f}`).match(/^ {2}id: '([\w-]+)'/m);
-            if (m) simId.push(m[1]);
-          }
-          celi.push(...simId.map((id) => `/simulacijas/${id}`));
-          const xml = celi.map((c) => `  <url><loc>https://physixlv.com${c}</loc></url>`).join('\n');
-          fs.writeFileSync(
-            path.resolve(__dirname, 'dist/sitemap.xml'),
-            `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`,
-          );
+          const simFaili = ['src/modules/sims.ts', 'src/lessons/lesson2.ts', ...fs.readdirSync('src/simulacijas').map((f) => `src/simulacijas/${f}`)];
+          for (const f of simFaili)
+            for (const [, id, nos, apr] of lasit(f).matchAll(/^ {2,4}id: '([\w-]+)',\n.*icon.*\n\s+title: '(.+)',\n\s+desc:\s+'(.+)',/gm))
+              publiskas.push([`/simulacijas/${id}`, `Simulācija: ${nos}`, apr]);
+
+          publiskas.forEach((l) => lapa(...l));
+          for (const [c, nos] of [['konts', 'Konts'], ['profils', 'Mans profils'], ['sasniegumi', 'Sasniegumi'], ['admin', 'Administrators'],
+            ['temas', 'Nodarbības'], ['skolotajs', 'Nodarbības'], ['uzdevumi', 'Eksāmeni'], ['simulacijas/mainstrava', 'Simulācija']])
+            lapa(`/${c}`, nos);
+          rakstit('404.html', veidne.replace(/<title>.*?<\/title>/, '<title>Lapa nav atrasta – Physix</title>'));
+          const xml = ['/', ...publiskas.map((l) => l[0])].map((c) => `  <url><loc>https://physixlv.com${c}</loc></url>`).join('\n');
+          rakstit('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xml}\n</urlset>\n`);
         },
       },
     ],

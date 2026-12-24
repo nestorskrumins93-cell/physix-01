@@ -14,44 +14,14 @@ import { KURSI } from '../data/kursi-saraksts';
 
 export { KURSI };
 
-/* ---------- Progress (pārlūka krātuvē) ---------- */
-const PROG = 'physix-kursi';
-// ielikta jauna nodarbība: [versija, temats, no kura indeksa vecie pabīdās par vienu]
-const PARBIDES: [string, string, number][] = [
-  ['v2', '8.1', 5], // Skaitļa normālforma
-  ['v3', '8.5', 5], // Pārvietojums un paātrinājums
-  ['v3', '8.7', 7], // Svira
-  ['v3', '9.6', 5], // Zvaigznāji
-];
-function lasa(): string[] {
-  try {
-    let p: string[] = JSON.parse(localStorage.getItem(PROG) || '[]');
-    for (const v of new Set(PARBIDES.map((x) => x[0]))) {
-      if (localStorage.getItem(`${PROG}-${v}`)) continue;
-      for (const [, id, no] of PARBIDES.filter((x) => x[0] === v)) {
-        p = p.map((k) => {
-          const [kid, nr] = k.split('/');
-          return kid === id && +nr >= no ? `${id}/${+nr + 1}` : k;
-        });
-      }
-      localStorage.setItem(PROG, JSON.stringify(p));
-      localStorage.setItem(`${PROG}-${v}`, '1');
-    }
-    return p;
-  } catch {
-    return [];
-  }
-}
+/* ---------- Progress ---------- */
 function pabeigt(key: string): void {
-  const p = lasa();
-  if (!p.includes(key)) p.push(key);
-  try {
-    localStorage.setItem(PROG, JSON.stringify(p));
-  } catch {
-    // krātuve nav pieejama
-  }
+  const { kursi } = store.get();
+  if (kursi.includes(key)) return toast('Nodarbība pabeigta');
+  kursi.push(key);
+  store.addXP(10, 'nodarbība pabeigta');
 }
-const cikPabeigts = (id: string): number => lasa().filter((k) => k.startsWith(id + '/')).length;
+const cikPabeigts = (id: string): number => store.get().kursi.filter((k) => k.startsWith(id + '/')).length;
 const josla = (dalis: number) => `<div class="bar"><i style="width:${Math.round(dalis * 100)}%"></i></div>`;
 
 /* ---------- Markdown ---------- */
@@ -733,7 +703,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
       ),
     ];
     const pool = [...new Set([...md.matchAll(/\(([^()]{1,120})\.\)/g)].map((m) => m[1]).filter((x) => !/\d/.test(x)))];
-    const prog = lasa();
+    const prog = store.get().kursi;
     const i = nr === undefined ? -1 : +nr;
     const n = nodarbibas[i];
     const virsr = `<div class="crumbs"><a href="/kurss">Nodarbības</a> / <a href="/kurss/${id}">${id} ${esc(kurss[2])}</a></div>`;
@@ -780,7 +750,6 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     interaktivs(root.querySelector('.kurss-teksts')!, pool, terms, n.nos + '\n' + n.md, () => (pabeigtPoga.hidden = false));
     root.querySelector<HTMLButtonElement>('#pabeigt')!.onclick = () => {
       pabeigt(`${id}/${i}`);
-      toast('Nodarbība pabeigta');
       iet(i < nodarbibas.length - 1 ? `/kurss/${id}/${i + 1}` : `/kurss/${id}`);
     };
   });

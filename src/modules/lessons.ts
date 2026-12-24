@@ -4,35 +4,9 @@ import { standardTopics } from '../lessons/catalogLessons';
 import { lesson1Topic } from '../lessons/lesson1';
 import { lesson2Topic } from '../lessons/lesson2';
 import { isStepLocked, renderPaywallGate } from './paywall';
-import type { CleanupFn, SchoolClass, TopicDef } from '../types';
-
-export const CLASS_SECTIONS: { id: SchoolClass; slug: string; desc: string }[] = [
-  {
-    id: '8. klase',
-    slug: '8',
-    desc: 'Fizikas pamati, mērījumi, siltuma parādības, elektriskās ķēdes un optika.',
-  },
-  {
-    id: '9. klase',
-    slug: '9',
-    desc: 'Mehānika: kustība, paātrinājums, Ņūtona likumi, darbs, enerģija un jauda.',
-  },
-  {
-    id: '10.–12. klase',
-    slug: '10-12',
-    desc: 'Ideāla gāze, svārstības, mehāniskie viļņi, skaņa un elektromagnētisms.',
-  },
-];
-
-export function classSlug(klase: SchoolClass): string {
-  return CLASS_SECTIONS.find((c) => c.id === klase)?.slug || '';
-}
+import type { CleanupFn, TopicDef } from '../types';
 
 export const topics: TopicDef[] = [lesson1Topic, lesson2Topic, ...standardTopics].sort((a, b) => a.no - b.no);
-
-export const comingSoon: { title: string; klase: SchoolClass }[] = [
-  { title: 'Atomu un kodolfizika', klase: '10.–12. klase' },
-];
 
 export function topicProgress(t: TopicDef): number {
   const seen = store.get().lessonSeen[t.id] || {};

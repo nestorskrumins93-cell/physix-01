@@ -1,9 +1,8 @@
 import 'dotenv/config';
 import express from 'express';
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleGetMyPremium, handleGrantPremium, handleListUsers, handleRevokePremium } from './api/_lib/adminPremium.ts';
+import { handleGrantPremium, handleListUsers, handleRevokePremium } from './api/_lib/adminPremium.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -12,11 +11,6 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 async function startServer(): Promise<void> {
   const app = express();
   app.use(express.json({ limit: '32kb' }));
-
-  app.get('/api/me/premium', async (req, res) => {
-    const result = await handleGetMyPremium(req.headers);
-    res.status(result.status).json(result.body);
-  });
 
   app.get('/api/admin/users', async (req, res) => {
     const result = await handleListUsers(req.headers);
@@ -44,14 +38,13 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      const indexFile = path.join(distDir, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
-      } else {
-        res.status(404).send('Not built');
-      }
+    app.use(express.static(distDir, { redirect: false }));
+    // katrai lapai būvējumā ir sava index.html; pārējās ir 404
+    app.get('*', (req, res) => {
+      const lapa = req.path.startsWith('/tema/') ? 'index.html' : path.posix.join(req.path, 'index.html');
+      res.sendFile(lapa, { root: distDir }, (err) => {
+        if (err && !res.headersSent) res.status(404).sendFile('404.html', { root: distDir });
+      });
     });
   }
 
