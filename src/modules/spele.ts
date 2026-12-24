@@ -1,7 +1,7 @@
 // Spēles noteikumi un izskats: zvaigznes, kroņi, planētas, skaņas un finiša ekrāns
 import { icon } from '../core/icons';
 import { createRng, esc, hashStr, iet, store } from '../core/store';
-import { KURSI } from '../data/kursi-saraksts';
+import { type Joma, JOMAS, KURSI } from '../data/kursi-saraksts';
 
 /* ---------- Noteikumi ---------- */
 const XP = [0, 10, 15, 20];
@@ -117,30 +117,50 @@ export function limenaJosla(): string {
 }
 
 /* ---------- Planētas ---------- */
-// temati, gaišā, pamata un tumšā krāsa
-const KRASAS: [string, string, string, string][] = [
-  ['8.4 9.1 10.1 10.2 10.3', '#ffc067', '#f0602c', '#7a1526'], // siltums un gāzes
-  ['8.2 11.6', '#8ff5dc', '#19a99a', '#0b3f5e'], // skaņa un viļņi
-  ['8.3 9.5 12.2 12.3 12.4 12.5 12.6', '#fff3a8', '#f2b61f', '#a3441a'], // gaisma
-  ['9.2 9.3 10.4 10.5 10.6 12.1 P.2', '#a5ecff', '#2a92f5', '#1c2f9c'], // elektrība
-  ['9.4 10.7', '#ffb0c4', '#e23d6d', '#5a1470'], // magnētisms
-  ['8.1 9.6 12.7 12.8 12.9 P.3', '#dcc0ff', '#8d4fe8', '#35157f'], // Visums un atoms
-  ['', '#c9f59b', '#46b45c', '#124f55'], // kustība un spēki
-];
 let planetasNr = 0;
+const liela = (n: number, a: number, b: number) => (a + n * (b - a)).toFixed(1);
 
-/** Temata planēta (SVG). Zīmējums atkarīgs tikai no temata numura; seja – bosam un finišam. */
+/** Virsmas raksts katrai jomai, lai to atšķirtu arī bez krāsas; r – temata nejaušie skaitļi. */
+const RAKSTI: Record<Joma, (r: () => number, gaisa: string, tumsa: string) => string> = {
+  // krāteri
+  M: (r, g, t) =>
+    Array.from({ length: 8 }, () => `<circle cx="${liela(r(), -40, 40)}" cy="${liela(r(), -40, 40)}" r="${liela(r(), 3, 12)}" fill="${r() < 0.4 ? g : t}"/>`).join(''),
+  // lavas viļņi
+  S: (r, g, t) =>
+    [-34, -19, -4, 11, 26, 38]
+      .map((y, i) => `<path d="M${liela(r(), -70, -50)} ${y}q12-${liela(r(), 5, 14)} 25 0t25 0 25 0 25 0 25 0" fill="none" stroke="${i % 2 ? g : t}" stroke-width="${liela(r(), 3, 8)}"/>`)
+      .join(''),
+  // zibeņi
+  E: (r, g, t) =>
+    [-30, 0, 30]
+      .map((x) => {
+        const d = `M${liela(r(), x - 8, x + 8)}-46l-9 27 12 3-11 25 13 4-10 34`;
+        return `<path d="${d}" fill="none" stroke="${t}" stroke-width="9"/><path d="${d}" fill="none" stroke="${g}" stroke-width="3"/>`;
+      })
+      .join(''),
+  // viļņu frontes
+  O: (r, g, t) => {
+    const x = r() < 0.5 ? -44 : 44,
+      y = liela(r(), -30, 30);
+    return [12, 26, 40, 54, 68, 82].map((R, i) => `<circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${i % 2 ? g : t}" stroke-width="5"/>`).join('');
+  },
+  // elektronu orbītas
+  A: (r, g, t) => {
+    const a = r() * 60;
+    return (
+      [0, 60, 120].map((d) => `<ellipse rx="39" ry="13" transform="rotate(${(a + d).toFixed(0)})" fill="none" stroke="${g}" stroke-width="2.5"/>`).join('') +
+      Array.from({ length: 7 }, () => `<circle cx="${liela(r(), -36, 36)}" cy="${liela(r(), -36, 36)}" r="${liela(r(), 2, 5)}" fill="${t}"/>`).join('')
+    );
+  },
+};
+
+/** Temata planēta (SVG): krāsa un raksts – fizikas joma, gredzens – temata 2. daļa; seja – bosam un finišam (bez gredzena). */
 export function planeta(id: string, izm: number, seja: '' | 'dusmigs' | 'priecigs' = ''): string {
-  const [, gaisa, pamata, tumsa] = KRASAS.find(([t]) => t.split(' ').includes(id)) ?? KRASAS.at(-1)!;
-  const r = createRng(hashStr(id));
+  const [, , , , joma, turpina] = KURSI.find((k) => k[0] === id)!;
+  const [, , gaisa, pamata, tumsa] = JOMAS[joma];
   const n = ++planetasNr;
-  const joslas = r() < 0.5;
-  const raksts = Array.from({ length: joslas ? 5 : 8 }, () =>
-    joslas
-      ? `<ellipse cx="${r() * 30 - 15}" cy="${r() * 80 - 40}" rx="${30 + r() * 30}" ry="${2 + r() * 5}" fill="${r() < 0.5 ? gaisa : tumsa}" opacity=".45"/>`
-      : `<circle cx="${r() * 80 - 40}" cy="${r() * 80 - 40}" r="${3 + r() * 9}" fill="${r() < 0.4 ? gaisa : tumsa}" opacity=".4"/>`,
-  ).join('');
-  const gredzens = r() < 0.4 && !seja;
+  const raksts = `<g opacity=".5">${RAKSTI[joma](createRng(hashStr(id)), gaisa, tumsa)}</g>`;
+  const gredzens = turpina && !seja;
   const loks = (d: string) => `<path d="${d}" fill="none" stroke="${gaisa}" stroke-width="5" opacity=".75" transform="rotate(-18)"/>`;
   const acis =
     seja &&
