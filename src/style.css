@@ -941,6 +941,30 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 .planetas a:hover .planeta { transform: scale(1.12) rotate(-6deg); }
 .orbita .kronis { position: absolute; top: -8px; }
 
+/* infografika: ko nozīmē planētas */
+.apzimejumi { margin: 0 0 26px; padding: 22px 24px; border: 1px solid var(--border); border-radius: 22px; background: rgba(5, 4, 20, .55); }
+.apzimejumi h2 { font-size: 1.3rem; margin-bottom: 2px; }
+.jomas { display: grid; grid-template-columns: repeat(auto-fit, minmax(158px, 1fr)); gap: 8px; }
+.jomas button {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 8px; border-radius: 14px; border: 2px solid transparent;
+  background: none; color: var(--text); font: inherit; line-height: 1.3; cursor: pointer;
+}
+.jomas button:hover { background: var(--panel); }
+.jomas button[aria-pressed="true"] { border-color: #ffd23e; background: var(--panel); }
+.jomas b { font-size: 1.05rem; }
+.jomas span { font-size: .88rem; color: var(--muted); }
+.jomas small { font-size: .84rem; }
+.apzimejumi ul { list-style: none; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 20px; }
+.apzimejumi li { display: flex; align-items: center; gap: 12px; font-size: .9rem; line-height: 1.35; color: var(--muted); }
+.apzimejumi li > span { flex: 0 0 82px; display: inline-flex; align-items: center; justify-content: center; }
+.apzimejumi li p { margin: 0; }
+.apzimejumi li b { display: block; color: var(--text); font-size: .95rem; }
+.loks { fill: none; stroke: var(--border-strong); stroke-width: 5; transform: rotate(-90deg); }
+.loks .gaita { stroke: #ffd23e; stroke-width: 9; }
+.planetas a { transition: opacity .2s; }
+.planetas .blava { opacity: .16; }
+.planetas em { font-style: normal; font-size: .84rem; color: var(--accent); }
+
 /* temata karte */
 .temats { display: flex; align-items: center; gap: 28px; max-width: 860px; margin: 0 auto 12px; }
 .temats .planeta { flex: none; }
@@ -1040,8 +1064,12 @@ body:has(.spele) .cookie-banner { left: 20px; }
   .temats { flex-direction: column; text-align: center; gap: 6px; }
   .temats .planeta { width: 130px; height: 130px; }
   .temats .skaits { justify-content: center; }
-  .orbita { width: 116px; height: 116px; }
-  .orbita .planeta { width: 90px; height: 90px; }
+  .orbita { zoom: .87; }
+  .apzimejumi { padding: 16px 14px; }
+  .jomas { grid-template-columns: 1fr; gap: 2px; }
+  .jomas button { display: grid; grid-template-columns: 52px 1fr; column-gap: 12px; text-align: left; justify-items: start; padding: 4px; }
+  .jomas .planeta { width: 52px; height: 52px; grid-row: 1 / 3; }
+  .jomas span { display: none; }
   .uzraksts { font-size: .9rem; }
   .vadiba .btn { flex: 1; }
 }
