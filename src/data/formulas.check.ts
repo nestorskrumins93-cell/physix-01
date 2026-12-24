@@ -51,4 +51,5 @@ vienads(atrisini(f('I = \\frac{\\mathcal{E}}'), 3, [4, 10, 5, _]), []); // iekš
 vienads(atrisini(f('F_\\text{b}'), 1, [0, _, 0]), []); // der jebkura vērtība
 vienads(atrisini(f('A = Fs'), 3, [-10, 10, 2, _]), [120]);
 vienads(atrisini(f('D =', 1), 1, [0.1, _, 0.05]), [-0.1]); // lupa: šķietams attēls
+vienads(atrisini(f('Z ='), 2, [Math.hypot(4, 0.02), 4, _, 7.4]), [7.38, 7.42]); // divas ļoti tuvas saknes
 console.log(`${FORMULAS.length} formulas, ${aprekini} aprēķini kārtībā`);

@@ -297,36 +297,43 @@ export function atrisini(a: Aprekins, nr: number, x: number[]): number[] {
   const saknes: number[] = mv !== '°' && abs(g(0)) <= 1e-12 * abs(x[0]) ? [0] : [];
   const mazs = saknes.length ? 1e-12 * Math.max(...x.filter(isFinite).map(abs)) : 0;
 
+  // starp p un q funkcija maina zīmi: dala uz pusēm, līdz atrod nulli
+  const nulle = (p: number, q: number) => {
+    const [gp, lielakais] = [g(p), Math.max(abs(g(p)), abs(g(q)))];
+    let u = p;
+    for (let j = 0; j < 60; j++) {
+      u = (p + q) / 2;
+      if (g(u) * gp > 0) p = u;
+      else q = u;
+    }
+    if (abs(g(u)) < 1e-6 * lielakais) saknes.push(u); // citādi tā ir dalīšana ar nulli, nevis sakne
+  };
+
   for (const r of rezgis) {
     const y = r.map(g);
     for (let i = 0; i < r.length; i++) {
-      let [p, q] = [r[i], r[i + 1]];
-      let u = NaN;
-      const lielakais = Math.max(abs(y[i]), abs(y[i + 1]));
-      if (y[i] === 0) u = p;
-      else if (y[i] * y[i + 1] < 0) {
-        for (let j = 0; j < 60; j++) {
-          u = (p + q) / 2;
-          if (g(u) * y[i] > 0) p = u;
-          else q = u;
-        }
-        if (!(abs(g(u)) < 1e-6 * lielakais)) continue; // dalīšana ar nulli, nevis sakne
-      } else if (i && y[i] * y[i - 1] > 0 && y[i] * y[i + 1] > 0 && abs(y[i]) < abs(y[i - 1]) && abs(y[i]) <= abs(y[i + 1])) {
-        // pieskaras nullei, bet nešķērso, piem. ķermenis augstākajā punktā
-        p = r[i - 1];
+      if (y[i] === 0) saknes.push(r[i]);
+      else if (y[i] * y[i + 1] < 0) nulle(r[i], r[i + 1]);
+      else if (y[i] * y[i - 1] > 0 && y[i] * y[i + 1] > 0 && abs(y[i]) < abs(y[i - 1]) && abs(y[i]) <= abs(y[i + 1])) {
+        // tuvojas nullei un atkal attālinās: vai nu tikai pieskaras (ķermenis augstākajā punktā), vai šķērso divreiz
+        const z = Math.sign(y[i]);
+        let [p, q] = [r[i - 1], r[i + 1]];
         for (let j = 0; j < 100; j++) {
           const [b, c] = [p + (q - p) / 3, q - (q - p) / 3];
-          if (abs(g(b)) < abs(g(c))) q = c;
+          if (z * g(b) < z * g(c)) q = c;
           else p = b;
         }
-        u = (p + q) / 2;
-        if (!(abs(g(u)) < 1e-9 * Math.max(lielakais, abs(y[i - 1])))) continue;
-      } else continue;
-      if (abs(u) > mazs) saknes.push(u);
+        if (abs(g(p)) < 1e-11 * abs(y[i - 1])) saknes.push(p);
+        else if (z * g(p) < 0) {
+          nulle(r[i - 1], p);
+          nulle(p, r[i + 1]);
+        }
+      }
     }
   }
-  if (periodisks) return saknes.slice(0, 1);
-  return saknes.length > 4 ? [] : saknes; // der jebkura vērtība, piem. 0 = μ · 0
+  const der = saknes.filter((u) => !u || abs(u) > mazs);
+  if (periodisks) return der.slice(0, 1);
+  return der.length > 4 ? [] : der; // der jebkura vērtība, piem. 0 = μ · 0
 }
 
 export const nodarbibasNos = (cels: string): string => {
