@@ -69,7 +69,8 @@ export const LIELUMI: Record<string, [string, string, string, number?]> = {
   /* Kļūdas */
   rk: ['r', 'relatīvā kļūda (daļa no 1)', ''], dxk: ['\\Delta x', 'absolūtā kļūda', ''], xvid: ['x_\\text{vid}', 'vidējā vērtība', ''], y: ['y', 'rezultāts', ''], dy: ['\\Delta y', 'rezultāta absolūtā kļūda', ''],
   ka: ['a', 'lielums a', ''], kb: ['b', 'lielums b', ''], kc: ['c', 'lielums c', ''], da: ['\\Delta a', 'lieluma a kļūda', ''], db: ['\\Delta b', 'lieluma b kļūda', ''], dc: ['\\Delta c', 'lieluma c kļūda', ''], beta: ['\\beta', 'pakāpe', ''],
-  /* Ārpus formulu lapas */
+  /* Tikai 2008. gada lapā */
+  cels: ['l', 'ceļš', 'm'], nrel: ['n', 'relatīvais laušanas koeficients', ''], ktr: ['k', 'transformācijas koeficients', ''],
   v1g: ['v_1', 'gaismas ātrums 1. vidē', 'm/s'], v2g: ['v_2', 'gaismas ātrums 2. vidē', 'm/s'], epl: ['\\varepsilon', 'relatīvais pagarinājums', ''], ekv: ['k', 'elektroķīmiskais ekvivalents', 'kg/C'],
   PlJ: ['\\Phi', 'starojuma plūsma', 'W'], Mmag: ['M_\\text{m}', 'maksimālais spēka moments', 'N·m'], Am: ['A', 'masas skaitlis', ''], Zp: ['Z', 'protonu skaits', ''], Nn: ['N', 'neitronu skaits', ''],
 };
@@ -79,7 +80,7 @@ export const SADALAS: [string, string, number][] = [ // [nodaļa, apakšnodaļa,
   ['Siltumfizika', 'Vielas uzbūve, gāzu likumi', 1], ['Siltumfizika', 'Termodinamikas likumi, siltuma pārnese', 1], ['Siltumfizika', 'Vielas īpašības, fāžu pārejas', 1],
   ['Elektromagnētisms', 'Elektriskais lauks, kapacitāte', 2], ['Elektromagnētisms', 'Līdzstrāva', 2], ['Elektromagnētisms', 'Magnētiskais lauks, elektromagnētiskā indukcija, maiņstrāva', 2],
   ['Optika', 'Ģeometriskā optika', 3], ['Optika', 'Apgaismojums', 3], ['Optika', 'Viļņu optika', 3],
-  ['Modernā fizika', 'Kvanti, atoms un Visums', 4], ['Mērījumu kļūdu aprēķini', 'Absolūtā un relatīvā kļūda', 5], ['Papildus', 'Nav eksāmena formulu lapā', 5],
+  ['Modernā fizika', 'Kvanti, atoms un Visums', 4], ['Mērījumu kļūdu aprēķini', 'Absolūtā un relatīvā kļūda', 5], ['2008. gada formulu lapa', 'Kas nav 2026. gada lapā', 5],
 ];
 
 // Lielumi atdalīti ar atstarpi; pirmo aprēķina funkcija no pārējiem.
@@ -248,8 +249,15 @@ export const FORMULAS: Formula[] = [
   [14, 1, 'y = a \\pm b:\\ \\Delta y = \\Delta a + \\Delta b', '11.1/3', ['dy da db', (a, b) => a + b]],
   [14, 1, 'y = \\frac{ab}{c}:\\ \\frac{\\Delta y}{y} = \\frac{\\Delta a}{a} + \\frac{\\Delta b}{b} + \\frac{\\Delta c}{c}', '11.1/3', ['dy y da ka db kb dc kc', (y, da, a, db, b, dc, c) => y * (da / a + db / b + dc / c)]],
   [14, 1, 'y = a^\\beta:\\ \\frac{\\Delta y}{y} = |\\beta|\\frac{\\Delta a}{a}', '11.1/3', ['dy y beta~ da ka', (y, b, da, a) => (y * abs(b) * da) / a]],
-  /* Nav formulu lapā, bet ir nodarbībās */
-  [15, 1, '\\frac{\\sin\\alpha}{\\sin\\gamma} = \\frac{v_1}{v_2}', '12.3/1', ['v1g v2g alfk gam', (v, a, g) => (v * sin(a)) / sin(g)]],
+  /* 2008. gada formulu lapa: kas nav 2026. gada lapā */
+  [15, 1, 'v_\\text{vid} = \\frac{l}{\\Delta t}', '11.1/7', ['vvid cels dt', (l, t) => l / t]],
+  [15, 1, '\\omega = \\frac{\\varphi}{\\Delta t}', '11.2/12', ['w fi dt', (f, t) => f / t]],
+  [15, 1, 'x = x_\\text{m}\\cos\\omega t', '11.6/1', ['nov~ xm wf! t!', (x, w, t) => x * Math.cos(w * t)]],
+  [15, 1, 'pV = \\frac{m}{M}RT', '10.1/5', ['p m Mm R TK V', (m, M, R, T, V) => ((m / M) * R * T) / V]],
+  [15, 1, 'U = \\frac{3}{2}\\frac{m}{M}RT', '10.2/3', ['U m Mm R TK', (m, M, R, T) => 1.5 * (m / M) * R * T]],
+  [15, 1, 'i = I_\\text{m}\\sin\\omega t', '12.1/1', ['im~ Im wf! t!', (I, w, t) => I * Math.sin(w * t)]],
+  [15, 1, 'k = \\frac{N_1}{N_2} = \\frac{U_1}{U_2}', '12.1/7', ['ktr N1 N2', (a, b) => a / b], ['ktr U1 U2', (a, b) => a / b]],
+  [15, 1, '\\frac{\\sin\\alpha}{\\sin\\gamma} = \\frac{v_1}{v_2} = \\frac{n_2}{n_1} = n', '12.3/1', ['nrel alfk gam', (a, g) => sin(a) / sin(g)], ['nrel v1g v2g', (a, b) => a / b], ['nrel n2 n1', (a, b) => a / b]],
   [15, 1, '\\varepsilon = \\frac{\\Delta l}{l_0}', '11.3/9', ['epl dl l0', (d, l) => d / l]],
   [15, 1, 'M = m_0N_\\text{A}', '10.1/1', ['Mm m0 NA', (m, N) => m * N]],
   [15, 1, 'A = IUt', '10.5/6', ['A I Us t', (I, U, t) => I * U * t]],
@@ -258,6 +266,12 @@ export const FORMULAS: Formula[] = [
   [15, 1, '\\Phi = \\frac{W}{t}', '12.4/0', ['PlJ W t', (W, t) => W / t]],
   [15, 1, 'A = Z + N', '12.8/0', ['Am Zp Nn', (Z, N) => Z + N]],
 ];
+
+/* Apzīmējumu saraksts (2008. gada lapas 1. puse); nosaukumi un mērvienības – no LIELUMI */
+export const APZIMEJUMI = (
+  'TK Ea v mu cels rho A eps1 dr E C El q alfR eds ekv Zp W Fo f rel Fg2 Ig U ri imp XL L rhoe c Li lamK qs P cosf XC Wk x wf w ' +
+  'eta Gp alfT B Fl Am sig m Mm Nn D a fi s T Wp pot Re epl Q M pl F p Us k I Om V ktr n lam sigv'
+).split(' ').map((id) => LIELUMI[id]).sort((a, b) => a[1].localeCompare(b[1], 'lv'));
 
 /** Lieluma atslēga bez atzīmēm un tā apraksts. */
 export const lielumi = (a: Aprekins) =>

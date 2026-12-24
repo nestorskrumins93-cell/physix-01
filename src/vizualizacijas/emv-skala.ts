@@ -13,6 +13,14 @@ const JOSLAS: [string, number, number, string, string][] = [
   ['Rentgena', 1e-11, 1e-8, '#22d3ee', 'medicīnas uzņēmumi, bagāžas pārbaude'],
   ['Gamma', 1e-15, 1e-11, '#4ade80', 'radioterapija, kodolprocesi'],
 ];
+// kas ir apmēram tikpat liels, cik viļņa garums
+const IZMERI: [number, string][] = [
+  [4, 'Everests'], [2, 'debesskrāpis'], [0, 'cilvēks'], [-2, 'pirksts'], [-3, 'kniepadatas galviņa'], [-5, 'putekļi'], [-6, 'baktērija'], [-7, 'vīruss'], [-10, 'atoms'], [-14, 'atoma kodols'],
+];
+// vai Zemes atmosfēra laiž cauri viļņus, kas īsāki par norādīto garumu (m)
+const ATMOSFERA: [number, string][] = [
+  [3e-7, 'necaurlaidīga'], [1e-6, 'caurlaidīga (optiskais logs)'], [4e-5, 'daļēji caurlaidīga'], [1e-3, 'necaurlaidīga'], [1e-2, 'daļēji caurlaidīga'], [10, 'caurlaidīga (radio logs)'], [Infinity, 'necaurlaidīga'],
+];
 const josla = (lam: number) => JOSLAS.find(([, a, b]) => lam >= a && lam < b) ?? (lam >= 1e5 ? JOSLAS[0] : JOSLAS[6]);
 
 const sim: SimDef = {
@@ -66,6 +74,10 @@ const sim: SimDef = {
     text(ctx, '← garāki viļņi, mazāka enerģija', x0, H - 10, c.muted, 11);
     text(ctx, 'īsāki viļņi, lielāka enerģija →', W - 20, H - 10, c.muted, 11, 'right');
   },
-  read: (p) => [['Josla', josla(10 ** p.lg)[0]]],
+  read: (p) => [
+    ['Josla', josla(10 ** p.lg)[0]],
+    ['Līdzīgs izmērs', IZMERI.reduce((a, b) => (Math.abs(b[0] - p.lg) < Math.abs(a[0] - p.lg) ? b : a))[1]],
+    ['Atmosfēra', ATMOSFERA.find(([m]) => 10 ** p.lg < m)![1]],
+  ],
 };
 export default sim;
