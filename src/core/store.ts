@@ -243,6 +243,23 @@ const ESC_MAP: Record<string, string> = {
 export const esc = (x: unknown): string =>
   String(x).replace(/[&<>"']/g, (c) => ESC_MAP[c]);
 
+// bez garumzīmēm, atstarpēm un TeX zīmēm: "svarsts" atrod "svārsts", "f=mg" atrod "F = mg"
+const atslega = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}=+.,-]/gu, '');
+console.assert(atslega('Šķidruma  v_0²') === 'skidrumav02');
+
+export const mekletajs = (piemers: string): string =>
+  `<input type="text" class="meklet" placeholder="${esc(piemers)}" aria-label="Meklēt"><p class="muted" role="status"></p>`;
+
+/** Rāda tikai tos [data-meklet] elementus, kas atbilst meklētājam; tukšas sadaļas paslēpj CSS. */
+export function meklet(root: HTMLElement): void {
+  const lauks = $<HTMLInputElement>('.meklet', root)!;
+  lauks.oninput = () => {
+    const q = atslega(lauks.value);
+    $$('[data-meklet]', root).forEach((e) => (e.hidden = !atslega(e.dataset.meklet!).includes(q)));
+    lauks.nextElementSibling!.textContent = $('[data-meklet]:not([hidden])', root) ? '' : 'Nekas nav atrasts.';
+  };
+}
+
 export function shuffle<T>(arr: T[], rng: () => number = Math.random): T[] {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
