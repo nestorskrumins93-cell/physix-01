@@ -406,6 +406,18 @@ export function viktorina(el: HTMLElement, _pool: string[], meginajumiSkaitlim =
 /* ---------- Simulācija ar piemēru ---------- */
 // [atslēgvārdi, 'app' | PhET nosaukums, id, piemērs]
 const SIM: [RegExp, string, string, string][] = [
+  // papildus tēmas; tukšā rinda – tēmai nav piemērotas simulācijas
+  [/junga modul/i, 'hookes-law', '', 'Iestati atsperes stingumu 200 N/m un spēku 10 N: pagarinājums ir 5 cm. Dubulto stingumu. Kā mainās pagarinājums? (Samazinās 2 reizes.)'],
+  [/inerces moment|impulsa moment/i, '', '', ''],
+  [/daltona/i, 'app', 'gaze', 'Iestati hēliju un otru gāzi vienādā daudzumā un salīdzini parciālspiedienus. (Tie ir vienādi, un kopā dod maisījuma spiedienu.)'],
+  [
+    /kirhofa/i,
+    'app',
+    'circuit',
+    'Pieslēdz 12 V avotam paralēli 6 Ω un 12 Ω rezistoru. Zaros plūst 2 A un 1 A, no avota 3 A. Pārbaudi mezglu likumu ar ampērmetru.',
+  ],
+  [/atvasinājums/i, 'app', 'motion', 'Iestati v₀ = 5 m/s un a = 4 m/s². Pēc atvasinājuma v = 5 + 4t, tātad pēc 3 s ātrums ir 17 m/s. Pārbaudi.'],
+  [/integrālis/i, 'app', 'motion', 'Iestati v₀ = 0 un a = 2 m/s². Laukums zem ātruma grafika pēc 5 s ir 5 · 10 / 2 = 25 m. Salīdzini ar ceļu.'],
   // jaunās lietotnes simulācijas (src/simulacijas) – precīzākie atslēgvārdi pirmie
   [
     /gāzes darb|pirmais termodinamikas|adiabāt|izoproces|iekšējā enerģij/i,

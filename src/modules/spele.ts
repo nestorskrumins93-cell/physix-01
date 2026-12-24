@@ -122,9 +122,9 @@ const KRASAS: [string, string, string, string][] = [
   ['8.4 9.1 10.1 10.2 10.3', '#ffc067', '#f0602c', '#7a1526'], // siltums un gāzes
   ['8.2 11.6', '#8ff5dc', '#19a99a', '#0b3f5e'], // skaņa un viļņi
   ['8.3 9.5 12.2 12.3 12.4 12.5 12.6', '#fff3a8', '#f2b61f', '#a3441a'], // gaisma
-  ['9.2 9.3 10.4 10.5 10.6 12.1', '#a5ecff', '#2a92f5', '#1c2f9c'], // elektrība
+  ['9.2 9.3 10.4 10.5 10.6 12.1 P.2', '#a5ecff', '#2a92f5', '#1c2f9c'], // elektrība
   ['9.4 10.7', '#ffb0c4', '#e23d6d', '#5a1470'], // magnētisms
-  ['8.1 9.6 12.7 12.8 12.9', '#dcc0ff', '#8d4fe8', '#35157f'], // Visums un atoms
+  ['8.1 9.6 12.7 12.8 12.9 P.3', '#dcc0ff', '#8d4fe8', '#35157f'], // Visums un atoms
   ['', '#c9f59b', '#46b45c', '#124f55'], // kustība un spēki
 ];
 let planetasNr = 0;

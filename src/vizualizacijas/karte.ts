@@ -10,6 +10,13 @@ const faili = import.meta.glob<{ default: SimDef<any> }>(['./*.ts', '!./karte.ts
 const ielade = Object.fromEntries(Object.entries(faili).map(([cels, f]) => [cels.slice(2, -3), f]));
 
 export const KARTE: [RegExp, string, Record<string, any>?][] = [
+  // papildus tēmas – pirmās, jo to nosaukumos ir arī vispārīgāku rindu vārdi (inerce, blīvums, spriegums)
+  [/junga modul/i, 'atspere'],
+  [/inerces moment|impulsa moment/i, 'rinkis'],
+  [/strāvas blīvum/i, 'vaditspeja'],
+  [/kirhofa/i, 'circuit'],
+  [/vienlaicīgi notikum/i, 'relativitate'],
+  [/^\d+\. (atvasinājums|integrālis)/i, 'motion'],
   // 12. klase (tēmas ar savām vizualizācijām – pirmās, lai tās neaizēno vispārīgākas rindas)
   [/svārstību kontūr/i, 'lc-konturs'],
   [/maiņstrāvas iegūš|ģenerator|efektīv\S* vērtīb|momentān/i, 'generators'],
