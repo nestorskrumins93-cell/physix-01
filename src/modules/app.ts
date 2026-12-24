@@ -16,7 +16,7 @@ import { renderLessonView, topics } from './lessons';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { bezmaksasSim, isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
-import { cikPabeigts, kronis, limenaJosla, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
+import { animacijuPoga, cikPabeigts, kronis, limenaJosla, mazKustibas, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
 import { tasks } from './tests';
 import type { CleanupFn, ViewFn } from '../types';
 
@@ -48,7 +48,7 @@ function applyAccessibility(notifyCanvas = false): void {
   if (s.highContrast) rootEl.dataset.contrast = 'high';
   else delete rootEl.dataset.contrast;
 
-  if (s.reduceMotion) rootEl.dataset.motion = 'reduce';
+  if (mazKustibas()) rootEl.dataset.motion = 'reduce';
   else delete rootEl.dataset.motion;
 
   if (s.wideReading) rootEl.dataset.reading = 'wide';
@@ -112,10 +112,16 @@ function renderSidebarCard(): void {
       limenaJosla() +
       accountBlock +
       skanasPoga('side-util-btn', true) +
+      animacijuPoga() +
       `<button type="button" class="side-util-btn" id="theme-btn">${icon(isLight ? 'moon' : 'sun', 16)}<span>${
         isLight ? 'Tumšais režīms' : 'Gaišais režīms'
       }</span></button>`;
 
+    $<HTMLButtonElement>('#anim-btn', sf)!.onclick = () => {
+      s.reduceMotion = !s.reduceMotion;
+      store.save();
+      renderSidebarCard();
+    };
     $<HTMLButtonElement>('#theme-btn', sf)!.onclick = () => {
       applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
     };
@@ -420,6 +426,9 @@ function renderProfileHubView(root: HTMLElement, _params?: string[], initialSect
 }
 
 /* ---------- Lielie skati ielādējas tikai, kad tos atver ---------- */
+const ienak = (el: HTMLElement) => {
+  if (!mazKustibas()) el.animate({ opacity: [0, 1], translate: ['0 14px', '0 0'] }, { duration: 320, easing: 'ease-out' });
+};
 let ieladesKarta = 0;
 function lazy(ielade: () => Promise<ViewFn>): ViewFn {
   return (root, rest) => {
@@ -430,6 +439,7 @@ function lazy(ielade: () => Promise<ViewFn>): ViewFn {
       if (mana !== ieladesKarta) return; // lietotājs jau pārgāja uz citu lapu
       root.innerHTML = '';
       tirit = view(root, rest);
+      ienak(root);
     });
     return () => {
       ieladesKarta++;
@@ -511,6 +521,7 @@ export function route(): void {
   root.innerHTML = '';
   const c = viewFn(root, parts.slice(1));
   if (typeof c === 'function') cleanup = c;
+  ienak(root);
   const virsraksts = viewFn !== renderStartView && $('h1', root)?.textContent;
   document.title ||= virsraksts ? `${virsraksts} – Physix` : 'Physix – fizikas mācību platforma';
   refreshSide();

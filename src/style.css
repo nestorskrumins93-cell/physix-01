@@ -122,10 +122,6 @@ body {
 }
 [data-theme="light"] .bg-orbs i { opacity: .28; }
 @keyframes float { 50% { transform: translate3d(30px, -40px, 0) scale(1.08); } }
-@media (prefers-reduced-motion: reduce) {
-  .bg-orbs i { animation: none; }
-  .view { animation: none; }
-}
 
 a { color: var(--accent); text-decoration: none; }
 .view :is(p, li) a:not(.btn, .card), .cookie-text a { text-decoration: underline; text-underline-offset: 2px; }
@@ -152,6 +148,16 @@ code, .formula { }
 .muted { color: var(--muted); }
 .center { text-align: center; }
 
+/* saraksta kartītes parādās ritinot; pārlūkos bez ritināšanas animācijām tās vienkārši ir redzamas */
+@media screen {
+  @supports (animation-timeline: view()) {
+    html:not([data-motion="reduce"]) :is(.card.link, .badge, .start-card, .start-step, .fl-formula, .planetas a) {
+      animation: atklaj linear backwards; animation-timeline: view(); animation-range: entry 0% entry 80%;
+    }
+  }
+}
+@keyframes atklaj { from { opacity: 0; scale: .9; translate: 0 28px; } }
+
 /* Layout */
 .app { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; min-height: 100dvh; }
 .mono-icon {
@@ -174,7 +180,8 @@ code, .formula { }
   border-radius: 10px; color: var(--muted); font-weight: 600; font-size: .95rem;
   transition: background-color .16s, color .16s;
 }
-.nav-ic { width: 20px; height: 20px; display: inline-grid; place-items: center; flex: none; }
+.nav-ic { width: 20px; height: 20px; display: inline-grid; place-items: center; flex: none; transition: transform .2s cubic-bezier(.2, 1.7, .4, 1); }
+#nav a:hover .nav-ic { transform: scale(1.2) rotate(-6deg); }
 #nav a:hover { background: var(--panel); color: var(--text); }
 #nav a.active { background: var(--grad); color: #fff; box-shadow: 0 6px 20px rgba(31, 72, 255, .32); }
 
@@ -220,7 +227,6 @@ code, .formula { }
   flex: 1;
   padding: 32px clamp(16px, 4vw, 48px) 48px;
   max-width: 1180px; width: 100%; margin: 0 auto;
-  animation: fade .25s ease;
 }
 .site-footer {
   max-width: 1180px; width: 100%; margin: 0 auto;
@@ -491,9 +497,10 @@ html[data-theme="light"] body.is-start-page .start-cta-band {
 .btn {
   border: 1px solid var(--border-strong); background: var(--panel); color: var(--text);
   padding: 10px 18px; border-radius: 12px; font-size: .95rem; font-weight: 600;
-  cursor: pointer; transition: border-color .18s, transform .18s; font-family: inherit;
+  cursor: pointer; transition: border-color .18s, transform .18s, scale .12s; font-family: inherit;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
 }
+.btn:active:not(:disabled) { scale: .94; }
 .btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
 .btn.primary { background: var(--grad); border: none; color: #fff; box-shadow: 0 6px 20px rgba(31, 72, 255, .35); }
 .btn.sm { padding: 6px 12px; font-size: .85rem; }
@@ -736,6 +743,7 @@ canvas.gas-dist-cv { height: 112px !important; }
   .simcalc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
+  :root { --gl-top: calc(max(10px, env(safe-area-inset-top)) + 60px); }
   .app { grid-template-columns: 1fr; }
   .topbar {
     display: flex; align-items: center; gap: 12px;
@@ -885,6 +893,19 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
 .fl-s1 { --fl-bg: rgba(60, 200, 120, .10); }
 .fl-s2 { --fl-bg: rgba(240, 200, 60, .12); }
 .fl-s3 { --fl-bg: rgba(240, 110, 90, .11); }
+.globuss {
+  position: sticky; top: var(--gl-top, 8px); z-index: 10; margin-bottom: 16px; padding: 10px 14px;
+  display: grid; grid-template-columns: 104px 1fr; gap: 14px; align-items: center; background: var(--panel-solid);
+}
+.globuss p { margin: 4px 0 0; font-size: .86rem; line-height: 1.4; color: var(--muted); }
+.gl-lode { position: relative; }
+.gl-lode canvas { display: block; width: 100%; }
+.gl-lode i { position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); opacity: 0; }
+.klat .gl-lode i { opacity: 1; animation: pulss 1.8s infinite; }
+@media (min-width: 1100px) {
+  .fl-lapa { display: grid; grid-template-columns: 1fr 260px; gap: 22px; align-items: start; }
+  .globuss { order: 1; top: 24px; grid-template-columns: 1fr; padding: 18px; }
+}
 .fl-tabula { width: 100%; border-collapse: collapse; }
 .fl-tabula td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
 
@@ -942,6 +963,10 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 .orbita > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--border); stroke-width: 1.5; }
 .orbita .gaita { stroke: #ffd23e; stroke-width: 3; }
 .orbita .planeta { transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
+.orbita .planeta, .start-planeta .planeta { animation: peld 3s ease-in-out infinite alternate; }
+.planetas a:nth-child(3n) .planeta { animation-delay: -1s; }
+.planetas a:nth-child(3n + 1) .planeta { animation-delay: -2.2s; }
+@keyframes peld { from { translate: 0 3px; } to { translate: 0 -5px; } }
 .planetas a:hover .planeta { transform: scale(1.12) rotate(-6deg); }
 .orbita .kronis { position: absolute; top: -8px; }
 
@@ -1084,7 +1109,7 @@ body:has(.spele) .cookie-banner { left: 20px; }
   body { background: #fff; }
   .topbar, .sidebar, .scrim, .site-footer, .bg-orbs, #toasts, .cookie-banner, .nedruka { display: none !important; }
   .app { display: block; }
-  .view { padding: 0; max-width: none; animation: none; }
+  .view { padding: 0; max-width: none; }
   .p-dok { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; contain: none; overflow: visible; }
   h1, h2, h3, h4 { break-after: avoid; }
   .formula-blk, .katex-display, tr, li { break-inside: avoid; }

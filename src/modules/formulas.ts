@@ -1,7 +1,9 @@
 /* ===== Formulu lapa: visas formulu lapas formulas; katra ved uz savu nodarbību ===== */
-import { esc, meklet, mekletajs, store } from '../core/store';
+import { $, esc, meklet, mekletajs, store } from '../core/store';
 import type { ViewFn } from '../types';
 import { KURSI } from '../data/kursi-saraksts';
+import { VIETAS } from '../data/vietas';
+import { globuss } from './globuss';
 
 export const SADALAS = ['Mehānika', 'Molekulārfizika un termodinamika', 'Elektromagnētisms', 'Optika un atomfizika'];
 
@@ -118,6 +120,9 @@ export const FORMULAS: [number, string, string][] = [
   [3, 'N = N_0\\, 2^{-\\frac{t}{T}}', '12.8/3'],
 ];
 
+const vieta = (cels: string) => VIETAS.find((v) => v[4].includes(cels))!;
+console.assert(FORMULAS.every((f) => vieta(f[2])), 'Formulai trūkst vietas uz globusa');
+
 /* Fizikālās konstantes (formulu lapas 2. puse) */
 const KONSTANTES: [string, string, string][] = [
   ['Atommasas vienība', '1\\,u', '1{,}66 \\cdot 10^{-27}\\ kg'],
@@ -157,14 +162,17 @@ export const renderFormulasView: ViewFn = (root) => {
   store.visit({ route: 'formulas', title: 'Formulas' });
   root.innerHTML = '<p class="muted">Ielādē…</p>';
   let dzivs = true;
+  const beigas = new AbortController();
 
   Promise.all([import('katex'), import('katex/dist/katex.min.css')]).then(([{ default: katex }]) => {
     if (!dzivs) return;
     const tex = (s: string) => katex.renderToString(s, { throwOnError: false });
 
     root.innerHTML =
-      '<div class="page-head"><h1>Formulas</h1><p class="muted">Visas formulu lapas formulas. Spied uz formulas, lai atvērtu nodarbību, kurā to mācās.</p></div>' +
+      '<div class="page-head"><h1>Formulas</h1><p class="muted">Visas formulu lapas formulas. Spied uz formulas, lai atvērtu nodarbību, kurā to mācās. Globuss parāda, kur šī fizika darbojas dzīvē.</p></div>' +
       mekletajs('Meklēt formulu vai konstanti (piem. svārstības, F = mg, 10.5)') +
+      '<div class="fl-lapa"><aside class="card globuss"><div class="gl-lode"><canvas aria-hidden="true"></canvas><i></i></div>' +
+      '<div aria-live="polite"><b>Fizika pasaulē</b><p>Izvēlies formulu, un globuss pagriezīsies uz vietu, kur tā darbojas.</p></div></aside><div>' +
       SADALAS.map(
         (nos, s) =>
           `<section class="fl-sadala fl-s${s}"><h2>${nos}</h2><div class="fl-rezgis">${FORMULAS.filter((f) => f[0] === s)
@@ -179,12 +187,32 @@ export const renderFormulasView: ViewFn = (root) => {
       ).join('')}</tbody></table></div></section>` +
       `<section class="fl-sadala"><h2>Priedēkļi</h2><div class="card"><table class="fl-tabula"><tbody>${PRIEDEKLI.map(
         ([n, s, val]) => `<tr data-meklet="${n}"><td>${n}</td><td>${s}</td><td>${tex(val)}</td></tr>`,
-      ).join('')}</tbody></table></div></section>`;
+      ).join('')}</tbody></table></div></section></div></div>`;
 
     meklet(root);
+
+    const kaste = $('.globuss', root)!;
+    const lode = globuss(kaste);
+    beigas.signal.onabort = lode.beigt;
+    let tagad: ReturnType<typeof vieta> | undefined;
+    const radit = (el: Element | null) => {
+      const a = el?.closest('.fl-formula');
+      const v = a && vieta(a.getAttribute('href')!.slice('/kurss/'.length));
+      if (!v || v === tagad) return;
+      tagad = v;
+      lode.uz(v[0], v[1]);
+      $('b', kaste)!.textContent = v[2];
+      $('p', kaste)!.textContent = v[3];
+    };
+    root.addEventListener('focusin', (e) => radit(e.target as Element), beigas);
+    // skārienekrānā nav peles: seko formulai, kas ritinot ir ekrāna vidū
+    if (matchMedia('(hover: none)').matches)
+      addEventListener('scroll', () => radit(document.elementFromPoint(innerWidth / 4, innerHeight * 0.6)), beigas);
+    else root.addEventListener('mouseover', (e) => radit(e.target as Element), beigas);
   });
 
   return () => {
     dzivs = false;
+    beigas.abort();
   };
 };
