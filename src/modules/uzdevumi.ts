@@ -3,7 +3,8 @@
 
 import { sup } from '../simulacijas/zimet';
 
-export type Uzd = { q: string; a: string };
+/** risin – risinājuma soļi ar šī uzdevuma skaitļiem; noteikumus pārbauda uzdevumi.check.ts */
+export type Uzd = { q: string; a: string; risin?: string[] };
 type Sablons = [temats: string, gen: () => Uzd];
 
 const r = (no: number, lidz: number, solis = 1) => no + Math.floor(Math.random() * (Math.round((lidz - no) / solis) + 1)) * solis;
@@ -16,7 +17,7 @@ const zin = (x: number) => {
 };
 const G = 9.8;
 
-const SABLONI: Sablons[] = [
+export const SABLONI: Sablons[] = [
   // ---------- 8. klase ----------
   [
     '8.1',
