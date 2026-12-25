@@ -43,6 +43,22 @@ export default defineConfig(() => {
           };
           const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
           const veidne = lasit('dist/index.html');
+          // lapas daļas ielādē reizē ar index.js, nevis pēc tā; ja saraksts noveco, lapa strādā, tikai lēnāk
+          const daliNos = fs.readdirSync(path.resolve(__dirname, 'dist/assets'));
+          const prieksa = (cels: string) => {
+            const [, sadala, a, b = ''] = cels.split('/');
+            const vajag: Record<string, string> = {
+              kurss: `kursi|sims|zimet|mini|${a}${/^\d/.test(b) ? '|katex|marked.esm' : ''}`,
+              eksameni: `eksameni|kursi|sims|zimet|mini|${b}${b && '|marked.esm'}`,
+              formulas: 'formulas|sims|zimet|mini|emv-skala|katex',
+              simulacijas: 'sims|zimet',
+            };
+            const vardi = vajag[sadala]?.split('|') ?? [];
+            return daliNos
+              .filter((f) => /\.(js|css)$/.test(f) && vardi.includes(f.replace(/-.{8}\.\w+$/, '')))
+              .map((f) => `<link rel="${f.endsWith('.css') ? 'preload" as="style' : 'modulepreload'}" crossorigin href="/assets/${f}">\n`)
+              .join('');
+          };
           const noindex = veidne.replace('</title>', () => '</title>\n    <meta name="robots" content="noindex" />');
           const lapa = (cels: string, nos: string, apraksts = 'Interaktīva fizikas mācību platforma latviešu valodā.', saturs = '', h = veidne) =>
             rakstit(
@@ -52,7 +68,8 @@ export default defineConfig(() => {
                 .replace(/(property="og:title" content=")[^"]*/, (_, a) => `${a}${esc(nos)} – Physix`)
                 .replace(/((?:property="og:url" content|rel="canonical" href)=")[^"]*/g, (_, a) => `${a}https://physixlv.com${cels}`)
                 .replace(/((?:name="|property="og:)description" content=")[^"]*/g, (_, a) => a + esc(apraksts))
-                .replace(/<h1>[\s\S]*?<\/p>/, () => `<h1>${esc(nos)}</h1><p>${esc(apraksts)}</p>${saturs}`),
+                .replace(/<h1>[\s\S]*?<\/p>/, () => `<h1>${esc(nos)}</h1><p>${esc(apraksts)}</p>${saturs}`)
+                .replace('</head>', () => `${prieksa(cels)}</head>`),
             );
           const saites = (s: string[][]) => `<ul>${s.map(([c, nos]) => `<li><a href="${c}">${esc(nos)}</a></li>`).join('')}</ul>`;
           const teksts = (md: string) =>
