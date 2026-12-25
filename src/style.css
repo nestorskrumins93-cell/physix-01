@@ -16,6 +16,7 @@
   --shadow: 0 10px 40px rgba(0, 0, 0, .35);
   --grad: linear-gradient(135deg, #1f48ff, #8f1eae);
   --r: 16px;
+  --josla: calc(60px + env(safe-area-inset-top, 0px)); /* augšējās joslas augstums */
 }
 
 [data-theme="light"] {
@@ -71,7 +72,7 @@ html[data-font="xl"] { font-size: 125%; }
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; overflow-x: clip; }
+html { scroll-behavior: smooth; overflow-x: clip; scroll-padding-top: var(--josla); }
 body {
   margin: 0;
   font-family: "Chakra Petch", sans-serif; font-variant-numeric: tabular-nums;
@@ -154,24 +155,21 @@ p { margin: .4em 0 .8em; }
 @keyframes atklaj { from { opacity: 0; scale: .9; translate: 0 28px; } }
 
 /* Layout */
-.app { display: grid; grid-template-columns: 270px 1fr; min-height: 100vh; min-height: 100dvh; }
 .mono-icon {
   display: inline-block; flex: none; vertical-align: middle;
 }
-.sidebar {
-  position: sticky; top: 0; height: 100vh; height: 100dvh; padding: 18px 14px 16px;
-  display: flex; flex-direction: column; gap: 16px;
-  background: linear-gradient(180deg, rgba(16, 23, 51, .94), rgba(8, 12, 30, .94));
-  border-right: 1px solid var(--border); overflow-y: auto; z-index: 30;
+.topbar {
+  position: sticky; top: 0; z-index: 40; height: var(--josla); padding: env(safe-area-inset-top, 0px) 16px 0;
+  display: flex; align-items: center; gap: 12px;
+  background: var(--panel-solid); border-bottom: 1px solid var(--border);
 }
-[data-theme="light"] .sidebar { background: rgba(255, 255, 255, .94); }
-.brand { display: flex; align-items: center; gap: 10px; padding: 4px 6px; color: var(--text); min-width: 0; }
-.brand img { width: 28px; height: auto; flex: none; }
+.topbar .icon-btn { width: 42px; height: 42px; }
+#menu-btn { display: none; }
+.brand { display: flex; align-items: center; gap: 10px; }
 .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.3rem; }
-.brand span { font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; line-height: 1.1; }
-#nav { display: flex; flex-direction: column; gap: 4px; }
+#nav { flex: 1; display: flex; justify-content: center; gap: 4px; }
 #nav a {
-  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
+  display: flex; align-items: center; gap: 8px; padding: 8px 11px;
   border-radius: 10px; color: var(--muted); font-weight: 600; font-size: .95rem;
   transition: background-color .16s, color .16s;
 }
@@ -180,15 +178,15 @@ p { margin: .4em 0 .8em; }
 #nav a:hover { background: var(--panel); color: var(--text); }
 #nav a.active { background: var(--grad); color: #fff; box-shadow: 0 6px 20px rgba(31, 72, 255, .32); }
 
-/* Chess.com-style clean bottom-left sidebar footer */
-.side-footer {
-  margin-top: auto;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+/* konts: ikona, zem tās izvēlne (ar peli – uzbraucot, citādi – nospiežot) */
+.konts { align-self: stretch; display: flex; align-items: center; }
+#konta-izvelne {
+  position: absolute; top: 100%; right: 8px; width: min(270px, 100vw - 16px); max-height: calc(100dvh - var(--josla)); overflow-y: auto;
+  display: none; flex-direction: column; gap: 8px; padding: 14px;
+  background: var(--panel-solid); border: 1px solid var(--border); border-radius: 0 0 var(--r) var(--r); box-shadow: var(--shadow);
 }
+[aria-expanded="true"] + #konta-izvelne { display: flex; }
+@media (hover: hover) { .konts:hover #konta-izvelne { display: flex; } }
 .side-cta {
   width: 100%;
   padding: 9px 14px;
@@ -217,7 +215,7 @@ p { margin: .4em 0 .8em; }
   transition: background-color .16s, color .16s;
 }
 .side-util-btn:hover { background: var(--panel); color: var(--text); }
-.main-col { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.main-col { min-width: 0; display: flex; flex-direction: column; min-height: calc(100vh - var(--josla)); min-height: calc(100dvh - var(--josla)); }
 .view {
   flex: 1;
   padding: 32px clamp(16px, 4vw, 48px) 48px;
@@ -247,8 +245,6 @@ html[data-theme="light"] .footer-ja-logo {
   filter: invert(.88) contrast(1.1);
 }
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.topbar { display: none; }
-.scrim { display: none; }
 
 /* Cards & grid */
 .card {
@@ -672,7 +668,7 @@ canvas.gas-dist-cv { height: 112px !important; }
 .toast.out { opacity: 0; transform: translateX(30px); }
 
 .cookie-banner {
-  position: fixed; left: 290px; right: 20px; bottom: 18px;
+  position: fixed; left: 20px; right: 20px; bottom: 18px;
   max-width: 860px; margin: 0 auto; z-index: 55;
   background: var(--panel-solid); border: 1px solid var(--border-strong);
   border-radius: var(--r); box-shadow: var(--shadow);
@@ -684,6 +680,7 @@ canvas.gas-dist-cv { height: 112px !important; }
 .cookie-text a { display: inline-block; min-height: 24px; padding: 3px 6px; }
 
 /* Responsive */
+@media (min-width: 861px) and (max-width: 1100px) { .nav-ic { display: none; } }
 @media (max-width: 980px) {
   .cols-4 { grid-template-columns: repeat(2, 1fr); }
   .cols-3 { grid-template-columns: repeat(2, 1fr); }
@@ -693,23 +690,10 @@ canvas.gas-dist-cv { height: 112px !important; }
   .simcalc-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 860px) {
-  .app { grid-template-columns: 1fr; }
-  .topbar {
-    display: flex; align-items: center; gap: 12px;
-    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
-    position: sticky; top: 0; z-index: 40;
-    background: var(--panel-solid); border-bottom: 1px solid var(--border);
-  }
-  .topbar .icon-btn { width: 42px; height: 42px; }
-  .brand-mini { font-weight: 800; flex: 1; display: inline-flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; }
-  .brand-mini img { height: 22px; width: auto; }
-  .sidebar {
-    position: fixed; left: 0; top: 0; width: min(290px, 84vw); height: 100vh; height: 100dvh;
-    z-index: 50; padding-bottom: max(18px, env(safe-area-inset-bottom));
-    transform: translateX(-105%); visibility: hidden; transition: transform .25s ease, visibility .25s; background: var(--panel-solid);
-  }
-  .sidebar.open { transform: none; visibility: visible; }
-  .scrim.show { display: block; position: fixed; inset: 0; background: rgba(0, 0, 0, .55); z-index: 45; }
+  #menu-btn { display: grid; }
+  .brand { flex: 1; }
+  #nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; padding: 10px 14px 14px; background: var(--panel-solid); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+  [aria-expanded="true"] + #nav { display: flex; }
   .view { padding: 20px 16px 36px; }
   .cookie-banner { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 10px 12px; gap: 10px; }
   .cookie-text { font-size: .8rem; }
@@ -916,14 +900,13 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 .zv { display: inline-flex; gap: 2px; }
 .zv i { display: inline-flex; color: var(--border-strong); }
 .zv .on, .planetas small .mono-icon, .temats .skaits .mono-icon { color: #ffd23e; }
-[data-theme="light"] .side-footer .limenis-josla .mono-icon { color: #b45309; }
+[data-theme="light"] #konta-izvelne .limenis-josla .mono-icon { color: #b45309; }
 .kronis { color: #ffd23e; display: inline-flex; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .7)); }
 
 .limenis-josla > div:first-child { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: .92rem; }
 .limenis-josla span { display: inline-flex; align-items: center; gap: 4px; }
 .limenis-josla .mono-icon { color: #ff9d3c; }
-.side-footer .limenis-josla { padding: 0 4px 4px; }
-#xp-top { display: inline-flex; align-items: center; gap: 4px; font-size: .88rem; }
+#konta-izvelne .limenis-josla { padding: 0 4px 4px; }
 
 /* sākumlapa: kuģis riņķo ap planētu */
 .start-planeta { position: relative; width: 150px; height: 150px; margin: 14px auto 22px; }
@@ -1015,9 +998,8 @@ body:has(.kosmoss, .merkis, .finiss) .footer-ja-logo { filter: none; }
 .boss.pa-kreisi .uzraksts { left: auto; right: calc(100% - var(--x) + 70px); max-width: calc(var(--x) - 70px); }
 
 /* spēles režīms: bez izvēlnes, ar joslu augšā */
-body:has(.spele) :is(.sidebar, .topbar, .site-footer) { display: none; }
-body:has(.spele) .app { grid-template-columns: minmax(0, 1fr); }
-body:has(.spele) .cookie-banner { left: 20px; }
+html:has(.spele) { --josla: 0px; }
+body:has(.spele) :is(.topbar, .site-footer) { display: none; }
 .spele { max-width: 820px; margin: 0 auto; }
 .hud {
   position: sticky; top: max(8px, env(safe-area-inset-top)); z-index: 20; display: flex; align-items: center; gap: 14px; margin-bottom: 22px;
@@ -1084,7 +1066,7 @@ body:has(.spele) .cookie-banner { left: 20px; }
 
 /* Eksāmenu grāmata: rūtiņu klade, kuras lapas šķiras ritinot */
 .gramata {
-  --h: clamp(400px, 100dvh - 250px, 664px); --rutina: 22px;
+  --h: clamp(400px, 100dvh - 310px, 664px); --rutina: 22px;
   height: calc(var(--h) + 100px); margin-top: -12px; overflow: hidden auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none;
   border-radius: var(--r);
 }
@@ -1129,13 +1111,13 @@ body:has(.spele) .cookie-banner { left: 20px; }
 .gr-skats nav button:is(:hover, [aria-current="true"]) { translate: 0 -12px; }
 @media (min-width: 761px) { .ciet .gr-skats { translate: -25%; } }
 @media (max-width: 760px) { .gr-skats :is(nav, .lapa) { left: 0; } }
+@media (max-width: 860px) { .gramata { --h: clamp(400px, 100dvh - 250px, 664px); } }
 
 @media print {
   @page { margin: 16mm; }
   html[data-theme] { --text: #000; --muted: #444; --accent: #1f48ff; --bg: #fff; --panel: none; --border: #bbb; font-size: 12pt; }
   body { background: #fff; }
-  .topbar, .sidebar, .scrim, .site-footer, .bg-orbs, #toasts, .cookie-banner, .nedruka { display: none !important; }
-  .app { display: block; }
+  .topbar, .site-footer, .bg-orbs, #toasts, .cookie-banner, .nedruka { display: none !important; }
   .view { padding: 0; max-width: none; }
   .p-dok { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; contain: none; overflow: visible; }
   h1, h2, h3, h4 { break-after: avoid; }

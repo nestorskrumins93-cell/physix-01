@@ -27,11 +27,10 @@ function overallProgress(): number {
   return Math.round(((s.kursi.length / NODARBIBU_SKAITS) * 0.7 + (s.bestTest / 100) * 0.3) * 100);
 }
 
-function updateThemeButtons(): void {
+function updateThemeButton(): void {
   const isLight = store.get().theme === 'light';
   const b1 = $('#theme-btn');
   if (b1) b1.innerHTML = `${icon(isLight ? 'moon' : 'sun', 16)}<span>${isLight ? 'Tumšais režīms' : 'Gaišais režīms'}</span>`;
-  $('#theme-btn-top')!.innerHTML = icon(isLight ? 'sun' : 'moon', 17);
 }
 
 function applyAccessibility(): void {
@@ -51,7 +50,7 @@ function applyAccessibility(): void {
 function applyTheme(theme: StoreState['theme']): void {
   store.get().theme = theme;
   document.documentElement.dataset.theme = theme;
-  updateThemeButtons();
+  updateThemeButton();
   store.save();
   window.dispatchEvent(new Event('fz:theme'));
 }
@@ -75,7 +74,7 @@ function syncAdminNav(): void {
   }
 }
 
-function renderSidebarCard(): void {
+function renderKontaIzvelne(): void {
   applyAccessibility();
   const s = store.get();
   const loggedIn = isLoggedIn();
@@ -85,7 +84,7 @@ function renderSidebarCard(): void {
 
   syncAdminNav();
 
-  const sf = $('#side-footer');
+  const sf = $('#konta-izvelne');
   if (sf) {
     const displayName = s.name.trim() || getUserEmail() || 'Mans profils';
     const accountBlock = loggedIn
@@ -105,11 +104,10 @@ function renderSidebarCard(): void {
     $<HTMLButtonElement>('#anim-btn', sf)!.onclick = () => {
       s.reduceMotion = !s.reduceMotion;
       store.save();
-      renderSidebarCard();
+      renderKontaIzvelne();
     };
   }
-  $('#xp-top')!.innerHTML = `<b>${store.level()}. līm.</b> ${icon('streak', 14)} ${s.streak}`;
-  updateThemeButtons();
+  updateThemeButton();
 }
 
 /* ---------- Sākums (vienkārša sākumlapa un iepazīšanās) ---------- */
@@ -430,10 +428,9 @@ const routes: Record<string, ViewFn> = {
 
 let cleanup: CleanupFn | null = null;
 
-function closeMenu(): void {
-  $('#sidebar')?.classList.remove('open');
-  $('#scrim')?.classList.remove('show');
-  $('#menu-btn')?.setAttribute('aria-expanded', 'false');
+/** Augšējās joslas izvēlnes (lapas telefonā, konts): pārslēdz norādīto, pārējās aizver. */
+function izvelne(poga?: Element | null): void {
+  $$('.topbar [aria-expanded]').forEach((p) => p.setAttribute('aria-expanded', String(p === poga && p.getAttribute('aria-expanded') !== 'true')));
 }
 
 function route(): void {
@@ -472,28 +469,31 @@ function route(): void {
   const virsraksts = viewFn !== renderStartView && $('h1', root)?.textContent;
   document.title ||= virsraksts ? `${virsraksts} – Physix` : 'Physix – fizikas mācību platforma';
   refreshSide();
-  closeMenu();
+  izvelne();
   if (viewFn !== renderLessonView) window.scrollTo(0, 0);
 }
 
 export function initApp(): void {
-  setRefreshSideHook(renderSidebarCard);
+  setRefreshSideHook(renderKontaIzvelne);
   setRerouteHook(route);
 
   const s = store.get();
   document.documentElement.dataset.theme = s.theme;
   applyAccessibility();
-  updateThemeButtons();
+  updateThemeButton();
 
-  $('#theme-btn-top')?.addEventListener('click', toggleTheme);
-
-  const menuBtn = $('#menu-btn');
-  menuBtn?.addEventListener('click', () => {
-    const open = $('#sidebar')?.classList.toggle('open');
-    $('#scrim')?.classList.toggle('show', !!open);
-    menuBtn.setAttribute('aria-expanded', String(!!open));
+  // „capture”, jo pogas izvēlnē pārzīmē savu saturu un e.target pēc tam vairs nav lapā
+  document.addEventListener(
+    'click',
+    (e) => {
+      const t = e.target as Element;
+      if (!t.closest('#nav, #konta-izvelne')) izvelne(t.closest('.topbar [aria-expanded]'));
+    },
+    true,
+  );
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') izvelne();
   });
-  $('#scrim')?.addEventListener('click', closeMenu);
 
   // vecās #/ saites (grāmatzīmes, e-pasti) pārvērš par parastiem URL
   if (location.hash.startsWith('#/')) history.replaceState(null, '', location.hash.slice(1));
@@ -502,7 +502,7 @@ export function initApp(): void {
     if ((e.target as Element).closest?.('[data-skana]')) {
       s.klusums = !s.klusums;
       store.save();
-      renderSidebarCard();
+      renderKontaIzvelne();
       const hudPoga = $('.hud [data-skana]');
       if (hudPoga) hudPoga.outerHTML = skanasPoga('icon-btn');
       return;
@@ -513,7 +513,7 @@ export function initApp(): void {
     if (!h?.startsWith('/') || h.startsWith('//') || h.startsWith('/api/') || a.target || a.hasAttribute('download')) return;
     e.preventDefault();
     if (h !== location.pathname) iet(h);
-    else closeMenu();
+    else izvelne();
   });
   route();
   initCookieBanner();
