@@ -955,11 +955,17 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 .orbita > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--border); stroke-width: 1.5; }
 .orbita .gaita { stroke: #ffd23e; stroke-width: 3; }
 .orbita .planeta { transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
-.orbita .planeta, .start-planeta .planeta { animation: peld 3s ease-in-out infinite alternate; }
-.planetas a:nth-child(3n) .planeta { animation-delay: -1s; }
-.planetas a:nth-child(3n + 1) .planeta { animation-delay: -2.2s; }
+.orbita .planeta, .orbita::after, .start-planeta .planeta { animation: peld 3s ease-in-out infinite alternate; }
+.planetas a:nth-child(3n) .orbita::after, .planetas a:nth-child(3n) .planeta { animation-delay: -1s; }
+.planetas a:nth-child(3n + 1) .orbita::after, .planetas a:nth-child(3n + 1) .planeta { animation-delay: -2.2s; }
 @keyframes peld { from { translate: 0 3px; } to { translate: 0 -5px; } }
-.planetas a:hover .planeta { transform: scale(1.12) rotate(-6deg); }
+.planetas a:is(:hover, :focus-visible) .planeta { transform: scale(1.12) rotate(-6deg); }
+/* kuģis pielido un nosēžas ar degunu uz āru; --d ir planētas SVG izmērs, .392 = rādiuss (42/120) × palielinājums 1.12 */
+.orbita::after {
+  content: ''; position: absolute; inset: 0; margin: auto; width: 28px; height: 36px; background: url(/logo.svg) center / contain no-repeat;
+  filter: drop-shadow(0 0 5px var(--accent)); opacity: 0; pointer-events: none; transform: rotate(-140deg) translate(0, -110px) rotate(50deg); transition: transform .9s cubic-bezier(.3, .6, .3, 1), opacity .3s;
+}
+.planetas a:is(:hover, :focus-visible) .orbita::after { opacity: 1; transform: rotate(-50deg) translate(6px, calc(var(--d) * -.392 - 13px)) rotate(-90deg); }
 .orbita .kronis { position: absolute; top: -8px; }
 
 /* infografika: ko nozīmē planētas */
