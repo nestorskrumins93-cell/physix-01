@@ -1,5 +1,6 @@
 // Pārbaude: npx tsx src/data/formulas.check.ts
 import assert from 'node:assert';
+import { readFileSync } from 'node:fs';
 import { APZIMEJUMI, FORMULAS, LIELUMI, SADALAS, atrisini, lielumi } from './formulas';
 import { KURSI } from './kursi-saraksts';
 import { VIETAS } from './vietas';
@@ -39,6 +40,9 @@ assert.ok(APZIMEJUMI.every((z) => nosaukumi.includes(z[1])));
 
 // globuss: katras formulas nodarbībai ir tieši viena vieta un nav lieku
 assert.deepEqual(VIETAS.flatMap((v) => v[4]).sort(), [...new Set(FORMULAS.map((x) => x[3]))].sort(), 'vietas uz globusa');
+
+// konstanšu tabulās katra TeX slīpsvītra ir dubultota (viena \\ pazūd, un lapā redzams "cdot")
+assert.doesNotMatch(readFileSync('src/modules/formulas.ts', 'utf8'), /(?<!\\)\\(text|cdot|frac)/);
 
 const f = (tex: string, i = 0) => FORMULAS.find((x) => x[2].startsWith(tex))![4 + i] as (typeof FORMULAS)[0][4];
 const vienads = (a: number[], b: number[]) => assert.ok(a.length === b.length && a.every((x, i) => abs(x - b[i]) < 1e-6), `${a} ≠ ${b}`);
