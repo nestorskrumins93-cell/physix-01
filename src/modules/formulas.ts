@@ -197,8 +197,8 @@ export const renderFormulasView: ViewFn = (root) => {
       });
       root.classList.add('izklist');
       laiki = [
-        setTimeout(() => !menes && root.classList.add(KOSMOSS.includes(viz) ? 'talina' : 'tuvina'), 1200),
-        setTimeout(atvertTulit, menes ? 3600 : 1800),
+        setTimeout(() => !menes && root.classList.add(KOSMOSS.includes(viz) ? 'talina' : 'tuvina'), 550),
+        setTimeout(atvertTulit, menes ? 1600 : 850),
       ];
     };
     root.onclick = (e) => {

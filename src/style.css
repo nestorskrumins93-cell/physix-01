@@ -854,17 +854,17 @@ section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: non
 .fl-logs a.btn { white-space: normal; }
 /* planēta: fonā aiz lapas; nospiežot formulu (.izklist), kartītes aizlido un tā iznāk priekšā */
 .globuss { position: sticky; top: 0; height: 0; z-index: -1; pointer-events: none; }
-.gl-lode { position: absolute; top: 50vh; left: 50%; translate: -50% -50%; width: min(84vh, 100%); scale: .85; opacity: .16; transition: opacity .6s, scale .6s; }
+.gl-lode { position: absolute; top: 50vh; left: 50%; translate: -50% -50%; width: min(84vh, 100%); scale: .85; opacity: .16; transition: opacity .3s, scale .3s; }
 .gl-lode canvas { display: block; width: 100%; }
 .gl-lode i { display: none; position: absolute; inset: 0; margin: auto; width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
 .klat .gl-lode i { display: block; animation: pulss 1.8s infinite; }
-.view:has(> .globuss) > * { transition: opacity .5s; }
-.izklist > :not(.globuss, dialog) { opacity: 0; pointer-events: none; transition-delay: .3s; }
-.izklist .fl-formula { transform: translateX(calc(var(--puse) * 100vw)) rotate(calc(var(--puse) * 14deg)); transition: transform .6s ease-in; }
+.view:has(> .globuss) > * { transition: opacity .25s; }
+.izklist > :not(.globuss, dialog) { opacity: 0; pointer-events: none; transition-delay: .15s; }
+.izklist .fl-formula { transform: translateX(calc(var(--puse) * 100vw)) rotate(calc(var(--puse) * 14deg)); transition: transform .35s ease-in; }
 .izklist .gl-lode { scale: 1; opacity: 1; }
-.tuvina .gl-lode { scale: 7; opacity: 0; transition: scale .6s ease-in, opacity .6s ease-in; }
-.talina .gl-lode { scale: .02; opacity: 0; transition: scale .6s ease-in, opacity .6s ease-in; }
-.fl-logs[open] { animation: iznak .35s ease-out; }
+.tuvina .gl-lode { scale: 7; opacity: 0; transition: scale .3s ease-in, opacity .3s ease-in; }
+.talina .gl-lode { scale: .02; opacity: 0; transition: scale .3s ease-in, opacity .3s ease-in; }
+.fl-logs[open] { animation: iznak .2s ease-out; }
 @keyframes iznak { from { opacity: 0; scale: .7; } }
 .fl-logs .globuss { position: static; height: auto; }
 .fl-logs .gl-lode { position: relative; top: 0; left: 0; translate: none; scale: 1; opacity: 1; width: min(260px, 100%); margin: 0 auto; }
