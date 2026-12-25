@@ -3,10 +3,13 @@ import { esc, shuffle, store } from '../core/store';
 import { KLASES, KURSI } from '../data/kursi-saraksts';
 import type { ViewFn } from '../types';
 import { faili, viktorina } from './kursi';
+import { isPro } from './paywall';
 import { BOSA_PROC, kronet, kronis, planeta, reakcija, skan } from './spele';
-import { genereti } from './uzdevumi';
+import { risinajums, uzdevums as jaunsUzdevums } from './trenins';
+import { genereti, type Uzd } from './uzdevumi';
 
-type Jaut = { q: string; a: string };
+/** gen ir tikai ģenerētajiem aprēķinu uzdevumiem */
+type Jaut = Uzd & { gen?: () => Uzd };
 
 const VARDS = /(?:^|[\s,;(])([A-Za-zĀ-žΑ-ωℰ][A-Za-zĀ-žΑ-ω₀-₉ᵢ0-9_]*)\s*[=≈]\s*[-−\d]/g;
 // "uzdevums: R = 25 Ω, I = 0,4 A" -> "uzdevums. Atrodi: R, I."
@@ -68,6 +71,8 @@ function navAcimredzams({ q, a }: Jaut): boolean {
   return /\d/.test(a) || vardi.length > 2 || !vardi.some((v) => v.length >= 5 && q.toLowerCase().includes(v.slice(0, 5)));
 }
 
+const PRO = ' <span class="tag pro">Pro</span>';
+
 /* ---------- Labākie rezultāti ---------- */
 const labakais = (key: string) => {
   const proc = store.get().eksameni[key];
@@ -104,7 +109,7 @@ function gramata(root: HTMLElement, nr?: string): void {
     ),
   ];
   root.innerHTML =
-    '<div class="page-head"><h1>Eksāmeni</h1><p>Ritini, lai šķirtu lapas, vai atver savu klasi ar grāmatzīmi.</p></div>' +
+    `<div class="page-head"><h1>Eksāmeni</h1><p>Ritini, lai šķirtu lapas, vai atver savu klasi ar grāmatzīmi. Vājākos tematus vari atkārtot <a href="/trenins">treniņā</a>${isPro() ? '' : ' (Pro)'}.</p></div>` +
     '<section class="gramata" tabindex="0" aria-label="Eksāmenu grāmata"><div class="gr-skats"><nav aria-label="Klases">' +
     klases.map(({ kl }, i) => `<button type="button" data-lpp="${i + 1}" style="--i:${i}" aria-label="${kl}">${numuri[i]}</button>`).join('') +
     '</nav>' +
@@ -160,7 +165,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   // vispirms grūtie; ja to par maz (mazi temati), papildina ar pārējiem, izņemot Jā/Nē
   const gruti = shuffle(visiJ.filter(navAcimredzams));
   const parejie = shuffle(visiJ.filter((x) => !gruti.includes(x) && !/^(Jā|Nē)(?=[,.;\s]|$)/.test(x.a)));
-  const izlase = shuffle([...jauni, ...[...gruti, ...parejie].slice(0, n - jauni.length)]);
+  const izlase: Jaut[] = shuffle([...jauni, ...[...gruti, ...parejie].slice(0, n - jauni.length)]);
   root.innerHTML =
     `<div class="crumbs"><a href="/eksameni">Eksāmeni</a> / <a href="/eksameni/${nr}">${kl}</a></div>` +
     `<div class="page-head"><h1>${esc(virsraksts)}</h1><p class="muted">${izlase.length} jautājumi. Formulas nav dotas, skaitļi katrā mēģinājumā citi, katrai skaitliskai atbildei viens mēģinājums.</p><div id="eks-josla"></div></div>` +
@@ -174,8 +179,9 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   const josla = root.querySelector<HTMLElement>('#eks-josla')!;
   const vajag = Math.ceil((izlase.length * BOSA_PROC) / 100);
   const atjaunot = () => {
-    const atb = el.querySelectorAll('.jaut.zinu, .jaut.nezinu').length;
-    const pareizi = el.querySelectorAll('.jaut.zinu').length;
+    // bez „Līdzīgs uzdevums” atbildēm, kas ir dziļāk
+    const atb = el.querySelectorAll('.eks-list > :is(.zinu, .nezinu)').length;
+    const pareizi = el.querySelectorAll('.eks-list > .zinu').length;
     const dzivibas = Math.max(0, vajag - pareizi);
     josla.innerHTML =
       (visi
@@ -196,11 +202,45 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
     el.querySelector<HTMLElement>('#eks-rez')!.innerHTML =
       `<div class="galvenais eks-gala"><h2>Rezultāts: ${pareizi} no ${izlase.length} (${proc}%)</h2><p>Atzīme: <b>${atzime(proc)}</b><i class="sep"></i>${labakais(key)}</p>` +
       (visi ? '' : `<p>${uzvara ? 'Boss uzvarēts, kronis ir tavs!' : `Boss izdzīvoja. Lai uzvarētu, vajag ${vajag} pareizas atbildes.`} <a href="/kurss/${kas}">Uz temata karti</a></p>`) +
-      `<a class="btn primary" href="/eksameni/${nr}/${kas}?${Date.now()}">Mēģināt vēlreiz</a> <a class="btn" href="/eksameni/${nr}">Visi darbi: ${kl}</a></div>`;
+      `<a class="btn primary" href="/eksameni/${nr}/${kas}?${Date.now()}">Mēģināt vēlreiz</a> <a class="btn" href="/eksameni/${nr}">Visi darbi: ${kl}</a> <a class="btn" href="/trenins">Trenēt vājākos tematus${isPro() ? '' : PRO}</a></div>`;
     el.querySelector('#eks-rez')!.scrollIntoView({ behavior: 'smooth' });
   };
+  let paraugs = true; // bez Pro katrā mēģinājumā viens risinājums ir bez maksas
+  const palidziba = (li: HTMLElement, u: Uzd, gen: () => Uzd) => {
+    const p = document.createElement('div');
+    p.innerHTML =
+      `<div class="jaut-pogas"><button type="button" class="btn sm">Rādīt risinājumu${isPro() ? '' : paraugs ? ' <span class="tag good paraugs">1 paraugs bez maksas</span>' : PRO}</button>` +
+      `<button type="button" class="btn sm">Līdzīgs uzdevums${isPro() ? '' : PRO}</button></div><div tabindex="-1"></div><div tabindex="-1"></div>`;
+    li.append(p);
+    const [ris, lidz] = p.querySelectorAll('button');
+    const [risVieta, lidzVieta] = p.querySelectorAll<HTMLElement>('[tabindex]');
+    // saite jaunā cilnē, lai nepazustu iesāktais eksāmens
+    const vajagPro = (kur: HTMLElement) =>
+      (kur.innerHTML = '<p>Visi risinājumi un līdzīgi uzdevumi ir pieejami ar <a href="/abonements" target="_blank">Physix Pro</a> (atvērsies jaunā cilnē).</p>');
+    ris.onclick = () => {
+      if (isPro() || paraugs) {
+        ris.remove();
+        risVieta.innerHTML = risinajums(u);
+        if (!isPro()) {
+          paraugs = false;
+          el.querySelectorAll('.paraugs').forEach((z) => (z.outerHTML = PRO));
+        }
+      } else vajagPro(risVieta);
+      risVieta.focus();
+    };
+    lidz.onclick = () => {
+      if (isPro()) {
+        lidz.remove();
+        jaunsUzdevums(lidzVieta, gen, 'Vēl viens līdzīgs');
+      } else vajagPro(lidzVieta);
+      lidzVieta.focus();
+    };
+  };
   el.addEventListener('atbildets', (e) => {
-    reakcija(e.target as HTMLElement);
+    const li = e.target as HTMLElement;
+    reakcija(li);
+    const x = izlase[[...li.parentElement!.children].indexOf(li)];
+    if (x.gen) palidziba(li, x, x.gen);
     atjaunot();
   });
   atjaunot();
