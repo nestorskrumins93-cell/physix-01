@@ -1,5 +1,5 @@
 import { icon } from '../core/icons';
-import { $, esc, getPalette, mekletajs, meklet, parseNum, sk, store, velak } from '../core/store';
+import { $, $$, esc, getPalette, mekletajs, meklet, parseNum, sk, store, velak } from '../core/store';
 import { isSimLocked, renderPaywallGate } from './paywall';
 import { arrow, dot, line, text } from '../simulacijas/zimet';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
@@ -16,7 +16,6 @@ export const sims: SimDef<any>[] = [
     title: 'Brīvā krišana',
     desc: 'Maini augstumu un gravitācijas paātrinājumu — vēro, kā mainās krišanas laiks.',
     theory: 'h = g·t²/2 · v = g·t',
-    free: true,
     params: [
       { id: 'h', label: 'Augstums', unit: 'm', min: 0.1, max: Infinity, step: 1, value: 45 },
       { id: 'g', label: 'Brīvās krišanas paātrinājums g', unit: 'm/s²', min: 0.1, max: Infinity, step: 0.01, value: 9.81 },
@@ -87,7 +86,6 @@ export const sims: SimDef<any>[] = [
     title: 'Vienmērīga un paātrināta kustība',
     desc: 'Pēti un salīdzini vienmērīgu kustību (a = 0) ar paātrinātu kustību (a > 0) ceļa s(t) un ātruma v(t) grafikos.',
     theory: 'v = v₀ + a·t · s = v₀·t + a·t² / 2',
-    free: true,
     params: [
       {
         id: 'rezims',
@@ -263,7 +261,6 @@ export const sims: SimDef<any>[] = [
     title: 'Ņūtona likumi',
     desc: 'Maini masu un spēkus — redzi, kā rodas paātrinājums (F = m·a).',
     theory: 'a = (F − Fberzes) / m',
-    free: true,
     params: [
       { id: 'F', label: 'Vilcēja spēks F', unit: 'N', min: 0, max: Infinity, step: 1, value: 20 },
       { id: 'Fb', label: 'Berzes spēks', unit: 'N', min: 0, max: Infinity, step: 1, value: 6 },
@@ -549,7 +546,6 @@ export const sims: SimDef<any>[] = [
     title: 'Elektriskā ķēde (DC / AC)',
     desc: 'Pievieno rezistorus, spuldzes, slēdžus, drošinātāju, kondensatoru, spoli vai diodi — virknē vai paralēli, līdzstrāvā un maiņstrāvā.',
     theory: 'I = U / Z · P = U·I',
-    free: true,
     params: [],
     reset: () => ({}),
     step() {},
@@ -701,11 +697,6 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
   let W = 600;
   const H = 250;
 
-  // Targeted DOM nodes for zero-thrash readout/equation updates
-  let readoutNodes: { labelEl: HTMLElement; valEl: HTMLElement; prevVal: string; prevLabel: string }[] = [];
-  let eqNodes: { numEl: HTMLElement; prevNum: string }[] = [];
-  let skeletonBuilt = false;
-
   function fit(): void {
     const w = cv.parentElement?.clientWidth || 600;
     const d = Math.min(window.devicePixelRatio || 1, 2);
@@ -717,9 +708,8 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
     drawOnce();
   }
 
-  const ro = typeof ResizeObserver !== 'undefined' && cv.parentElement ? new ResizeObserver(() => fit()) : null;
-  if (ro && cv.parentElement) ro.observe(cv.parentElement);
-  else window.addEventListener('resize', fit);
+  const ro = new ResizeObserver(fit);
+  ro.observe(cv.parentElement!);
 
   function stateAtTime(params: Record<string, any>, seconds: number) {
     const next = sim.reset(params);
@@ -772,47 +762,19 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
             .join('')
         : '') +
       '</div>';
-
-    const divs = Array.from(calcResult.querySelectorAll<HTMLElement>('.simcalc-results > div'));
-    readoutNodes = divs.map((div, idx) => ({
-      labelEl: div.querySelector('small')!,
-      valEl: div.querySelector('b')!,
-      prevLabel: values[idx]?.[0] ?? '',
-      prevVal: values[idx]?.[1] ?? '',
-    }));
-    const eqDivs = Array.from(calcResult.querySelectorAll<HTMLElement>('.simcalc-equations .eqnum'));
-    eqNodes = eqDivs.map((numEl, idx) => ({
-      numEl,
-      prevNum: eqs[idx]?.[2] ?? '',
-    }));
-    skeletonBuilt = true;
   }
 
   function renderResults(force = false): void {
     if (calcError) return;
     const { values, eqs } = computeReadoutAndEq();
-    if (!skeletonBuilt || force || values.length !== readoutNodes.length || eqs.length !== eqNodes.length) {
-      buildResultSkeleton(values, eqs);
-    } else {
-      for (let i = 0; i < values.length; i++) {
-        const node = readoutNodes[i];
-        if (values[i][0] !== node.prevLabel) {
-          node.labelEl.textContent = values[i][0];
-          node.prevLabel = values[i][0];
-        }
-        if (values[i][1] !== node.prevVal) {
-          node.valEl.textContent = values[i][1];
-          node.prevVal = values[i][1];
-        }
-      }
-      for (let i = 0; i < eqs.length; i++) {
-        const node = eqNodes[i];
-        if (eqs[i][2] !== node.prevNum) {
-          node.numEl.textContent = eqs[i][2];
-          node.prevNum = eqs[i][2];
-        }
-      }
-    }
+    // izkārtojumu būvē tikai, ja tas mainījies; citādi nomaina skaitļus
+    const jauni = [...values.flat(), ...eqs.map((r) => r[2])];
+    const vietas = $$('.simcalc-results small, .simcalc-results b, .eqnum', calcResult);
+    if (force || vietas.length !== jauni.length) buildResultSkeleton(values, eqs);
+    else
+      vietas.forEach((el, i) => {
+        if (el.textContent !== jauni[i]) el.textContent = jauni[i];
+      });
 
     const tf = $<HTMLInputElement>('[data-cp="calcTime"]', calcBox);
     if (running && tf && document.activeElement !== tf) {
@@ -876,7 +838,6 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
         const value = parseNum(field.value);
         if (!isFinite(value) || value < q.min || value > q.max) {
           calcError = true;
-          skeletonBuilt = false;
           calcResult.innerHTML = `<p class="no">„${esc(q.label)}” jābūt robežās no ${sk(q.min)} līdz ${sk(q.max)}.</p>`;
           return;
         }
@@ -887,7 +848,6 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
     const timeValue = timeField ? parseNum(timeField.value) : 0;
     if (timeField && (!isFinite(timeValue) || timeValue < 0)) {
       calcError = true;
-      skeletonBuilt = false;
       calcResult.innerHTML = '<p class="no">Laiks nevar būt negatīvs.</p>';
       return;
     }
@@ -948,8 +908,7 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
 
   return () => {
     stopLoop();
-    ro?.disconnect();
-    window.removeEventListener('resize', fit);
+    ro.disconnect();
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('fz:theme', drawOnce);
   };

@@ -32,7 +32,6 @@ const sim: SimDef<{ t: number }> = {
   title: 'Siltuma bilance',
   desc: 'Ievieto karstu ķermeni aukstā ūdenī un vēro, kā temperatūras izlīdzinās: atdotais siltums = saņemtajam.',
   theory: 'Q atdotais = Q saņemtais · c₁m₁(t₁ − t) = c₂m₂(t − t₂)',
-  free: true,
   bezLaika: true,
   params: [
     { id: 'viela', type: 'select', label: 'Karstais ķermenis', options: Object.entries(C).map(([k, v]) => [k, v[0]]), value: 'udens' },

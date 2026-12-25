@@ -44,10 +44,11 @@ function sadali(md: string): { ievads: string; nodarbibas: { nos: string; md: st
 
 export const nodarbibas = async (id: string) => sadali(await faili[`../kursi/${id}.md`]()).nodarbibas;
 
+export const bibliotekas = () => Promise.all([import('katex'), import('marked'), import('katex/dist/katex.min.css')]);
+
 // Markdown -> HTML; $$...$$ ar KaTeX; atbildes iekavās (ar punktu beigās) paslēptas
 export async function html(md: string, atbildes = true): Promise<string> {
-  const [{ default: katex }, { marked }] = await Promise.all([import('katex'), import('marked')]);
-  await import('katex/dist/katex.min.css');
+  const [{ default: katex }, { marked }] = await bibliotekas();
   const formulas: string[] = [];
   md = md.replace(/\$\$([^$]+)\$\$/g, (_, f) => {
     formulas.push(katex.renderToString(f, { displayMode: true, throwOnError: false }));
@@ -809,6 +810,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     void import('./merkis').then((m) => location.pathname === cels && tirit.push(m.mountMerkis(root)));
     return tiritVisu;
   }
+  if (nr !== undefined) void bibliotekas(); // reizē ar tekstu, nevis pēc tā
   ielade().then(async (md) => {
     const { ievads, nodarbibas } = sadali(md);
     const terms = [

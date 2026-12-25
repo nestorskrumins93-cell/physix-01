@@ -23,7 +23,6 @@ const sim: SimDef<St> = {
   title: 'Svira un trīši',
   desc: 'Novieto atsvarus uz sviras un vēro, kā tā sagāžas vai nonāk līdzsvarā. Trīšu režīmā redzi, kā kustīgs trīsis samazina spēku, bet jāvelk garāka virve.',
   theory: 'M = F·l · līdzsvars: F₁·l₁ = F₂·l₂ · kustīgs trīsis: F = m·g / 2',
-  free: true,
   bezLaika: true,
   params: [
     {

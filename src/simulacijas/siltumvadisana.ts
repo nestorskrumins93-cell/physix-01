@@ -25,7 +25,6 @@ const sim: SimDef<St> = {
   title: 'Siltumvadīšana un konvekcija',
   desc: 'Sildi stieni no viena gala un skaties, cik ātri nokrīt ar vasku pielīmētās naglas. Konvekcijas režīmā vēro, kā silts ūdens ceļas augšup.',
   theory: 'labi vadītāji: metāli · slikti vadītāji: stikls, koks, gaiss · konvekcija: silts paceļas, auksts nolaižas',
-  free: true,
   bezLaika: true,
   params: [
     {

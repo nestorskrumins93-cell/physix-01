@@ -22,7 +22,6 @@ const sim: SimDef = {
   title: 'Termiskā izplešanās',
   desc: 'Sildi divus stieņus no dažādiem materiāliem un salīdzini pagarinājumu. Bimetāla plāksne izliecas uz mazākās izplešanās pusi.',
   theory: 'Δl = α·l₀·Δt · l = l₀(1 + α·Δt)',
-  free: true,
   bezLaika: true,
   isStatic: true,
   params: [

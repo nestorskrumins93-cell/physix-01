@@ -40,7 +40,6 @@ const sim: SimDef<St> = {
   title: 'Elektriskais lauks un kondensators',
   desc: 'Velc lādiņus ar peli vai pirkstu, maini to lielumu – redzi Kulona spēku, spēka līnijas un potenciālu. Kondensatora režīmā maini klājumu laukumu, attālumu un dielektriķi.',
   theory: 'F = k·|q₁q₂| / (ε·r²) · E = U / d · C = εε₀S / d · W = CU² / 2',
-  free: true,
   bezLaika: true,
   params: [
     {

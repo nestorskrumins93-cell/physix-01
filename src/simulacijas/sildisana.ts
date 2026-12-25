@@ -69,7 +69,6 @@ const sim: SimDef<{ Q: number }> = {
   title: 'Sildīšanas līkne',
   desc: 'Sildi ledu, svinu vai stiklu ar nemainīgu jaudu un vēro, kā mainās temperatūra un agregātstāvoklis.',
   theory: 'Q = c·m·Δt · Q = λ·m · Q = L·m · Q = P·t',
-  free: true,
   bezLaika: true,
   params: [
     {

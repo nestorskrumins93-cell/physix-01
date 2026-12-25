@@ -3,9 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 import { KURSI } from './src/data/kursi-saraksts';
+import { SIM_SKAITS } from './src/data/simulacijas-saraksts';
 
 export default defineConfig(() => {
   return {
+    build: { assetsInlineLimit: 0 }, // fontus ielādē tikai tad, kad vajag, nevis iekļauj CSS
     plugins: [
       react(),
       // Copies src/assets into dist/ so root-relative URLs like
@@ -78,6 +80,8 @@ export default defineConfig(() => {
             for (const [, id, nos, apr] of lasit(f).matchAll(/^ {2,4}id: '([\w-]+)',\n.*icon.*\n\s+title: '(.+)',\n\s+desc:\s+'(.+)',/gm))
               publiskas.push([`/simulacijas/${id}`, `Simulācija: ${nos}`, apr]);
 
+          const simSk = publiskas.filter(([c]) => c.startsWith('/simulacijas/')).length;
+          if (simSk !== SIM_SKAITS) throw new Error(`Izlabo SIM_SKAITS: simulāciju ir ${simSk}, nevis ${SIM_SKAITS}.`);
           publiskas.forEach((l) => lapa(...l));
           for (const [c, nos] of [['konts', 'Konts'], ['profils', 'Mans profils'], ['sasniegumi', 'Sasniegumi'], ['admin', 'Administrators'],
             ['temas', 'Nodarbības'], ['skolotajs', 'Nodarbības'], ['uzdevumi', 'Eksāmeni'], ['simulacijas/mainstrava', 'Simulācija']])
