@@ -1,5 +1,6 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { $, esc, iet, setOnSaveHook, store, toast } from '../core/store';
+import type { StoreState } from '../types';
 import { setPaywallAccountState } from './paywall';
 
 const env = import.meta.env;
@@ -108,19 +109,34 @@ function saplust(a: any, b: any): any {
   return a === '' || a == null ? b : a;
 }
 
+/** Progress no citas ierīces (m) klāt šīs ierīces progresam; slēdži un solis paliek no šīs ierīces, dienu sērija – no jaunākās. */
+function arMakoni(s: StoreState, m: Partial<StoreState>): StoreState {
+  const { klusums, reduceMotion, lastStep } = s;
+  const r: StoreState = saplust(s, m);
+  const { lastDay, streak } = !m.lastDay || m.lastDay === s.lastDay ? r : m.lastDay > s.lastDay ? (m as StoreState) : s;
+  return { ...r, klusums, reduceMotion, lastStep, lastDay, streak, history: r.history.slice(0, 30) };
+}
+console.assert(
+  JSON.stringify(
+    arMakoni(
+      { kursi: ['a'], xp: 5, klusums: false, lastDay: '2', streak: 1, history: [] } as unknown as StoreState,
+      { kursi: ['b'], xp: 9, klusums: true, lastDay: '1', streak: 8 },
+    ),
+  ) === '{"kursi":["a","b"],"xp":9,"klusums":false,"lastDay":"2","streak":1,"history":[]}',
+);
+
 async function sutit(dati?: unknown): Promise<boolean> {
   if (!lietotajs || !sb) return false;
   if (taimeris) clearTimeout(taimeris);
   if (!dati) {
-    // citā ierīcē rakstītās piezīmes nedrīkst pārrakstīt
-    const s = store.get();
-    const { data, error } = await sb.from('progress').select('piezimes:dati->piezimes').eq('lietotajs_id', lietotajs.id).maybeSingle();
+    // citā ierīcē iegūto progresu un piezīmes nedrīkst pārrakstīt
+    const { data, error } = await sb.from('progress').select('dati').eq('lietotajs_id', lietotajs.id).maybeSingle();
     if (error) {
       toast('Neizdevās saglabāt mākonī');
       return false;
     }
-    s.piezimes = saplust(s.piezimes, data?.piezimes ?? {});
-    dati = s;
+    const s = store.get();
+    dati = Object.assign(s, arMakoni(s, data?.dati ?? {}));
   }
   const { error } = await sb
     .from('progress')
