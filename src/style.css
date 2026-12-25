@@ -317,6 +317,7 @@ body.is-start-page .start-hero {
 }
 body.is-start-page .start-card,
 body.is-start-page .start-step,
+body.is-start-page .start-about-copy,
 body.is-start-page .start-cta-band {
   background: rgba(8, 13, 44, .76);
   backdrop-filter: blur(10px);
@@ -324,6 +325,7 @@ body.is-start-page .start-cta-band {
 html[data-theme="light"] body.is-start-page .start-hero,
 html[data-theme="light"] body.is-start-page .start-card,
 html[data-theme="light"] body.is-start-page .start-step,
+html[data-theme="light"] body.is-start-page .start-about-copy,
 html[data-theme="light"] body.is-start-page .start-cta-band {
   background: rgba(255, 255, 255, .84);
 }
@@ -408,6 +410,11 @@ html[data-theme="light"] body.is-start-page .start-cta-band {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 28px;
   align-items: start;
+}
+.start-about-copy {
+  padding: 22px;
+  border-radius: var(--r);
+  border: 1px solid var(--border);
 }
 .start-about-copy p {
   color: var(--muted);
@@ -908,12 +915,25 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 .limenis-josla .mono-icon { color: #ff9d3c; }
 #konta-izvelne .limenis-josla { padding: 0 4px 4px; }
 
-/* sākumlapa: kuģis riņķo ap planētu */
-.start-planeta { position: relative; width: 150px; height: 150px; margin: 14px auto 22px; }
-.start-planeta img { position: absolute; left: 58px; top: 60px; width: 34px; animation: orbita 16s linear infinite; }
-@keyframes orbita {
-  from { transform: rotate(-60deg) translateX(88px) rotate(90deg); }
-  to { transform: rotate(300deg) translateX(88px) rotate(90deg); }
+/* sākumlapa: ritinot kuģis pa trasi lido garām klašu planētām (lidojums.ts) */
+.start-planeta { width: 150px; height: 150px; margin: 14px auto 22px; }
+.is-start-page .view { position: relative; z-index: 0; }
+.kugis { position: absolute; top: 0; left: 0; width: 40px; pointer-events: none; filter: drop-shadow(0 0 7px var(--accent)); }
+.trase { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--accent); stroke-linecap: round; stroke-linejoin: round; }
+.trase polyline { stroke-width: 2; stroke-dasharray: 2 10; opacity: .45; }
+.trase .gaita { stroke-width: 4; stroke-dasharray: none; opacity: .9; }
+.pietura { display: flex; gap: clamp(12px, 8vw, 110px); margin-top: 40px; padding: 0 9%; }
+.pietura:nth-of-type(2) { flex-direction: row-reverse; }
+.pietura a { display: flex; align-items: center; gap: 12px; color: var(--text); }
+.pietura b { white-space: nowrap; padding: 3px 12px; border-radius: 99px; background: var(--panel-solid); border: 1px solid var(--border); }
+.pietura a:hover b { border-color: var(--accent); }
+.pietura .planeta { scale: calc(.7 + .5 * var(--tuvu, .5)); }
+@media (max-width: 640px) {
+  .kugis { width: 26px; }
+  .pietura { gap: 8px; padding: 0 2%; }
+  .pietura a { gap: 4px; }
+  .pietura b { padding: 3px 9px; }
+  .pietura .planeta { width: 60px; height: 60px; }
 }
 
 /* planētu karte */

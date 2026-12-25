@@ -712,7 +712,7 @@ function saraksts(root: HTMLElement): void {
     KLASES
       .map(
         (kl) =>
-          `<section class="class-section"><h2>${kl}</h2><div class="planetas">` +
+          `<section class="class-section" id="kl${kl.split('.')[0]}"><h2>${kl}</h2><div class="planetas">` +
           KURSI.filter((k) => k[1] === kl)
             .map(
               ([id, , nos, n, joma, turpina]) =>
@@ -796,7 +796,11 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   const [id, nr] = params;
   const kurss = KURSI.find((k) => k[0] === id);
   const ielade = faili[`../kursi/${id}.md`];
-  if (!kurss || !ielade) return saraksts(root);
+  if (!kurss || !ielade) {
+    saraksts(root);
+    document.getElementById(`kl${id}`)?.scrollIntoView({ behavior: 'instant' }); // /kurss/9 – uzreiz pie 9. klases
+    return;
+  }
 
   root.innerHTML = '<p class="muted">Ielādē…</p>';
   const cels = location.pathname;

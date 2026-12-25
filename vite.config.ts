@@ -68,6 +68,7 @@ export default defineConfig(() => {
               publiskas.push([`/kurss/${id}/${j}`, n.split('\n')[0].trim(), merkis]);
             });
             if (id === '11.2') lapa('/kurss/11.2/boss', 'Boss: trāpi mērķī');
+            lapa(`/kurss/${nr}`, `Nodarbības: ${klase}`);
             lapa(`/eksameni/${nr}`, `Eksāmeni: ${klase}`);
             lapa(`/eksameni/${nr}/visi`, `${klase}: eksāmens`);
             lapa(`/eksameni/${nr}/${id}`, `${id} ${nos}: pārbaudes darbs`);

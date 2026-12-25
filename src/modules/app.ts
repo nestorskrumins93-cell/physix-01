@@ -12,6 +12,7 @@ import {
   renderAccountView,
   setRerouteHook,
 } from './account';
+import { lidojums, pietura } from './lidojums';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { bezmaksasSim, isPro, renderPricingView } from './paywall';
 import { renderSimsView, sims } from './sims';
@@ -111,7 +112,7 @@ function renderKontaIzvelne(): void {
 }
 
 /* ---------- Sākums (vienkārša sākumlapa un iepazīšanās) ---------- */
-function renderStartView(root: HTMLElement): void {
+function renderStartView(root: HTMLElement): CleanupFn {
   const s = store.get();
   const prog = overallProgress();
   const loggedIn = isLoggedIn();
@@ -119,7 +120,7 @@ function renderStartView(root: HTMLElement): void {
 
   root.innerHTML =
     '<section class="start-hero">' +
-    `<div class="start-planeta">${planeta(tId, 150, 'priecigs')}<img src="/logo.svg" alt="" /></div>` +
+    `<div class="start-planeta">${planeta(tId, 150, 'priecigs')}</div>` +
     '<h1>Mācies fiziku vienkārši un uzskatāmi</h1>' +
     '<p class="start-lead">Physix ir Latvijas skolēnu mācību uzņēmuma veidota fizikas platforma 8.–12. klasei. Katrs temats ir planēta: izej līmeņus, krāj zvaigznes un uzvari bosu.</p>' +
     '<div class="start-actions">' +
@@ -131,7 +132,9 @@ function renderStartView(root: HTMLElement): void {
     (s.lastTopic ? `<p class="start-resume"><a href="/tema/${s.lastTopic}/${s.lastStep}">Turpināt pēdējo tēmu</a></p>` : '') +
     (s.kursi.length ? `<p class="start-resume">Uz šīs planētas pabeigti ${cikPabeigts(tId)} no ${tN} līmeņiem.</p>` : '') +
     '</section>' +
+    pietura('8.3') +
     '<section class="start-section"><div class="card" id="daily"></div></section>' +
+    pietura('9.4') +
     '<section class="start-section">' +
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-3">' +
@@ -139,6 +142,7 @@ function renderStartView(root: HTMLElement): void {
     `<a class="start-card" href="/simulacijas"><div>${icon('simulations', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
     `<a class="start-card" href="/eksameni"><div>${icon('exams', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
+    pietura('10.1') +
     '<section class="start-section start-about">' +
     '<div class="start-about-copy">' +
     '<h2>Par Physix</h2>' +
@@ -151,12 +155,14 @@ function renderStartView(root: HTMLElement): void {
     '<div class="start-step"><b>02. Pārbaudi izpratni uzreiz</b><span>Eksperimentē ar skaitļiem un atrisini pārbaudes uzdevumus.</span></div>' +
     '<div class="start-step"><b>03. Seko līdzi izaugsmei</b><span>Saglabā savus rezultātus un skaties, kuras tēmas jau apgūtas.</span></div>' +
     '</div></section>' +
+    pietura('11.4', '12.9') +
     '<section class="start-cta-band">' +
     (loggedIn
       ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
       : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${bezmaksasSim()} simulācijas ir bez maksas. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
     '</section>';
   dienasUzdevums($('#daily', root)!);
+  return lidojums(root);
 }
 
 function dienasUzdevums(dc: HTMLElement): void {
