@@ -822,7 +822,10 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     ];
     const i = nr === undefined ? -1 : +nr;
     const n = nodarbibas[i];
-    if (!n) return karte(root, kurss, ievads, nodarbibas);
+    if (!n) {
+      karte(root, kurss, ievads, nodarbibas);
+      return void bibliotekas(); // nākamais klikšķis parasti atver līmeni
+    }
 
     store.visit(`${bezNumura(n.nos)} · ${id} ${kurss[2]}`);
     const saturs = await html(n.md);
