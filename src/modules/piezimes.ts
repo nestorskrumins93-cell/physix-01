@@ -3,12 +3,10 @@ import { esc, iet, store } from '../core/store';
 import { KURSI } from '../data/kursi-saraksts';
 import type { Piezime, ViewFn } from '../types';
 import { FORMULAS, SADALAS } from '../data/formulas';
-import { html, nodarbibas } from './kursi';
+import { bibliotekas, html, nodarbibas } from './kursi';
 import { isLoggedIn } from './account';
 
 type Bloks = Piezime['bloki'][number];
-
-const bibliotekas = () => Promise.all([import('katex'), import('marked'), import('katex/dist/katex.min.css')]);
 
 // Skolēna teksts: markdown, $formula$ rindā un $$formula$$ atsevišķi
 async function tekstaHtml(t: string): Promise<string> {

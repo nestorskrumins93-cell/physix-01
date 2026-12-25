@@ -35,7 +35,6 @@ const sim: SimDef = {
   title: 'Krāsu redze',
   desc: 'Jauc sarkanu, zaļu un zilu gaismu, pieliec filtru un apgaismo priekšmetu — redzi, kādu krāsu uztver acs.',
   theory: 'sarkans + zaļš = dzeltens · sarkans + zils = purpursarkans · zaļš + zils = ciāna · visas trīs = balts',
-  free: true,
   bezLaika: true,
   isStatic: true,
   params: [

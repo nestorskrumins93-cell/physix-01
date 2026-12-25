@@ -243,23 +243,15 @@ function hasStoredSupabaseSession(): boolean {
   return false;
 }
 
+/** Kontu pieslēdz uzreiz tikai ar saglabātu sesiju, e-pasta saiti vai /admin; viesim – kad atver konta lapu. */
 export function initAccountSyncBackground(): void {
-  const hasAuthCallback =
+  if (
     /[?&]code=/.test(location.search) ||
     /access_token=|type=recovery/.test(location.hash) ||
     location.pathname.startsWith('/admin') ||
-    hasStoredSupabaseSession();
-  if (hasAuthCallback) {
+    hasStoredSupabaseSession()
+  )
     void loadSupabase();
-    return;
-  }
-  if ('requestIdleCallback' in window) {
-    (window as Window & { requestIdleCallback: (cb: () => void) => void }).requestIdleCallback(() => {
-      void loadSupabase();
-    });
-  } else {
-    setTimeout(() => void loadSupabase(), 1200);
-  }
 }
 
 export function renderAccountView(root: HTMLElement): void {

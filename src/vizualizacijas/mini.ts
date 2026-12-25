@@ -37,18 +37,17 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
   let st = sim.reset(p);
   let W = 600,
     raf = 0,
+    bija = '',
     last = performance.now();
 
   const zimet = () => {
     ctx.clearRect(0, 0, W, H);
     sim.draw(ctx, W, H, p, st, getPalette());
     const r = sim.read(p, st).map(([k, v]) => `<span>${esc(k)}: <b>${esc(v)}</b></span>`);
+    if (r.join() === bija) return; // zīmē katru kadru, bet lapu maina tikai, ja mainās skaitļi
+    bija = r.join();
     galv.innerHTML = r.slice(0, 2).join('');
     read.innerHTML = r.slice(2).join('');
-    sim.params.forEach((q) => {
-      const r = box.querySelector(`[data-r="${q.id}"]`);
-      if (r && q.type !== 'select') r.textContent = `${String(p[q.id]).replace('.', ',')}${q.unit ? ' ' + q.unit : ''}`;
-    });
   };
   const cikls = (t: number) => {
     sim.step(st, p, Math.min(0.05, Math.max(0, (t - last) / 1000))); // kadra laiks var būt agrāks par performance.now()
@@ -60,6 +59,9 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
     cancelAnimationFrame(raf);
     st = sim.reset(p);
     last = performance.now();
+    sim.params.forEach((q) => {
+      if (q.type !== 'select') box.querySelector(`[data-r="${q.id}"]`)!.textContent = `${String(p[q.id]).replace('.', ',')}${q.unit ? ' ' + q.unit : ''}`;
+    });
     zimet();
     if (!sim.isStatic) raf = requestAnimationFrame(cikls);
   };

@@ -21,7 +21,6 @@ const sim: SimDef = {
   title: 'Spiediens un hidraulika',
   desc: 'Salīdzini spiedienu uz dažādiem laukumiem, mēri šķidruma spiedienu dziļumā un pacel auto ar hidraulisko celtni.',
   theory: 'p = F / S · p = ρ·g·h · F₂ / F₁ = S₂ / S₁',
-  free: true,
   bezLaika: true,
   params: [
     {

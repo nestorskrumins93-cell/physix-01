@@ -116,7 +116,6 @@ export interface SimDef<S = Record<string, any>> {
   title: string;
   desc: string;
   theory: string;
-  free?: boolean;
   bezLaika?: boolean;
   isStatic?: boolean;
   params: SimParam[];

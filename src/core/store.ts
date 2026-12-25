@@ -1,4 +1,5 @@
-import type { AchievementDef, CleanupFn, Palette, StoreState } from '../types';
+import { SASNIEGUMI } from '../data/sasniegumi';
+import type { CleanupFn, Palette, StoreState } from '../types';
 
 const KEY = 'fizikalv:v2';
 
@@ -73,14 +74,9 @@ function loadState(): StoreState {
 }
 
 let state: StoreState = loadState();
-let achievementsList: AchievementDef[] = [];
 let onSaveHook: (() => void) | null = null;
 let refreshSideHook: (() => void) | null = null;
 let palete: { theme: string; krasas: Palette } | null = null;
-
-export function setAchievementsProvider(list: AchievementDef[]): void {
-  achievementsList = list;
-}
 
 export function setOnSaveHook(fn: (() => void) | null): void {
   onSaveHook = fn;
@@ -139,7 +135,7 @@ export const store = {
   },
   checkAch(deferSave = false): boolean {
     let changed = false;
-    for (const a of achievementsList) {
+    for (const a of SASNIEGUMI) {
       if (!state.ach.includes(a.id) && a.test(state)) {
         state.ach.push(a.id);
         changed = true;

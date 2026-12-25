@@ -3,7 +3,7 @@ import { $, esc, refreshSide, toast } from '../core/store';
 import type { SimDef, TopicDef } from '../types';
 import { refreshPremiumStatus } from './account';
 import { KURSI, NODARBIBU_SKAITS } from '../data/kursi-saraksts';
-import { sims } from './sims';
+import { BEZMAKSAS_SIM, PRO_SIM, SIM_SKAITS } from '../data/simulacijas-saraksts';
 
 const DEFAULT_PURCHASE_URL = 'https://jalatvia.lv/katalogs/physix';
 
@@ -35,10 +35,8 @@ export function isStepLocked(topic: TopicDef, stepIdx: number): boolean {
 }
 
 export function isSimLocked(sim: SimDef<any>): boolean {
-  return !pro && !sim.free;
+  return !pro && sim.id in PRO_SIM;
 }
-
-export const bezmaksasSim = (): number => sims.filter((s) => s.free).length;
 
 export function renderPaywallGate(opts: {
   title: string;
@@ -46,7 +44,7 @@ export function renderPaywallGate(opts: {
   preview?: string;
 }): string {
   const features = [
-    `Visas ${sims.length} interaktīvās simulācijas (bez maksas – ${bezmaksasSim()})`,
+    `Visas ${SIM_SKAITS} interaktīvās simulācijas (bez maksas – ${BEZMAKSAS_SIM})`,
     'Formulas un aprēķini katrā simulācijā',
   ];
 
@@ -101,7 +99,7 @@ export function renderPricingView(root: HTMLElement): void {
     '<h2 style="margin-top:10px">Mēneša plāns</h2>' +
     '<div class="plan-price">4,99 € <small>/ mēnesī</small></div>' +
     '<p class="muted">Piemērots ātrai sagatavošanai kontroldarbam vai eksāmenam.</p>' +
-    `<ul class="paywall-list"><li>✓ Visas ${sims.length} simulācijas</li><li>✓ Atceļams jebkurā brīdī</li></ul>` +
+    `<ul class="paywall-list"><li>✓ Visas ${SIM_SKAITS} simulācijas</li><li>✓ Atceļams jebkurā brīdī</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-month">${
       pro ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
     }</button></div></div>` +
@@ -110,7 +108,7 @@ export function renderPricingView(root: HTMLElement): void {
     '<h2 style="margin-top:10px">Mācību gada plāns</h2>' +
     '<div class="plan-price">29,99 € <small>/ gadā</small></div>' +
     '<p class="muted">Visas simulācijas visam mācību gadam — ~2,50 € mēnesī.</p>' +
-    `<ul class="paywall-list"><li>✓ Visas ${sims.length} simulācijas</li><li>✓ Viens maksājums visam gadam</li></ul>` +
+    `<ul class="paywall-list"><li>✓ Visas ${SIM_SKAITS} simulācijas</li><li>✓ Viens maksājums visam gadam</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-year">${
       pro ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
     }</button></div></div></div>` +
@@ -119,8 +117,8 @@ export function renderPricingView(root: HTMLElement): void {
     '<table><tr><th>Iespēja</th><th>Bezmaksas</th><th>Physix Pro</th></tr>' +
     `<tr><td>Nodarbības (${KURSI.length} temati, ${NODARBIBU_SKAITS} nodarbības)</td><td>✓ Visas</td><td>✓ Visas</td></tr>` +
     '<tr><td>Eksāmeni un pārbaudes darbi</td><td>✓ Visi</td><td>✓ Visi</td></tr>' +
-    `<tr><td>Simulācijas</td><td>${bezmaksasSim()} no ${sims.length}</td><td>✓ Visas ${sims.length}</td></tr>` +
-    `<tr><td>${sims.filter((s) => !s.free).map((s) => esc(s.title)).join(', ')}</td><td>–</td><td>✓ Iekļauts</td></tr>` +
+    `<tr><td>Simulācijas</td><td>${BEZMAKSAS_SIM} no ${SIM_SKAITS}</td><td>✓ Visas ${SIM_SKAITS}</td></tr>` +
+    `<tr><td>${Object.values(PRO_SIM).join(', ')}</td><td>–</td><td>✓ Iekļauts</td></tr>` +
     '<tr><td>Progresa saglabāšana mākonī</td><td>✓ Ar kontu</td><td>✓ Ar kontu</td></tr></table></div>' +
     '<p class="muted center mt" style="font-size:.84rem">Visas cenas norādītas EUR. Atceļams jebkurā brīdī. Iegādājoties <b>Physix Pro</b>, piemērojami <a href="/noteikumi">lietošanas noteikumi</a> (t.sk. ES 14 dienu atteikuma tiesību nosacījumi digitālajam saturam), <a href="/privatums">privātuma politika</a> un <a href="/sikdatnes">sīkdatņu politika</a>.</p>';
 

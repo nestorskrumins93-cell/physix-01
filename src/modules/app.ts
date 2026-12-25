@@ -1,7 +1,8 @@
 import { icon } from '../core/icons';
-import { $, $$, esc, iet, refreshSide, setAchievementsProvider, setRefreshSideHook, store, toast, velak } from '../core/store';
-import { createAchievements } from '../data/sasniegumi';
+import { $, $$, esc, iet, refreshSide, setRefreshSideHook, store, toast, velak } from '../core/store';
+import { SASNIEGUMI } from '../data/sasniegumi';
 import { KURSI, NODARBIBU_SKAITS } from '../data/kursi-saraksts';
+import { BEZMAKSAS_SIM, SIM_SKAITS } from '../data/simulacijas-saraksts';
 import {
   dzestMakoni,
   getUserEmail,
@@ -14,14 +15,10 @@ import {
 } from './account';
 import { lidojums, pietura } from './lidojums';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
-import { bezmaksasSim, isPro, renderPricingView } from './paywall';
-import { renderSimsView, sims } from './sims';
+import { isPro, renderPricingView } from './paywall';
 import { animacijuPoga, cikPabeigts, kronis, limenaJosla, mazKustibas, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
 import { tasks } from './tests';
 import type { CleanupFn, StoreState, ViewFn } from '../types';
-
-const achievements = createAchievements(sims.length);
-setAchievementsProvider(achievements);
 
 function overallProgress(): number {
   const s = store.get();
@@ -139,7 +136,7 @@ function renderStartView(root: HTMLElement): CleanupFn {
     '<div class="start-head"><h2>Viss mācībām vienā vietā</h2><p>Trīs savstarpēji saistīti rīki, lai saprastu likumus praksē un sagatavotos pārbaudes darbiem.</p></div>' +
     '<div class="grid cols-3">' +
     `<a class="start-card" href="/kurss"><div>${icon('lessons', 22)}</div><h3>Nodarbības</h3><p>${KURSI.length} temati un ${NODARBIBU_SKAITS} nodarbības 8.–12. klasei un papildus tēmās ar pašpārbaudi un simulācijām.</p><span class="start-card-go">Skatīt nodarbības</span></a>` +
-    `<a class="start-card" href="/simulacijas"><div>${icon('simulations', 22)}</div><h3>Simulācijas</h3><p>${sims.length} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
+    `<a class="start-card" href="/simulacijas"><div>${icon('simulations', 22)}</div><h3>Simulācijas</h3><p>${SIM_SKAITS} interaktīvas laboratorijas, kur var mainīt lielumus un uzreiz redzēt formulas darbībā.</p><span class="start-card-go">Atvērt simulācijas</span></a>` +
     `<a class="start-card" href="/eksameni"><div>${icon('exams', 22)}</div><h3>Eksāmeni</h3><p>Klases eksāmeni un temata pārbaudes darbi 8.–12. klasei ar atzīmi 10 ballu skalā.</p><span class="start-card-go">Kārtot eksāmenu</span></a>` +
     '</div></section>' +
     pietura('10.1') +
@@ -159,7 +156,7 @@ function renderStartView(root: HTMLElement): CleanupFn {
     '<section class="start-cta-band">' +
     (loggedIn
       ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
-      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${bezmaksasSim()} simulācijas ir bez maksas. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
+      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${BEZMAKSAS_SIM} simulācijas ir bez maksas. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
     '</section>';
   dienasUzdevums($('#daily', root)!);
   return lidojums(root);
@@ -283,7 +280,7 @@ function renderProfileHubView(root: HTMLElement, initialSection?: ProfileTab): v
     `<tr><td>Zvaigznes</td><td><b>${s.kursi.reduce((z, k) => z + zvaigznes(k), 0)} / ${NODARBIBU_SKAITS * 3}</b></td></tr>` +
     `<tr><td>Kroņi</td><td><b>${KURSI.filter(([id]) => kronis(id)).length} / ${KURSI.length}</b></td></tr>` +
     `<tr><td>Atrisinātie uzdevumi</td><td><b>${s.solved}</b></td></tr>` +
-    `<tr><td>Sasniegumi</td><td><b>${s.ach.length} / ${achievements.length}</b></td></tr>` +
+    `<tr><td>Sasniegumi</td><td><b>${s.ach.length} / ${SASNIEGUMI.length}</b></td></tr>` +
     `<tr><td>Labākais tests</td><td><b>${s.bestTest}%</b></td></tr></table></div></div>` +
     `<div class="card mt"><h2>XP pēdējās 7 dienās</h2>${chart}</div>` +
     `<div class="card mt"><h2>Testu rezultāti</h2>${
@@ -302,7 +299,7 @@ function renderProfileHubView(root: HTMLElement, initialSection?: ProfileTab): v
     `<div class="card stat"><span class="n">${s.xp}</span><span class="l">Kopā XP</span></div>` +
     `<div class="card stat"><span class="n">${s.streak} d.</span><span class="l">Sērija (rekords ${s.bestStreak})</span></div>` +
     `<div class="card stat"><span class="n">${s.bestTest}%</span><span class="l">Personīgais testa rekords</span></div></div>` +
-    `<div class="grid auto mt">${achievements
+    `<div class="grid auto mt">${SASNIEGUMI
       .map((a) => {
         const on = s.ach.includes(a.id);
         return `<div class="card badge ${on ? '' : 'off'}"><div class="icon-lg">${icon(a.icon, 26)}</div><b>${esc(a.title)}</b><small>${esc(a.desc)}</small>${
@@ -398,6 +395,7 @@ const lazy =
     );
   };
 const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiView));
+const renderSimsView = lazy(() => import('./sims').then((m) => m.renderSimsView));
 const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
 const renderLessonView = lazy(() => import('./lessons').then((m) => m.renderLessonView));
 const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
