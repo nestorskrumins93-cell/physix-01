@@ -2,6 +2,7 @@ import { icon } from '../core/icons';
 import { $, esc, refreshSide, toast } from '../core/store';
 import type { SimDef, TopicDef } from '../types';
 import { refreshPremiumStatus } from './account';
+import { CONTACT_EMAIL } from './legal';
 import { KURSI, NODARBIBU_SKAITS } from '../data/kursi-saraksts';
 import { BEZMAKSAS_SIM, PRO_SIM, SIM_SKAITS } from '../data/simulacijas-saraksts';
 
@@ -28,6 +29,7 @@ export function setPaywallAccountState(opts: { email?: string; premium?: boolean
   return bija !== pro;
 }
 
+// shortcut: Pro pārbauda tikai pārlūkā, un risinājumi ir publiskajā kodā; pārcelt uz serveri, ja to sāk apiet
 export const isPro = (): boolean => pro;
 
 export function isStepLocked(topic: TopicDef, stepIdx: number): boolean {
@@ -44,8 +46,10 @@ export function renderPaywallGate(opts: {
   preview?: string;
 }): string {
   const features = [
-    `Visas ${SIM_SKAITS} interaktīvās simulācijas (bez maksas – ${BEZMAKSAS_SIM})`,
-    'Formulas un aprēķini katrā simulācijā',
+    'Risinājumi soli pa solim eksāmenu aprēķinu uzdevumiem',
+    'Līdzīgi uzdevumi ar jauniem skaitļiem, cik reižu vajag',
+    'Treniņš, kas sākas ar taviem vājākajiem eksāmenu tematiem',
+    `Visas ${SIM_SKAITS} simulācijas (bez maksas – ${BEZMAKSAS_SIM})`,
   ];
 
   return (
@@ -79,27 +83,34 @@ export function renderPricingView(root: HTMLElement): void {
     ? `<span class="tag good">✓ Aktīvs mākoņa abonements${untilFormatted ? ` līdz ${esc(untilFormatted)}` : ''}</span>`
     : '<span class="tag">Bezmaksas plāns</span>';
 
+  const saturs = `<li>✓ Risinājumi, līdzīgi uzdevumi un treniņš</li><li>✓ Visas ${SIM_SKAITS} simulācijas</li>`;
+
   root.innerHTML =
-    '<h2 style="margin-bottom:6px">Physix Pro</h2><p class="muted" style="margin-bottom:14px">Atbloķē visas simulācijas. Nodarbības un eksāmeni visiem ir bez maksas.</p>' +
+    '<h2 style="margin-bottom:6px">Physix Pro: sagatavojies labākai atzīmei</h2><p class="muted" style="margin-bottom:14px">Saproti savas kļūdas un pirms kontroldarba trenējies tieši tajā, kas vēl nesanāk.</p>' +
     `<div class="card glow row between"><div><div style="margin-bottom:6px">${proBadge}</div>` +
     `<h2 style="margin:0">${pro ? 'Tev ir pilna piekļuve visam saturam!' : 'Izvēlies sev ērtāko plānu'}</h2>` +
     `<p class="muted" style="margin:4px 0 0">${
       accountLoggedIn
         ? `Pieteicies kā <b>${esc(accountEmail)}</b>.`
-        : 'Vispirms piesakies kontā, lai pēc apmaksas Pro piekļuve uzreiz piesaistītos tavam kontam.'
+        : 'Vispirms piesakies vai izveido kontu: Pro ieslēdzam kontam ar pasūtījumā norādīto e-pastu.'
     }</p></div>` +
     `<div class="row">${
       accountLoggedIn && !pro
         ? `<button class="btn sm" id="refresh-sub">${icon('refresh', 14)} Pārbaudīt statusu</button>`
         : ''
     }${accountLoggedIn ? '' : `<a class="btn sm primary" href="/konts">${icon('profile', 14)} Pieteikties kontā</a>`}</div></div>` +
+    '<div class="grid cols-3 mt2">' +
+    '<div class="card"><h3>Saproti kļūdu</h3><p>Pēc atbildes eksāmenā atver risinājumu soli pa solim ar tieši tava uzdevuma skaitļiem.</p></div>' +
+    '<div class="card"><h3>Pamēģini vēlreiz</h3><p>Atver līdzīgu uzdevumu ar citiem skaitļiem un pārbaudi, vai tagad sanāk. Eksāmena rezultātu tas nemaina.</p></div>' +
+    '<div class="card"><h3>Trenē vājākos tematus</h3><p><a href="/trenins">Treniņš</a> sākas ar tematiem, kuros tev eksāmenos ir zemākais rezultāts. Tematus vari mainīt.</p></div>' +
+    '</div>' +
     '<div class="grid cols-2 mt2">' +
     '<div class="card plan-card">' +
     '<span class="tag">Elastīgs</span>' +
     '<h2 style="margin-top:10px">Mēneša plāns</h2>' +
     '<div class="plan-price">4,99 € <small>/ mēnesī</small></div>' +
     '<p class="muted">Piemērots ātrai sagatavošanai kontroldarbam vai eksāmenam.</p>' +
-    `<ul class="paywall-list"><li>✓ Visas ${SIM_SKAITS} simulācijas</li><li>✓ Atceļams jebkurā brīdī</li></ul>` +
+    `<ul class="paywall-list">${saturs}<li>✓ Atceļams jebkurā brīdī</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-month">${
       pro ? '✓ Plāns aktīvs' : 'Izvēlēties mēneša plānu'
     }</button></div></div>` +
@@ -107,19 +118,28 @@ export function renderPricingView(root: HTMLElement): void {
     '<span class="tag good">Ietaupi 50%</span>' +
     '<h2 style="margin-top:10px">Mācību gada plāns</h2>' +
     '<div class="plan-price">29,99 € <small>/ gadā</small></div>' +
-    '<p class="muted">Visas simulācijas visam mācību gadam — ~2,50 € mēnesī.</p>' +
-    `<ul class="paywall-list"><li>✓ Visas ${SIM_SKAITS} simulācijas</li><li>✓ Viens maksājums visam gadam</li></ul>` +
+    '<p class="muted">Treniņš un risinājumi visam mācību gadam, ~2,50 € mēnesī.</p>' +
+    `<ul class="paywall-list">${saturs}<li>✓ Viens maksājums visam gadam</li></ul>` +
     `<div class="mt"><button class="btn primary" style="width:100%" id="sub-year">${
       pro ? '✓ Plāns aktīvs' : 'Izvēlēties gada plānu'
     }</button></div></div></div>` +
+    (pro
+      ? ''
+      : '<p class="galvenais mt"><b>Kā ieslēdzas Pro.</b> Pasūtījumu noformē JA Latvia katalogā. Kad JA Latvia to mums nodod, Pro tavam kontam ieslēdzam manuāli, tāpēc tas nenotiek uzreiz pēc apmaksas. ' +
+        `Pasūtījumā norādi to pašu e-pastu, kas ir tavam Physix kontam. Ja Pro vēl nav ieslēgts, raksti uz <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>`) +
     '<div id="checkout-msg" class="mt"></div>' +
     '<div class="card mt2"><h2>Plānu salīdzinājums</h2>' +
+    `<p>Bez maksas paliek visas nodarbības, visi eksāmeni, viens risinājuma paraugs katrā eksāmenā un ${BEZMAKSAS_SIM} simulācijas.</p>` +
     '<table><tr><th>Iespēja</th><th>Bezmaksas</th><th>Physix Pro</th></tr>' +
     `<tr><td>Nodarbības (${KURSI.length} temati, ${NODARBIBU_SKAITS} nodarbības)</td><td>✓ Visas</td><td>✓ Visas</td></tr>` +
     '<tr><td>Eksāmeni un pārbaudes darbi</td><td>✓ Visi</td><td>✓ Visi</td></tr>' +
+    '<tr><td>Risinājumi soli pa solim eksāmenu aprēķinu uzdevumiem*</td><td>1 paraugs katrā eksāmenā</td><td>✓ Visi</td></tr>' +
+    '<tr><td>Līdzīgi uzdevumi ar jauniem skaitļiem*</td><td>–</td><td>✓ Bez ierobežojuma</td></tr>' +
+    '<tr><td>Treniņš izvēlētos tematos</td><td>–</td><td>✓ Bez ierobežojuma</td></tr>' +
     `<tr><td>Simulācijas</td><td>${BEZMAKSAS_SIM} no ${SIM_SKAITS}</td><td>✓ Visas ${SIM_SKAITS}</td></tr>` +
     `<tr><td>${Object.values(PRO_SIM).join(', ')}</td><td>–</td><td>✓ Iekļauts</td></tr>` +
-    '<tr><td>Progresa saglabāšana mākonī</td><td>✓ Ar kontu</td><td>✓ Ar kontu</td></tr></table></div>' +
+    '<tr><td>Progresa saglabāšana mākonī</td><td>✓ Ar kontu</td><td>✓ Ar kontu</td></tr></table>' +
+    '<p class="muted">* Aprēķinu uzdevumiem, kuriem skaitļi katrā mēģinājumā ir citi. Cik to ir eksāmenā, atkarīgs no temata. Pārējiem eksāmena jautājumiem redzama pareizā atbilde, bet nav risinājuma soļu.</p></div>' +
     '<p class="muted center mt" style="font-size:.84rem">Visas cenas norādītas EUR. Atceļams jebkurā brīdī. Iegādājoties <b>Physix Pro</b>, piemērojami <a href="/noteikumi">lietošanas noteikumi</a> (t.sk. ES 14 dienu atteikuma tiesību nosacījumi digitālajam saturam), <a href="/privatums">privātuma politika</a> un <a href="/sikdatnes">sīkdatņu politika</a>.</p>';
 
   const msg = $<HTMLElement>('#checkout-msg', root)!;
@@ -135,8 +155,8 @@ export function renderPricingView(root: HTMLElement): void {
       msg.innerHTML =
         '<div class="card glow">' +
         '<h3>Vispirms piesakies kontā</h3>' +
-        '<p class="muted">Lai pēc pirkuma JA Latvia katalogā Physix Pro tiktu aktivizēts tavā kontā, vispirms piesakies vai izveido kontu. ' +
-        'Vari arī doties uz katalogu uzreiz un pirkumā norādīt to pašu e-pastu, ar kuru reģistrēsies.</p>' +
+        '<p class="muted">Lai mēs pēc pasūtījuma varētu ieslēgt Physix Pro tavā kontā, vispirms piesakies vai izveido kontu. ' +
+        'Vari arī vispirms doties uz katalogu un pasūtījumā norādīt to pašu e-pastu, ar kuru reģistrēsies.</p>' +
         `<div class="row mt"><a class="btn primary" href="/konts">${icon('profile', 16)} Pieteikties kontā</a>` +
         `<a class="btn" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Pirkt JA Latvia katalogā (${esc(planLabel)})</a>` +
         '</div></div>';
@@ -147,7 +167,7 @@ export function renderPricingView(root: HTMLElement): void {
     msg.innerHTML =
       '<div class="card glow">' +
       `<h3>Pirkums: ${esc(planLabel)}</h3>` +
-      `<p class="muted">Abonementa iegāde notiek JA Latvia katalogā (<code>jalatvia.lv/katalogs/physix</code>). Pirkuma brīdī norādi savu konta e-pastu (<b>${esc(accountEmail)}</b>) — pēc pasūtījuma apstiprināšanas Pro piekļuve tiks aktivizēta, un šeit varēsi nospiest „Pārbaudīt statusu”.</p>` +
+      `<p class="muted">Abonementa iegāde notiek JA Latvia katalogā (<code>jalatvia.lv/katalogs/physix</code>). Pirkuma brīdī norādi savu konta e-pastu (<b>${esc(accountEmail)}</b>) — kad saņemsim pasūtījumu, Pro ieslēgsim manuāli, un šeit varēsi nospiest „Pārbaudīt statusu”.</p>` +
       `<div class="row mt"><a class="btn primary" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Atvērt JA Latvia katalogu</a></div>` +
       '</div>';
 
@@ -174,7 +194,7 @@ export function renderPricingView(root: HTMLElement): void {
       if (active) {
         toast('Physix Pro ir aktīvs!', 'good');
       } else {
-        toast('Abonements vēl nav aktīvs. Ja tikko samaksāji, uzgaidi pāris sekundes un mēģini vēlreiz.');
+        toast('Pro vēl nav ieslēgts. To darām manuāli pēc pasūtījuma saņemšanas.');
       }
       renderPricingView(root);
     };
