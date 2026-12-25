@@ -221,6 +221,16 @@ p { margin: .4em 0 .8em; }
   padding: 32px clamp(16px, 4vw, 48px) 48px;
   max-width: 1180px; width: 100%; margin: 0 auto;
 }
+/* ielādes ekrāns: kamēr skats ir tukšs, logo kā kuģis lido pa bezgalības zīmi (ceļš tāds pats kā index.html) */
+.view:empty, .view:not(:empty) + .ielade { display: none; }
+.ielade { flex: 1; display: grid; place-content: center; justify-items: center; gap: 26px; color: var(--muted); animation: fade .3s .15s backwards; }
+.ielade div { position: relative; width: 240px; height: 120px; }
+.ielade svg { overflow: visible; fill: none; stroke: var(--border); stroke-width: 2; stroke-linecap: round; }
+.ielade .gaisma { stroke: var(--accent); stroke-width: 4; stroke-dasharray: 22 78; stroke-dashoffset: 22; filter: drop-shadow(0 0 6px var(--accent)); animation: ielade-gaisma 2.6s linear infinite; }
+.ielade img { position: absolute; top: 0; left: 0; width: 34px; offset-path: path("M120 60C145 30 165 12 190 12A48 48 0 0 1 190 108C165 108 145 90 120 60C95 30 75 12 50 12A48 48 0 0 0 50 108C75 108 95 90 120 60Z"); animation: ielade-kugis 2.6s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ielade * { animation: none !important; } } /* pirms ielādējas skripts, data-motion vēl nav */
+@keyframes ielade-gaisma { to { stroke-dashoffset: -78; } }
+@keyframes ielade-kugis { to { offset-distance: 100%; } }
 .site-footer {
   max-width: 1180px; width: 100%; margin: 0 auto;
   padding: 16px clamp(16px, 4vw, 48px) 24px;
