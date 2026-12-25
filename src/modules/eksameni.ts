@@ -86,7 +86,7 @@ const SOLIS = 100; // cik pikseļu jāritina līdz nākamajai lapai
 
 /** Eksāmenu grāmata: vāks un katrai klasei lapa; ritinot lapas šķiras, grāmatzīme atver klasi uzreiz. */
 function gramata(root: HTMLElement, nr?: string): void {
-  store.visit('Eksāmeni');
+  store.visit(nr && klasesNos(nr) ? `Eksāmeni: ${klasesNos(nr)}` : 'Eksāmeni');
   const klases = KLASES.map((kl) => ({ kl, temati: KURSI.filter((k) => k[1] === kl) }));
   const numuri = klases.map((k) => k.temati[0][0].split('.')[0]);
   const lapas = [

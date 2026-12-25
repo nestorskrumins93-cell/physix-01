@@ -799,6 +799,8 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   const ielade = faili[`../kursi/${id}.md`];
   if (!kurss || !ielade) {
     saraksts(root);
+    const klase = KURSI.find((k) => k[0].startsWith(`${id}.`))?.[1];
+    if (klase) store.visit(`Nodarbības: ${klase}`);
     document.getElementById(`kl${id}`)?.scrollIntoView({ behavior: 'instant' }); // /kurss/9 – uzreiz pie 9. klases
     return;
   }
@@ -822,7 +824,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     const n = nodarbibas[i];
     if (!n) return karte(root, kurss, ievads, nodarbibas);
 
-    store.visit(n.nos);
+    store.visit(`${bezNumura(n.nos)} · ${id} ${kurss[2]}`);
     const saturs = await html(n.md);
     if (location.pathname !== cels) return; // lietotājs jau pārgāja uz citu lapu
     root.innerHTML =
