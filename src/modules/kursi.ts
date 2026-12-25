@@ -802,7 +802,7 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     return;
   }
 
-  root.innerHTML = '<p class="muted">Ielādē…</p>';
+  root.innerHTML = '';
   const cels = location.pathname;
   if (cels === '/kurss/11.2/boss') {
     store.visit('Boss: trāpi mērķī');

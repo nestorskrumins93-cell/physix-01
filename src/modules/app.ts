@@ -387,7 +387,7 @@ const ienak = (el: HTMLElement) => {
 const lazy =
   (ielade: () => Promise<ViewFn>): ViewFn =>
   (root, rest) => {
-    root.innerHTML = '<p class="muted">Ielādē…</p>';
+    root.innerHTML = ''; // tukšam skatam CSS rāda ielādes ekrānu (.ielade)
     return velak(() =>
       ielade().then((view) => () => {
         root.innerHTML = '';

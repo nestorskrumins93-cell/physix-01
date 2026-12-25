@@ -122,7 +122,7 @@ function atvert(logs: HTMLDialogElement, [sad, lim, f, cels, ...apr]: Formula, t
 
 export const renderFormulasView: ViewFn = (root) => {
   store.visit('Formulas');
-  root.innerHTML = '<p class="muted">Ielādē…</p>';
+  root.innerHTML = '';
 
   const ielade = Promise.all([import('katex'), import('katex/dist/katex.min.css')]);
   return velak(() => ielade.then(([{ default: katex }]) => () => {

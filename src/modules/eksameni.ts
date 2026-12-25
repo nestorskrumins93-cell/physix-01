@@ -150,7 +150,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
   const virsraksts = visi ? `${kl}: eksāmens` : `${kas} ${temats![2]}: pārbaudes darbs`;
   const key = visi ? nr : kas;
   store.visit(virsraksts);
-  root.innerHTML = '<p class="muted">Ielādē…</p>';
+  root.innerHTML = '';
 
   const [{ marked }, dati] = await Promise.all([import('marked'), ielasit(ids)]);
   // apmēram puse – jauni dzīves situāciju uzdevumi ar citiem skaitļiem katrā reizē
