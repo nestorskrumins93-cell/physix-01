@@ -1082,6 +1082,54 @@ body:has(.spele) .cookie-banner { left: 20px; }
   .vadiba .btn { flex: 1; }
 }
 
+/* Eksāmenu grāmata: rūtiņu klade, kuras lapas šķiras ritinot */
+.gramata {
+  --h: clamp(400px, 100dvh - 250px, 664px); --rutina: 22px;
+  height: calc(var(--h) + 100px); margin-top: -12px; overflow: hidden auto; scroll-snap-type: y mandatory; scroll-behavior: smooth; scrollbar-width: none;
+  border-radius: var(--r);
+}
+/* sākuma punkts atsevišķi: „sticky” elements kustas līdzi, un ritināšana lēkātu */
+.gramata::before { content: ""; display: block; scroll-snap-align: start; }
+.gramata > i { display: block; height: 100px; scroll-snap-align: end; scroll-snap-stop: always; } /* 100px = SOLIS */
+.gr-skats {
+  position: sticky; top: 0; height: 100%; perspective: 3200px; transition: translate .7s ease-in-out;
+  max-width: 980px; margin: 0 auto;
+}
+.lapa {
+  position: absolute; left: 50%; right: 0; top: 62px; height: var(--h);
+  transform-origin: left; transform-style: preserve-3d; z-index: calc(20 - var(--i));
+  transition: transform .7s ease-in-out, z-index 0s .35s;
+}
+.skirta { transform: rotateY(-180deg); z-index: var(--i); }
+.lapa > div {
+  position: absolute; inset: 0; overflow: hidden auto; backface-visibility: hidden; padding: var(--rutina);
+  border: 1px solid var(--border-strong); border-radius: 4px 14px 14px 4px;
+  background: linear-gradient(var(--no-muguras, 90deg), rgba(0, 0, 0, .28), transparent 34px), linear-gradient(var(--border) 1px, transparent 1px) 0 -1px / 100% var(--rutina),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) -1px 0 / var(--rutina) 100%, var(--panel-solid);
+}
+.lapa > .gr-aizmugure { --no-muguras: 270deg; transform: rotateY(180deg); border-radius: 14px 4px 4px 14px; display: flex; flex-wrap: wrap; place-content: center; gap: 30px; }
+.gr-prieksa h2 { margin: 0 0 11px; font-size: 2rem; line-height: 44px; }
+.gr-prieksa h3 { margin: 22px 0 0; font-size: 1.05rem; line-height: 22px; }
+.gr-prieksa small { display: block; margin-top: 11px; line-height: 22px; }
+.gr-temats { display: flex; align-items: center; gap: 12px; min-height: 44px; line-height: 20px; color: var(--text); }
+.gr-temats b:first-child { min-width: 42px; color: var(--accent); }
+.gr-temats b:last-child { margin-left: auto; }
+.gr-temats:hover span { text-decoration: underline; }
+.lapa > :has(.gr-vaks) { padding: 0; }
+.gr-vaks {
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; cursor: pointer;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .4), transparent 34px), var(--grad); color: #fff; font-size: 1.1rem;
+}
+.gr-vaks b { font-size: 2.1rem; line-height: 1.15; }
+.gr-skats nav { position: absolute; left: 50%; right: 0; top: 0; display: flex; gap: 6px; padding: 0 22px; }
+.gr-skats nav button {
+  flex: 1; height: 60px; margin-top: 14px; padding: 0 0 12px; border: 0; border-radius: 8px 8px 0 0; cursor: pointer; transition: translate .2s;
+  background: color-mix(in oklab, #1f48ff, #8f1eae calc(var(--i) * 20%)); color: #fff; font: 700 1.05rem "Chakra Petch", sans-serif;
+}
+.gr-skats nav button:is(:hover, [aria-current="true"]) { translate: 0 -12px; }
+@media (min-width: 761px) { .ciet .gr-skats { translate: -25%; } }
+@media (max-width: 760px) { .gr-skats :is(nav, .lapa) { left: 0; } }
+
 @media print {
   @page { margin: 16mm; }
   html[data-theme] { --text: #000; --muted: #444; --accent: #1f48ff; --bg: #fff; --panel: none; --border: #bbb; font-size: 12pt; }
