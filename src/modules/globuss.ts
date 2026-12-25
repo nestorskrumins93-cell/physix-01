@@ -75,14 +75,14 @@ export function globuss(kaste: HTMLElement): { uz: (platums: number, garums: num
     let beidzas = mierigi;
     if (cels) {
       cels.ms += dt;
-      const k = mierigi ? 1 : Math.min(1, cels.ms / 1100);
+      const k = mierigi ? 1 : Math.min(1, cels.ms / 500);
       const e = k * k * (3 - 2 * k);
       p0 = cels.p + cels.dp * e;
       g0 = cels.g + cels.dg * e;
       kaste.classList.toggle('klat', k === 1);
       beidzas ||= k === 1 && !cels.menes;
-      const s = Math.max(0, cels.ms - 1100) / 1000;
-      if (cels.menes && k === 1) zimet(mierigi ? 0.4 : 0.7 + 0.3 * Math.cos((s * Math.PI) / 4), -0.5 - s * 0.15);
+      const s = Math.max(0, cels.ms - 500) / 1000;
+      if (cels.menes && k === 1) zimet(mierigi ? 0.4 : 0.7 + 0.3 * Math.cos((s * Math.PI) / 2), -0.5 - s * 0.15);
       else zimet();
     } else {
       if (!mierigi) g0 -= dt * 0.0001;
@@ -98,8 +98,7 @@ export function globuss(kaste: HTMLElement): { uz: (platums: number, garums: num
   sakt();
   return {
     uz(platums, garums, menes = false) {
-      // vienmēr vismaz pusapgrieziens, lai kustību redz arī tad, ja vieta jau ir centrā
-      cels = { p: p0, g: g0, dp: platums * rad - p0, dg: isakais(garums * rad - g0) - 2 * Math.PI, ms: 0, menes };
+      cels = { p: p0, g: g0, dp: platums * rad - p0, dg: isakais(garums * rad - g0), ms: 0, menes };
       sakt();
     },
     fona() {
