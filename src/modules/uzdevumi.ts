@@ -25,9 +25,16 @@ export const SABLONI: Sablons[] = [
       const n = r(20, 60, 5),
         a = r(1, 3),
         mk = r(100, 300, 10);
+      const mk1 = n * a ** 3 * 2.7;
       return {
         q: `Kastē ir ${n} alumīnija kubiņi ar malu ${a} cm. Tukša kaste sver ${mk} g. Cik sver kaste ar kubiņiem? (ρ alumīnijam 2,7 g/cm³)`,
-        a: `m = ${sk(mk + n * a ** 3 * 2.7)} g`,
+        a: `m = ${sk(mk + mk1)} g`,
+        risin: [
+          'Kubiņu masu atrod no blīvuma un tilpuma: m = ρ · V. Pēc tam pieskaita tukšās kastes masu.',
+          `Viena kubiņa tilpums: V = ${a}³ = ${a ** 3} cm³`,
+          `Visu kubiņu masa: 2,7 · ${a ** 3} · ${n} = ${sk(mk1, 5)} g`,
+          `Kopā ar kasti: m = ${sk(mk1, 5)} + ${mk} ≈ ${sk(mk + mk1)} g`,
+        ],
       };
     },
   ],
@@ -40,6 +47,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Mērcilindrā bija ${v1} mL ūdens. Iegremdējot ${m} g smagu metāla atslēgu, līmenis pakāpās līdz ${v2} mL. Kāds ir metāla blīvums g/cm³?`,
         a: `ρ = ${sk(m / (v2 - v1))} g/cm³`,
+        risin: [
+          'Iegremdēta atslēga izspiež tik daudz ūdens, cik liels ir tās tilpums. Tāpēc atslēgas tilpums ir abu līmeņu starpība.',
+          `V = ${v2} − ${v1} = ${v2 - v1} mL = ${v2 - v1} cm³`,
+          `Blīvums ir masa, dalīta ar tilpumu: ρ = m / V = ${m} / ${v2 - v1} ≈ ${sk(m / (v2 - v1))} g/cm³`,
+        ],
       };
     },
   ],
@@ -50,6 +62,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Zibens uzplaiksnījumu tu redzi, bet pērkonu dzirdi ${sk(t)} s vēlāk. Cik kilometru attālumā ir negaiss? (skaņa gaisā 340 m/s)`,
         a: `s = ${sk((340 * t) / 1000)} km`,
+        risin: [
+          'Zibens gaismu redzam gandrīz uzreiz, tāpēc attālumu nosaka skaņas ceļš: s = v · t.',
+          `s = 340 · ${sk(t)} = ${sk(340 * t)} m`,
+          `Kilometros: s = ${sk(340 * t)} / 1000 = ${sk((340 * t) / 1000)} km`,
+        ],
       };
     },
   ],
@@ -60,6 +77,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Kuģa sonārs raida skaņas impulsu uz jūras dibenu un atbalsi uztver pēc ${sk(t)} s. Cik dziļa ir jūra? (skaņa ūdenī 1500 m/s)`,
         a: `h = ${sk((1500 * t) / 2)} m`,
+        risin: [
+          'Impulss iet līdz dibenam un atpakaļ, tāpēc dziļums ir puse no skaņas ceļa: h = v · t / 2.',
+          `Viss skaņas ceļš: s = 1500 · ${sk(t)} = ${sk(1500 * t)} m`,
+          `Dziļums: h = ${sk(1500 * t)} / 2 = ${sk((1500 * t) / 2)} m`,
+        ],
       };
     },
   ],
@@ -71,6 +93,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Ar lēcu, kuras fokusa attālums ir ${F} cm, uz ekrāna ${d} cm aiz lēcas iegūst asu sveces attēlu. Cik tālu no lēcas ir svece?`,
         a: `d = ${sk(1 / (1 / F - 1 / d))} cm`,
+        risin: [
+          'Izmanto lēcas formulu 1/F = 1/d + 1/f, kur d ir attālums no priekšmeta (sveces) līdz lēcai, bet f – no lēcas līdz attēlam uz ekrāna.',
+          `Zināms, ka F = ${F} cm un f = ${d} cm. Izsaka nezināmo: 1/d = 1/F − 1/f`,
+          `1/d = 1/${F} − 1/${d} ≈ ${sk(1 / F - 1 / d, 4)} cm⁻¹`,
+          `d = 1 / ${sk(1 / F - 1 / d, 4)} ≈ ${sk(1 / (1 / F - 1 / d))} cm`,
+        ],
       };
     },
   ],
@@ -81,6 +109,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Brillēm uzrakstīts ${sk(D)} dioptrijas. Kāds ir lēcas fokusa attālums centimetros un kāda redzes problēma tiek labota?`,
         a: `F = ${sk(100 / D)} cm; tuvredzība`,
+        risin: [
+          'Dioptrijās norāda lēcas optisko stiprumu D = 1 / F, kur F ir metros. Tāpēc F = 1 / D.',
+          'Mīnusa zīme nozīmē, ka tā ir izkliedētājlēca. Tuvredzīgā acī attēls veidojas tīklenes priekšā, un izkliedētājlēca to pārbīda uz tīkleni. Tātad tiek labota tuvredzība.',
+          `F = 1 / (${sk(D)}) ≈ ${sk(1 / D, 4)} m`,
+          `Centimetros: F = ${sk(1 / D, 4)} · 100 ≈ ${sk(100 / D)} cm`,
+        ],
       };
     },
   ],
@@ -90,9 +124,17 @@ export const SABLONI: Sablons[] = [
       const V = r(10, 18) / 10,
         t1 = r(10, 20),
         P = r(18, 24, 2) * 100;
+      const Q = 4200 * V * (100 - t1);
       return {
         q: `Elektriskajā tējkannā ir ${sk(V)} L ūdens ar ${t1} °C. Tējkannas jauda ${P} W, bet 20% siltuma aiziet apkārtnē. Pēc cik minūtēm ūdens sāks vārīties?`,
-        a: `t = ${sk((4200 * V * (100 - t1)) / (0.8 * P) / 60)} min`,
+        a: `t = ${sk(Q / (0.8 * P) / 60)} min`,
+        risin: [
+          `Ūdens jāuzsilda no ${t1} °C līdz 100 °C, un tam vajag siltumu Q = c · m · Δt. 1 L ūdens masa ir 1 kg, tāpēc m = ${sk(V)} kg.`,
+          `Q = 4200 · ${sk(V)} · (100 − ${t1}) = ${sk(Q, 6)} J`,
+          `20% siltuma aiziet apkārtnē, tāpēc ūdeni silda tikai 80% jaudas: 0,8 · ${P} = ${sk(0.8 * P, 4)} W`,
+          `Laiks ir siltums, dalīts ar jaudu: t = ${sk(Q, 6)} / ${sk(0.8 * P, 4)} ≈ ${sk(Q / (0.8 * P), 4)} s`,
+          `Minūtēs: t = ${sk(Q / (0.8 * P), 4)} / 60 ≈ ${sk(Q / (0.8 * P) / 60)} min`,
+        ],
       };
     },
   ],
@@ -101,9 +143,17 @@ export const SABLONI: Sablons[] = [
     () => {
       const m = r(100, 500, 50),
         t = r(5, 20);
+      const kg = m / 1000;
       return {
         q: `Cik kilodžoulu siltuma vajag, lai ${m} g ledus ar −${t} °C pārvērstu ūdenī ar 20 °C? (c ledum 2100, c ūdenim 4200 J/(kg·°C), λ = 334 kJ/kg)`,
-        a: `Q = ${sk(((m / 1000) * (2100 * t + 334000 + 4200 * 20)) / 1000)} kJ`,
+        a: `Q = ${sk((kg * (2100 * t + 334000 + 4200 * 20)) / 1000)} kJ`,
+        risin: [
+          `Siltumu vajag trīs posmos: ledu uzsilda līdz 0 °C, izkausē un iegūto ūdeni uzsilda līdz 20 °C. Masa ir ${sk(kg)} kg.`,
+          `Ledus sildīšana: Q₁ = c · m · Δt = 2100 · ${sk(kg)} · ${t} = ${sk(2100 * kg * t, 6)} J`,
+          `Kausēšana 0 °C temperatūrā: Q₂ = λ · m = 334000 · ${sk(kg)} = ${sk(334000 * kg, 6)} J`,
+          `Ūdens sildīšana: Q₃ = c · m · Δt = 4200 · ${sk(kg)} · 20 = ${sk(4200 * kg * 20, 6)} J`,
+          `Kopā kilodžoulos: Q = (${sk(2100 * kg * t, 6)} + ${sk(334000 * kg, 6)} + ${sk(4200 * kg * 20, 6)}) / 1000 ≈ ${sk((kg * (2100 * t + 334000 + 4200 * 20)) / 1000)} kJ`,
+        ],
       };
     },
   ],
@@ -117,6 +167,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Velosipēdists pirmos ${s1} km brauc kalnā ar ${v1} km/h, bet nākamos ${s2} km no kalna ar ${v2} km/h. Kāds ir vidējais ātrums visā ceļā?`,
         a: `v = ${sk((s1 + s2) / (s1 / v1 + s2 / v2))} km/h`,
+        risin: [
+          'Vidējais ātrums ir viss ceļš, dalīts ar visu laiku: v = s / t. Abu ātrumu vidējais aritmētiskais neder, jo ar katru ātrumu var braukt atšķirīgu laiku.',
+          `Laiks kalnā: t₁ = ${s1} / ${v1} ≈ ${sk(s1 / v1, 4)} h`,
+          `Laiks no kalna: t₂ = ${s2} / ${v2} ≈ ${sk(s2 / v2, 4)} h`,
+          `v = (${s1} + ${s2}) / (${sk(s1 / v1, 4)} + ${sk(s2 / v2, 4)}) ≈ ${sk((s1 + s2) / (s1 / v1 + s2 / v2))} km/h`,
+        ],
       };
     },
   ],
@@ -128,6 +184,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Autovadītājs, braucot ar ${v} km/h, pamana šķērsli. Viņa reakcijas laiks ir ${sk(tr)} s. Cik metrus auto nobrauc, pirms vadītājs vispār sāk bremzēt?`,
         a: `s = ${sk((v / 3.6) * tr)} m`,
+        risin: [
+          'Reakcijas laikā auto vēl nebremzē, tāpēc brauc ar nemainīgu ātrumu: s = v · t. Laiks ir sekundēs, tāpēc ātrumu izsaka metros sekundē.',
+          `v = ${v} / 3,6 ≈ ${sk(v / 3.6, 4)} m/s`,
+          `s = ${sk(v / 3.6, 4)} · ${sk(tr)} ≈ ${sk((v / 3.6) * tr)} m`,
+        ],
       };
     },
   ],
@@ -139,6 +200,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Ķermenis uz dinamometra gaisā rāda ${sk(F1)} N, bet pilnībā iegremdēts ūdenī – ${sk(F2)} N. Kāds ir ķermeņa blīvums?`,
         a: `ρ = ${sk((1000 * F1) / (F1 - F2))} kg/m³`,
+        risin: [
+          'Ūdenī dinamometrs rāda mazāk, jo ķermeni uz augšu ceļ Arhimēda spēks. Tas ir abu rādījumu starpība.',
+          `Arhimēda spēks: ${sk(F1)} − ${sk(F2)} = ${sk(F1 - F2)} N`,
+          'Arhimēda spēks ir vienāds ar izspiestā ūdens svaru. Ūdens un ķermeņa tilpums ir vienāds, tāpēc ķermenis ir tik reižu blīvāks par ūdeni, cik reižu tas ir smagāks par izspiesto ūdeni.',
+          `Ūdens blīvums ir 1000 kg/m³, tāpēc ρ = 1000 · ${sk(F1)} / ${sk(F1 - F2)} ≈ ${sk((1000 * F1) / (F1 - F2))} kg/m³`,
+        ],
       };
     },
   ],
@@ -150,6 +217,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Slēpotājs ar masu ${m} kg stāv uz divām slēpēm; katra ir ${sk(L)} m gara un 8 cm plata. Kādu spiedienu viņš rada uz sniegu? (g = 10 N/kg)`,
         a: `p = ${sk((m * 10) / (2 * L * 0.08))} Pa`,
+        risin: [
+          'Spiediens ir spēks, dalīts ar laukumu: p = F / S. Spēks ir slēpotāja svars, bet laukums – abas slēpes kopā.',
+          `F = m · g = ${m} · 10 = ${m * 10} N`,
+          `Slēpes platums ir 0,08 m, tāpēc S = 2 · ${sk(L)} · 0,08 = ${sk(2 * L * 0.08)} m²`,
+          `p = ${m * 10} / ${sk(2 * L * 0.08)} ≈ ${sk((m * 10) / (2 * L * 0.08))} Pa`,
+        ],
       };
     },
   ],
@@ -162,6 +235,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Ar hidraulisko domkratu paceļ ${m} kg smagu auto, mazajam virzulim (${S1} cm²) pieliekot ${F} N spēku. Cik lielam jābūt lielā virzuļa laukumam? (g = 10 N/kg)`,
         a: `S = ${sk((S1 * m * 10) / F)} cm²`,
+        risin: [
+          'Šķidrums abiem virzuļiem nodod vienādu spiedienu (Paskāla likums): F₁ / S₁ = F₂ / S₂, tāpēc S₂ = S₁ · F₂ / F₁.',
+          `Lielajam virzulim jāpaceļ auto svars: F₂ = m · g = ${m} · 10 = ${m * 10} N`,
+          `S₂ = ${S1} · ${m * 10} / ${F} ≈ ${sk((S1 * m * 10) / F)} cm²`,
+        ],
       };
     },
   ],
@@ -175,6 +253,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Virknē ar ${R1} Ω rezistoru slēgts nezināms rezistors. Pie ${U} V sprieguma ampērmetrs rāda ${sk(I)} A. Kāda ir nezināmā rezistora pretestība?`,
         a: `R = ${sk(U / I - R1)} Ω`,
+        risin: [
+          'Virknes slēgumā strāva visur ir vienāda un pretestības saskaitās. Tāpēc vispirms no Oma likuma atrod kopējo pretestību: R = U / I.',
+          `Kopējā pretestība: ${U} / ${sk(I)} ≈ ${sk(U / I, 4)} Ω`,
+          `Atņem zināmo rezistoru: R = ${sk(U / I, 4)} − ${R1} ≈ ${sk(U / I - R1)} Ω`,
+        ],
       };
     },
   ],
@@ -187,6 +270,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Pagarinātājs ir ${l} m garš vara vads ar ${sk(S)} mm² šķērsgriezumu (ρ = 0,017 Ω·mm²/m). Cik voltu "pazūd" vadā, ja caur to plūst ${I} A?`,
         a: `U = ${sk((I * 0.017 * l) / S)} V`,
+        risin: [
+          'Arī vadam ir pretestība: R = ρ · l / S. Tāpēc daļa sprieguma paliek uz vada, un to atrod pēc Oma likuma: U = I · R.',
+          `Vada pretestība: R = 0,017 · ${l} / ${sk(S)} ≈ ${sk((0.017 * l) / S, 4)} Ω`,
+          `U = ${I} · ${sk((0.017 * l) / S, 4)} ≈ ${sk((I * 0.017 * l) / S)} V`,
+        ],
       };
     },
   ],
@@ -198,6 +286,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Divas lampas ar pretestību ${R1} Ω un ${R2} Ω pieslēgtas paralēli 12 V akumulatoram. Ko rāda ampērmetrs pirms sazarojuma?`,
         a: `I = ${sk(12 / R1 + 12 / R2)} A`,
+        risin: [
+          'Paralēlā slēgumā uz katras lampas ir viens un tas pats spriegums – 12 V, bet strāvas saskaitās. Ampērmetrs pirms sazarojuma rāda abu strāvu summu.',
+          `Pirmā lampa: I₁ = U / R₁ = 12 / ${R1} ≈ ${sk(12 / R1, 4)} A`,
+          `Otrā lampa: I₂ = U / R₂ = 12 / ${R2} ≈ ${sk(12 / R2, 4)} A`,
+          `I = ${sk(12 / R1, 4)} + ${sk(12 / R2, 4)} ≈ ${sk(12 / R1 + 12 / R2)} A`,
+        ],
       };
     },
   ],
@@ -207,9 +301,17 @@ export const SABLONI: Sablons[] = [
       const P = r(10, 25) * 100,
         h = r(2, 6),
         c = r(15, 30) / 100;
+      const E = (P / 1000) * h * 30;
       return {
         q: `Sildītājs ar jaudu ${P} W ziemā ieslēgts ${h} stundas dienā. Cik eiro tas izmaksā mēnesī (30 dienas), ja 1 kW·h maksā ${sk(c)} €?`,
-        a: `izmaksas = ${sk((P / 1000) * h * 30 * c)} €`,
+        a: `izmaksas = ${sk(E * c)} €`,
+        risin: [
+          'Patērētā enerģija ir jauda reiz laiks: E = P · t. Tarifs ir par 1 kW·h, tāpēc jaudu izsaka kilovatos, bet laiku – stundās.',
+          `P = ${P} / 1000 = ${sk(P / 1000)} kW`,
+          `Darbības laiks mēnesī: t = ${h} · 30 = ${h * 30} h`,
+          `E = ${sk(P / 1000)} · ${h * 30} = ${sk(E, 4)} kW·h`,
+          `Izmaksas: ${sk(E, 4)} · ${sk(c)} ≈ ${sk(E * c)} €`,
+        ],
       };
     },
   ],
@@ -221,6 +323,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Telefona lādētājā transformators pārveido 230 V uz ${U2} V. Primārajā tinumā ir ${N1} vijumi. Cik vijumu ir sekundārajā tinumā?`,
         a: `N = ${sk((N1 * U2) / 230)}`,
+        risin: [
+          'Transformatorā spriegums ir proporcionāls vijumu skaitam: U₁ / U₂ = N₁ / N₂. Cik reižu mazāks ir spriegums, tik reižu mazāk ir vijumu.',
+          `Spriegumu attiecība: 230 / ${U2} ≈ ${sk(230 / U2, 4)}`,
+          `N₂ = ${N1} / ${sk(230 / U2, 4)} ≈ ${sk((N1 * U2) / 230)}`,
+        ],
       };
     },
   ],
@@ -231,6 +338,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Radiostacija raida ${f} MHz frekvencē. Antenai jābūt ceturtdaļu viļņa garumā. Cik gara ir antena?`,
         a: `L = ${sk(3e8 / (f * 1e6) / 4)} m`,
+        risin: [
+          'Radioviļņi izplatās ar gaismas ātrumu c = 3 · 10⁸ m/s, tāpēc viļņa garums ir λ = c / f.',
+          `Frekvence hercos: f = ${f} MHz = ${f} · 10⁶ Hz`,
+          `λ = 3 · 10⁸ / (${f} · 10⁶) ≈ ${sk(300 / f, 4)} m`,
+          `Antena ir ceturtdaļa no viļņa garuma: L = ${sk(300 / f, 4)} / 4 ≈ ${sk(3e8 / (f * 1e6) / 4)} m`,
+        ],
       };
     },
   ],
@@ -241,6 +354,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Lidostas radara signāls no lidmašīnas atgriežas pēc ${t} μs. Cik kilometru attālumā ir lidmašīna?`,
         a: `s = ${sk((3e8 * t * 1e-6) / 2 / 1000)} km`,
+        risin: [
+          'Signāls ar gaismas ātrumu (3 · 10⁸ m/s) iet līdz lidmašīnai un atpakaļ, tāpēc attālums ir puse no signāla ceļa: s = c · t / 2.',
+          `Laiks sekundēs: t = ${t} μs = ${t} · 10⁻⁶ s`,
+          `Viss signāla ceļš: 3 · 10⁸ · ${t} · 10⁻⁶ = ${300 * t} m`,
+          `Attālums: s = ${300 * t} / 2 = ${150 * t} m = ${sk((3e8 * t * 1e-6) / 2 / 1000)} km`,
+        ],
       };
     },
   ],
@@ -256,6 +375,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `${nos} atrodas ${sk(au)} astronomisko vienību attālumā no Saules (1 AU = 150 miljoni km). Cik minūtēs Saules gaisma nonāk līdz tam?`,
         a: `t = ${sk((au * 1.5e11) / 3e8 / 60)} min`,
+        risin: [
+          'Gaisma izplatās ar nemainīgu ātrumu, tāpēc t = s / c. Attālums ir kilometros, tāpēc ērti ņemt c = 300 000 km/s.',
+          `Attālums: s = ${sk(au)} · 150 = ${sk(au * 150, 4)} miljoni km`,
+          `t = ${sk(au * 150, 4)} · 10⁶ / 300 000 = ${sk(au * 500, 4)} s`,
+          `Minūtēs: t = ${sk(au * 500, 4)} / 60 ≈ ${sk((au * 1.5e11) / 3e8 / 60)} min`,
+        ],
       };
     },
   ],
@@ -269,6 +394,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `No rīta pie ${t1} °C auto riepā spiediens ir ${p1} kPa. Saulē riepa uzsilst līdz ${t2} °C (tilpums gandrīz nemainās). Kāds kļūst spiediens?`,
         a: `p = ${sk((p1 * (t2 + 273)) / (t1 + 273))} kPa`,
+        risin: [
+          'Riepas tilpums nemainās, tāpēc spiediens ir proporcionāls absolūtajai temperatūrai: p₁ / T₁ = p₂ / T₂. Temperatūrai jābūt kelvinos.',
+          `T₁ = ${t1} + 273 = ${t1 + 273} K`,
+          `T₂ = ${t2} + 273 = ${t2 + 273} K`,
+          `p₂ = p₁ · T₂ / T₁ = ${p1} · ${t2 + 273} / ${t1 + 273} ≈ ${sk((p1 * (t2 + 273)) / (t1 + 273))} kPa`,
+        ],
       };
     },
   ],
@@ -280,6 +411,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Metāla balonā ar tilpumu ${V} L ir gāze ar spiedienu ${p} kPa un temperatūru 27 °C. Cik molu gāzes ir balonā?`,
         a: `ν = ${sk((p * 1000 * V * 1e-3) / (8.31 * 300))} mol`,
+        risin: [
+          'Molu skaitu atrod no ideālas gāzes stāvokļa vienādojuma p · V = ν · R · T, tāpēc ν = p · V / (R · T).',
+          `Spiediens p = ${p} · 10³ Pa, tilpums V = ${V} · 10⁻³ m³, jo 1 m³ ir 1000 L.`,
+          `Temperatūra kelvinos: T = 27 + 273 = 300 K`,
+          `ν = ${p} · 10³ · ${V} · 10⁻³ / (8,31 · 300) ≈ ${sk((p * 1000 * V * 1e-3) / (8.31 * 300))} mol`,
+        ],
       };
     },
   ],
@@ -293,6 +430,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Vannā ielej ${V1} L ūdens ar ${t1} °C un ${V2} L ūdens no krāna ar ${t2} °C. Kāda būs ūdens temperatūra?`,
         a: `t = ${sk((V1 * t1 + V2 * t2) / (V1 + V2))} °C`,
+        risin: [
+          'Karstais ūdens atdod tikpat daudz siltuma, cik saņem aukstais: c · m₁ · (t₁ − t) = c · m₂ · (t − t₂).',
+          'Abās pusēs ir ūdens, tāpēc c saīsinās, un masas vietā var ņemt litrus (1 L ir 1 kg). Izsaka t = (m₁ · t₁ + m₂ · t₂) / (m₁ + m₂).',
+          `t = (${V1} · ${t1} + ${V2} · ${t2}) / (${V1} + ${V2}) ≈ ${sk((V1 * t1 + V2 * t2) / (V1 + V2))} °C`,
+        ],
       };
     },
   ],
@@ -304,6 +446,13 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Siltuma dzinēja sildītāja temperatūra ir ${T1} °C, dzesētāja – ${T2} °C. Kāda ir lielākā iespējamā lietderība procentos?`,
         a: `η = ${sk((1 - (T2 + 273) / (T1 + 273)) * 100)} %`,
+        risin: [
+          'Lielākā iespējamā lietderība ir ideālam (Karno) dzinējam: η = 1 − T₂ / T₁, kur T₁ ir sildītāja, bet T₂ – dzesētāja temperatūra kelvinos.',
+          `T₁ = ${T1} + 273 = ${T1 + 273} K`,
+          `T₂ = ${T2} + 273 = ${T2 + 273} K`,
+          `η = 1 − ${T2 + 273} / ${T1 + 273} ≈ ${sk(1 - (T2 + 273) / (T1 + 273), 4)}`,
+          `Procentos: η = ${sk(1 - (T2 + 273) / (T1 + 273), 4)} · 100 ≈ ${sk((1 - (T2 + 273) / (T1 + 273)) * 100)} %`,
+        ],
       };
     },
   ],
@@ -315,6 +464,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Divas lādētas lodītes mijiedarbojas. Attālumu starp tām samazina ${k} reizes, bet vienas lodītes lādiņu palielina ${n} reizes. Cik reizes pieaug mijiedarbības spēks?`,
         a: `${k * k * n} reizes`,
+        risin: [
+          'Izmanto Kulona likumu F = k · q₁ · q₂ / r². Spēks ir proporcionāls katram lādiņam un apgriezti proporcionāls attāluma kvadrātam.',
+          `Attālums samazinās ${k} reizes, tāpēc spēks pieaug kvadrātā: ${k}² = ${k * k} reizes`,
+          `Viens lādiņš palielinās ${n} reizes, tāpēc spēks pieaug vēl ${n} reizes. Kopā: ${k * k} · ${n} = ${k * k * n} reizes`,
+        ],
       };
     },
   ],
@@ -324,9 +478,16 @@ export const SABLONI: Sablons[] = [
       const C = r(100, 500, 50),
         U = r(200, 350, 10),
         t = r(1, 5);
+      const W = (C * 1e-6 * U * U) / 2;
       return {
         q: `Fotozibspuldzes kondensators (${C} μF) uzlādēts līdz ${U} V un izlādējas ${t} ms laikā. Kāda ir vidējā izlādes jauda?`,
-        a: `P = ${sk((C * 1e-6 * U * U) / 2 / (t * 1e-3))} W`,
+        a: `P = ${sk(W / (t * 1e-3))} W`,
+        risin: [
+          'Izlādējoties kondensators atdod uzkrāto enerģiju W = C · U² / 2. Vidējā jauda ir enerģija, dalīta ar laiku: P = W / t.',
+          `SI vienībās: C = ${C} · 10⁻⁶ F, t = ${t} · 10⁻³ s`,
+          `W = ${C} · 10⁻⁶ · ${U}² / 2 ≈ ${sk(W, 4)} J`,
+          `P = ${sk(W, 4)} / (${t} · 10⁻³) ≈ ${sk(W / (t * 1e-3))} W`,
+        ],
       };
     },
   ],
@@ -336,9 +497,15 @@ export const SABLONI: Sablons[] = [
       const E = r(9, 12, 3) / 2,
         rr = r(2, 10) / 10,
         R = r(2, 10);
+      const I = E / (R + rr);
       return {
         q: `Kabatas lukturī ir baterija ar ${sk(E)} V EDS un ${sk(rr)} Ω iekšējo pretestību; spuldzes pretestība ${R} Ω. Kādu spriegumu rāda voltmetrs uz spuldzes?`,
         a: `U = ${sk((E * R) / (R + rr))} V`,
+        risin: [
+          'Strāvu nosaka EDS un visa ķēdes pretestība – spuldzes un baterijas iekšējā: I = EDS / (R + r).',
+          `I = ${sk(E)} / (${R} + ${sk(rr)}) ≈ ${sk(I, 4)} A`,
+          `Voltmetrs rāda tikai spuldzes spriegumu (pārējais zūd baterijas iekšienē): U = I · R = ${sk(I, 4)} · ${R} ≈ ${sk((E * R) / (R + rr))} V`,
+        ],
       };
     },
   ],
@@ -347,9 +514,16 @@ export const SABLONI: Sablons[] = [
     () => {
       const m = r(1, 6),
         I = r(2, 10);
+      const t = (m * 1e-3) / (3.3e-7 * I);
       return {
         q: `Rotaslietu pārklāj ar varu, caur vara sulfāta šķīdumu laižot ${I} A strāvu. Cik minūtēs izdalīsies ${m} g vara? (k = 3,3·10⁻⁷ kg/C)`,
-        a: `t = ${sk((m * 1e-3) / (3.3e-7 * I) / 60)} min`,
+        a: `t = ${sk(t / 60)} min`,
+        risin: [
+          'Elektrolīzē izdalītā masa ir proporcionāla lādiņam (Faradeja likums): m = k · I · t, tāpēc t = m / (k · I).',
+          `Masa kilogramos: m = ${m} · 10⁻³ kg`,
+          `t = ${m} · 10⁻³ / (3,3 · 10⁻⁷ · ${I}) ≈ ${sk(t, 4)} s`,
+          `Minūtēs: t = ${sk(t, 4)} / 60 ≈ ${sk(t / 60)} min`,
+        ],
       };
     },
   ],
@@ -358,9 +532,16 @@ export const SABLONI: Sablons[] = [
     () => {
       const v = r(2, 9) * 1e6,
         B = r(1, 5) / 10;
+      const R = (1.67e-27 * v) / (1.6e-19 * B);
       return {
         q: `Protons ar ātrumu ${sk(v / 1e6)}·10⁶ m/s ielido ${sk(B)} T magnētiskajā laukā perpendikulāri līnijām. Kāds ir riņķa rādiuss centimetros? (m = 1,67·10⁻²⁷ kg, q = 1,6·10⁻¹⁹ C)`,
-        a: `r = ${sk(((1.67e-27 * v) / (1.6e-19 * B)) * 100)} cm`,
+        a: `r = ${sk(R * 100)} cm`,
+        risin: [
+          'Lorenca spēks ir perpendikulārs ātrumam, tāpēc tas ir centrtieces spēks un protons kustas pa riņķi: q · v · B = m · v² / r.',
+          'Izsaka rādiusu: r = m · v / (q · B)',
+          `r = 1,67 · 10⁻²⁷ · ${sk(v / 1e6)} · 10⁶ / (1,6 · 10⁻¹⁹ · ${sk(B)}) ≈ ${sk(R, 4)} m`,
+          `Centimetros: r = ${sk(R, 4)} · 100 ≈ ${sk(R * 100)} cm`,
+        ],
       };
     },
   ],
@@ -605,6 +786,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Krūzē ir ${sk(m1)} kg tējas ar ${t1} °C. Tajā ielej ${sk(m2)} kg piena no ledusskapja (${t2} °C). Kāda kļūst dzēriena temperatūra? (abu īpatnējā siltumietilpība praktiski vienāda)`,
         a: `t = ${sk((m1 * t1 + m2 * t2) / (m1 + m2))} °C`,
+        risin: [
+          'Tēja atdod tikpat daudz siltuma, cik saņem piens: c · m₁ · (t₁ − t) = c · m₂ · (t − t₂).',
+          'Siltumietilpības ir vienādas, tāpēc c saīsinās. Izsaka t = (m₁ · t₁ + m₂ · t₂) / (m₁ + m₂).',
+          `t = (${sk(m1)} · ${t1} + ${sk(m2)} · ${t2}) / (${sk(m1)} + ${sk(m2)}) ≈ ${sk((m1 * t1 + m2 * t2) / (m1 + m2))} °C`,
+        ],
       };
     },
   ],
@@ -615,9 +801,16 @@ export const SABLONI: Sablons[] = [
         dt = r(60, 85),
         eta = r(30, 60) / 100;
       const m = ((4200 * V * dt) / (eta * 44e6)) * 1000;
+      const Q1 = 4200 * V * dt;
       return {
         q: `Uz gāzes plīts ${V} L ūdens sasilda par ${dt} °C, sadedzinot ${sk(m)} g dabasgāzes (q = 44 MJ/kg). Kāda ir plīts lietderība procentos?`,
         a: `η = ${sk(eta * 100)} %`,
+        risin: [
+          'Lietderība rāda, kādu daļu no gāzes sadegšanas siltuma saņem ūdens: η = Q₁ / Q₂.',
+          `Ūdens saņem: Q₁ = c · m · Δt = 4200 · ${V} · ${dt} = ${sk(Q1, 7)} J (1 L ūdens masa ir 1 kg)`,
+          `Gāze sadegot izdala: Q₂ = q · m = 44 · 10⁶ · ${sk(m)} / 1000 ≈ ${sk(Q1 / eta)} J`,
+          `η = ${sk(Q1, 7)} / ${sk(Q1 / eta)} · 100 ≈ ${sk(eta * 100)} %`,
+        ],
       };
     },
   ],
@@ -625,9 +818,16 @@ export const SABLONI: Sablons[] = [
     '9.1',
     () => {
       const m = r(100, 900, 50);
+      const kg = m / 1000;
       return {
         q: `Šķidrs svins (${m} g, 327 °C) sacietē un atdziest līdz 27 °C. Cik kilodžoulu siltuma tas atdod? (λ = 25 kJ/kg, c = 130 J/(kg·°C))`,
-        a: `Q = ${sk(((m / 1000) * (25000 + 130 * 300)) / 1000)} kJ`,
+        a: `Q = ${sk((kg * (25000 + 130 * 300)) / 1000)} kJ`,
+        risin: [
+          `Svins atdod siltumu divos posmos: sacietējot (Q₁ = λ · m) un atdziestot (Q₂ = c · m · Δt). Masa ir ${sk(kg)} kg.`,
+          `Sacietējot: Q₁ = 25000 · ${sk(kg)} = ${sk(25000 * kg, 5)} J`,
+          `Atdziestot: Q₂ = 130 · ${sk(kg)} · (327 − 27) = ${sk(130 * kg * 300, 5)} J`,
+          `Kopā kilodžoulos: Q = (${sk(25000 * kg, 5)} + ${sk(130 * kg * 300, 5)}) / 1000 = ${sk((kg * (25000 + 130 * 300)) / 1000)} kJ`,
+        ],
       };
     },
   ],
@@ -639,6 +839,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Caur lukturīša spuldzi ${t} minūtēs izplūst ${q} C lādiņš. Cik elektronu sekundē iziet caur spuldzi? (e = 1,6·10⁻¹⁹ C)`,
         a: `N = ${zin(q / (60 * t) / 1.6e-19)}`,
+        risin: [
+          'Vispirms atrod, cik liels lādiņš iziet vienā sekundē, un tad izdala to ar viena elektrona lādiņu.',
+          `Laiks sekundēs: t = ${t} · 60 = ${60 * t} s`,
+          `Lādiņš vienā sekundē: ${q} / ${60 * t} ≈ ${sk(q / (60 * t), 4)} C`,
+          `Elektronu skaits: N = ${sk(q / (60 * t), 4)} / (1,6 · 10⁻¹⁹) ≈ ${zin(q / (60 * t) / 1.6e-19)}`,
+        ],
       };
     },
   ],
@@ -651,6 +857,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Virtuvē no vienas 10 A drošinātāja ķēdes vienlaikus ieslēdz tējkannu (${P1} W) un mikroviļņu krāsni (${P2} W). Kāda ir kopējā strāva un vai drošinātājs to izturēs?`,
         a: `I = ${sk(I)} A; ${I > 10 ? 'nē' : 'jā'}`,
+        risin: [
+          'Ierīces ieslēgtas paralēli 230 V tīklā, tāpēc to jaudas saskaitās. Kopējo strāvu atrod no P = U · I, tāpēc I = P / U.',
+          `Kopējā jauda: P = ${P1} + ${P2} = ${P1 + P2} W`,
+          `Kopējā strāva: I = ${P1 + P2} / 230 ≈ ${sk(I)} A`,
+          `Drošinātājs iztur līdz 10 A, bet strāva ir ${sk(I)} A. Tātad ${I > 10 ? 'nē – drošinātājs ķēdi pārtrauks' : 'jā – drošinātājs izturēs'}.`,
+        ],
       };
     },
   ],
@@ -661,6 +873,10 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Divu polu ģenerators griežas ar ${n} apgriezieniem minūtē. Kādas frekvences maiņstrāvu tas dod?`,
         a: `f = ${sk(n / 60)} Hz`,
+        risin: [
+          'Divu polu ģeneratorā viens apgrieziens dod vienu pilnu maiņstrāvas svārstību. Tāpēc frekvence ir apgriezienu skaits vienā sekundē.',
+          `Minūtē ir 60 sekundes: f = ${n} / 60 ≈ ${sk(n / 60)} Hz`,
+        ],
       };
     },
   ],
@@ -671,6 +887,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Wi-Fi rūteris strādā ${sk(f)} GHz frekvencē. Kāds ir šo radioviļņu garums centimetros?`,
         a: `λ = ${sk((3e8 / (f * 1e9)) * 100)} cm`,
+        risin: [
+          'Radioviļņi izplatās ar gaismas ātrumu c = 3 · 10⁸ m/s, tāpēc viļņa garums ir λ = c / f.',
+          `Frekvence hercos: f = ${sk(f)} GHz = ${sk(f)} · 10⁹ Hz`,
+          `λ = 3 · 10⁸ / (${sk(f)} · 10⁹) ≈ ${sk(0.3 / f, 4)} m`,
+          `Centimetros: λ = ${sk(0.3 / f, 4)} · 100 ≈ ${sk((3e8 / (f * 1e9)) * 100)} cm`,
+        ],
       };
     },
   ],
@@ -681,6 +903,10 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Zvaigznes gaisma līdz mums nāk ${g} gadus. Cik kilometru attālumā ir zvaigzne? (gaismas gads ≈ 9,46·10¹² km)`,
         a: `s = ${zin(g * 9.46e12)} km`,
+        risin: [
+          `Gaismas gads ir attālums, ko gaisma noiet vienā gadā. Tāpēc attālums gaismas gados ir tikpat liels, cik gadu gaisma ir ceļā: ${g}.`,
+          `Kilometros: s = ${g} · 9,46 · 10¹² ≈ ${zin(g * 9.46e12)} km`,
+        ],
       };
     },
   ],
@@ -886,9 +1112,17 @@ export const SABLONI: Sablons[] = [
       const V = r(30, 60, 5),
         dt = r(5, 15),
         P = r(10, 25) * 100;
+      const m = 1.29 * V;
       return {
         q: `Istabā ir ${V} m³ gaisa (ρ = 1,29 kg/m³, c = 1000 J/(kg·°C)). Pēc cik minūtēm ${P} W sildītājs to sasildīs par ${dt} °C, ja siltums neaizplūst?`,
-        a: `t = ${sk((1.29 * V * 1000 * dt) / P / 60)} min`,
+        a: `t = ${sk((m * 1000 * dt) / P / 60)} min`,
+        risin: [
+          'Gaisa sildīšanai vajag siltumu Q = c · m · Δt, un sildītājs to dod laikā t = Q / P.',
+          `Gaisa masa: m = ρ · V = 1,29 · ${V} = ${sk(m, 4)} kg`,
+          `Q = 1000 · ${sk(m, 4)} · ${dt} = ${sk(m * 1000 * dt, 7)} J`,
+          `t = ${sk(m * 1000 * dt, 7)} / ${P} ≈ ${sk((m * 1000 * dt) / P, 4)} s`,
+          `Minūtēs: t = ${sk((m * 1000 * dt) / P, 4)} / 60 ≈ ${sk((m * 1000 * dt) / P / 60)} min`,
+        ],
       };
     },
   ],
@@ -898,9 +1132,18 @@ export const SABLONI: Sablons[] = [
       const m = r(20, 60, 10),
         m2 = r(300, 500, 50),
         t = r(20, 30);
+      const Q = 4.2 * m2 * t,
+        Qk = 334 * m;
       return {
         q: `Glāzē ar ${m2} g limonādes (${t} °C, c = 4200 J/(kg·°C)) iemet ${m} g ledus ar 0 °C. Ledus izkūst pilnībā. Kāda ir dzēriena gala temperatūra? (λ = 334 kJ/kg)`,
-        a: `t = ${sk((4200 * m2 * t - 334000 * m) / (4200 * (m + m2)))} °C`,
+        a: `t = ${sk((Q - Qk) / (4.2 * (m + m2)))} °C`,
+        risin: [
+          'Limonādes atdotais siltums izkausē ledu un pēc tam sasilda izkusušo ūdeni. Ērti rēķināt siltumu no 0 °C.',
+          `Atdziestot līdz 0 °C, limonāde atdotu: c · m · Δt = 4200 · ${sk(m2 / 1000)} · ${t} = ${sk(Q, 5)} J`,
+          `Ledus izkausēšanai aiziet: λ · m = 334000 · ${sk(m / 1000)} = ${sk(Qk, 5)} J`,
+          `Pārējais siltums paliek dzērienam: ${sk(Q, 5)} − ${sk(Qk, 5)} = ${sk(Q - Qk, 5)} J`,
+          `Tas visu dzērienu (limonādi un izkusušo ledu) sasilda no 0 °C līdz t = ${sk(Q - Qk, 5)} / (4200 · (${sk(m2 / 1000)} + ${sk(m / 1000)})) ≈ ${sk((Q - Qk) / (4.2 * (m + m2)))} °C`,
+        ],
       };
     },
   ],
@@ -910,9 +1153,17 @@ export const SABLONI: Sablons[] = [
       const m1 = r(5, 15) / 10,
         V = r(1, 4),
         t1 = r(10, 20);
+      const dt = 100 - t1;
       return {
         q: `Alumīnija katlā (${sk(m1)} kg, c = 920 J/(kg·°C)) ir ${V} L ūdens ar ${t1} °C. Cik kilodžoulu vajag, lai katlu ar ūdeni uzsildītu līdz vārīšanās temperatūrai?`,
-        a: `Q = ${sk(((920 * m1 + 4200 * V) * (100 - t1)) / 1000)} kJ`,
+        a: `Q = ${sk(((920 * m1 + 4200 * V) * dt) / 1000)} kJ`,
+        risin: [
+          'Jāuzsilda gan katls, gan ūdens. Katram vajadzīgais siltums ir Q = c · m · Δt, un temperatūra abiem mainās vienādi.',
+          `Ūdens vārās 100 °C temperatūrā: Δt = 100 − ${t1} = ${dt} °C`,
+          `Katls: Q₁ = 920 · ${sk(m1)} · ${dt} = ${sk(920 * m1 * dt, 6)} J`,
+          `Ūdens (1 L ir 1 kg): Q₂ = 4200 · ${V} · ${dt} = ${sk(4200 * V * dt, 7)} J`,
+          `Kopā kilodžoulos: Q = (${sk(920 * m1 * dt, 6)} + ${sk(4200 * V * dt, 7)}) / 1000 ≈ ${sk(((920 * m1 + 4200 * V) * dt) / 1000)} kJ`,
+        ],
       };
     },
   ],
