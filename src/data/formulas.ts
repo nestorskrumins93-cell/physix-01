@@ -80,7 +80,7 @@ export const SADALAS: [string, string, number][] = [ // [nodaļa, apakšnodaļa,
   ['Siltumfizika', 'Vielas uzbūve, gāzu likumi', 1], ['Siltumfizika', 'Termodinamikas likumi, siltuma pārnese', 1], ['Siltumfizika', 'Vielas īpašības, fāžu pārejas', 1],
   ['Elektromagnētisms', 'Elektriskais lauks, kapacitāte', 2], ['Elektromagnētisms', 'Līdzstrāva', 2], ['Elektromagnētisms', 'Magnētiskais lauks, elektromagnētiskā indukcija, maiņstrāva', 2],
   ['Optika', 'Ģeometriskā optika', 3], ['Optika', 'Apgaismojums', 3], ['Optika', 'Viļņu optika', 3],
-  ['Modernā fizika', 'Kvanti, atoms un Visums', 4], ['Mērījumu kļūdu aprēķini', 'Absolūtā un relatīvā kļūda', 5], ['2008. gada formulu lapa', 'Kas nav 2026. gada lapā', 5],
+  ['Modernā fizika', 'Kvanti, atoms un Visums', 4], ['Mērījumu kļūdu aprēķini', 'Absolūtā un relatīvā kļūda', 5],
 ];
 
 // Lielumi atdalīti ar atstarpi; pirmo aprēķina funkcija no pārējiem.
@@ -96,12 +96,14 @@ const cos = (gradi: number) => sin(90 - gradi); // precīza 0 pie 90°
 export const FORMULAS: Formula[] = [
   /* Kinemātika */
   [0, 1, 'v_\\text{vid} = \\frac{l_1 + l_2 + \\ldots}{t_1 + t_2 + \\ldots}', '11.1/7', ['vvid l1 l2 t1 t2', (a, b, c, d) => (a + b) / (c + d)]],
+  [0, 1, 'v_\\text{vid} = \\frac{l}{\\Delta t}', '11.1/7', ['vvid cels dt', (l, t) => l / t]],
   [0, 1, 'a_x = \\frac{v_x - v_{0x}}{t}', '11.2/0', ['ax~ vx~ v0x~ t', (v, v0, t) => (v - v0) / t]],
   [0, 1, 'x = x_0 + v_{0x}t + \\frac{a_x t^2}{2}', '11.2/4', ['x~ x0~ v0x~ t ax~', (x0, v0, t, a) => x0 + v0 * t + (a * t * t) / 2]],
   [0, 1, 'v_x^2 - v_{0x}^2 = 2a_x s_x', '11.2/4', ['sx~ vx~ v0x~ ax~', (v, v0, a) => (v * v - v0 * v0) / (2 * a)]],
   [0, 1, 'f = \\frac{1}{T}', '11.2/12', ['f T', (T) => 1 / T]],
   [0, 1, 'v = \\frac{2\\pi r}{T}', '11.2/12', ['v r T', (r, T) => (2 * PI * r) / T]],
   [0, 1, 'a_\\text{c} = \\frac{v^2}{r}', '11.2/12', ['ac v r', (v, r) => (v * v) / r]],
+  [0, 1, '\\omega = \\frac{\\varphi}{\\Delta t}', '11.2/12', ['w fi dt', (f, t) => f / t]],
   [0, 2, '\\omega_\\text{vid} = \\frac{\\varphi - \\varphi_0}{t}', '11.2/12', ['wvid~ fi~ fi0~ t', (f, f0, t) => (f - f0) / t]],
   [0, 2, '\\varepsilon = \\frac{\\omega - \\omega_0}{t}', '11.2/12', ['eps~ w~ w0~ t', (w, w0, t) => (w - w0) / t]],
   [0, 2, '\\varphi = \\varphi_0 + \\omega_0 t + \\frac{\\varepsilon t^2}{2}', '11.2/12', ['fi~ fi0~ w0~ t eps~', (f0, w0, t, e) => f0 + w0 * t + (e * t * t) / 2]],
@@ -116,6 +118,7 @@ export const FORMULAS: Formula[] = [
   [1, 1, 'F_\\text{g} = G\\frac{m_1 m_2}{r^2}', '11.4/0', ['Fg G m1 m2 att', (G, a, b, r) => (G * a * b) / (r * r)]],
   [1, 1, 'F_\\text{b} = \\mu F_\\text{r}', '11.3/7', ['Fb mu Fr', (mu, F) => mu * F]],
   [1, 1, 'F_\\text{e} = k\\Delta l', '11.3/9', ['Fe k dl', (k, l) => k * l]],
+  [1, 1, '\\varepsilon = \\frac{\\Delta l}{l_0}', '11.3/9', ['epl dl l0', (d, l) => d / l]],
   [1, 1, 'F_\\text{A} = \\rho_\\text{šķ} g V_\\text{iegr}', '11.3/11', ['FA rhos g Vi', (r, g, V) => r * g * V]],
   [1, 1, 'p = \\frac{F}{S}', '8.6/3', ['p F S', (F, S) => F / S]],
   [1, 1, 'p = \\rho g h', '8.6/4', ['p rho g h', (r, g, h) => r * g * h]],
@@ -139,6 +142,7 @@ export const FORMULAS: Formula[] = [
   [2, 2, '\\frac{T_1^2}{T_2^2} = \\frac{R_1^3}{R_2^3}', '11.4/6', ['To1 To2 R1o R2o', (T, a, b) => T * (a / b) ** 1.5]],
   /* Svārstības un viļņi */
   [3, 1, 'x = x_\\text{m}\\sin(2\\pi ft)', '11.6/1', ['nov~ xm f! t!', (x, f, t) => x * Math.sin(2 * PI * f * t)]],
+  [3, 1, 'x = x_\\text{m}\\cos\\omega t', '11.6/1', ['nov~ xm wf! t!', (x, w, t) => x * Math.cos(w * t)]],
   [3, 1, '\\lambda = vT', '11.6/7', ['lam v T', (v, T) => v * T]],
   [3, 1, 'T = 2\\pi\\sqrt{\\frac{l}{g}}', '11.6/2', ['T lsv g', (l, g) => 2 * PI * sqrt(l / g)]],
   [3, 1, 'T = 2\\pi\\sqrt{\\frac{m}{k}}', '11.6/3', ['T m k', (m, k) => 2 * PI * sqrt(m / k)]],
@@ -151,7 +155,9 @@ export const FORMULAS: Formula[] = [
   /* Vielas uzbūve, gāzu likumi */
   [4, 1, '\\rho = \\frac{m}{V}', '8.1/8', ['rho m V', (m, V) => m / V]],
   [4, 1, 'n = \\frac{m}{M} = \\frac{N}{N_\\text{A}}', '10.1/1', ['n m Mm', (m, M) => m / M], ['n N NA', (N, A) => N / A]],
+  [4, 1, 'M = m_0N_\\text{A}', '10.1/1', ['Mm m0 NA', (m, N) => m * N]],
   [4, 1, 'pV = nRT', '10.1/5', ['p V n R TK', (V, n, R, T) => (n * R * T) / V]],
+  [4, 1, 'pV = \\frac{m}{M}RT', '10.1/5', ['p m Mm R TK V', (m, M, R, T, V) => ((m / M) * R * T) / V]],
   [4, 1, 'p = \\frac{N}{V}k_\\text{B}T', '10.1/8', ['p N V kB TK', (N, V, k, T) => (N / V) * k * T]],
   [4, 1, '\\frac{pV}{T} = \\text{const}', '10.1/6', ['p2 p1 V1 T1 V2 T2', (p, V, T, V2, T2) => (((p * V) / T) * T2) / V2]],
   [4, 1, 'R = k_\\text{B}N_\\text{A}', '10.1/5', ['R kB NA', (k, N) => k * N]],
@@ -160,6 +166,7 @@ export const FORMULAS: Formula[] = [
   [4, 2, '\\overline{W_\\text{k0}} = \\frac{3}{2}k_\\text{B}T', '10.1/8', ['Wk0 kB TK', (k, T) => 1.5 * k * T]],
   /* Termodinamikas likumi, siltuma pārnese */
   [5, 1, 'U = \\frac{i}{2}nRT', '10.2/3', ['U ib n R TK', (i, n, R, T) => (i / 2) * n * R * T]],
+  [5, 1, 'U = \\frac{3}{2}\\frac{m}{M}RT', '10.2/3', ['U m Mm R TK', (m, M, R, T) => 1.5 * (m / M) * R * T]],
   [5, 1, 'A = p\\Delta V', '10.2/2', ['Ag~ p dV~', (p, V) => p * V]],
   [5, 1, 'Q = \\Delta U + A', '10.2/4', ['Q~ dU~ Ag~', (U, A) => U + A]],
   [5, 1, 'Q = cm\\Delta T', '10.2/0', ['Q~ c m dT~', (c, m, T) => c * m * T]],
@@ -198,16 +205,21 @@ export const FORMULAS: Formula[] = [
   [8, 1, '\\mathcal{E} = \\frac{A_\\text{ār}}{q}', '10.5/1', ['eds Aar q', (A, q) => A / q]],
   [8, 1, 'I = \\frac{\\mathcal{E}}{R + r}', '10.5/5', ['I eds Re ri', (E, R, r) => E / (R + r)]],
   [8, 1, 'P = IU', '10.5/6', ['P I Us', (I, U) => I * U]],
+  [8, 1, 'A = IUt', '10.5/6', ['A I Us t', (I, U, t) => I * U * t]],
   [8, 1, 'Q = I^2Rt', '10.5/6', ['Qj I Re t', (I, R, t) => I * I * R * t]],
   [8, 1, 'R = R_0(1 + \\alpha\\Delta T)', '10.6/0', ['Re R0 alfR dT~', (R, a, T) => R * (1 + a * T)]],
+  [8, 1, 'm = kIt', '10.6/2', ['m ekv I t', (k, I, t) => k * I * t]],
   /* Magnētiskais lauks, elektromagnētiskā indukcija, maiņstrāva */
+  [9, 1, 'B = \\frac{M_\\text{m}}{IS}', '10.7/0', ['B Mmag I S', (M, I, S) => M / (I * S)]],
   [9, 1, 'F_\\text{A} = BIl\\sin\\alpha', '10.7/1', ['FAm B I l alfa', (B, I, l, a) => B * I * l * sin(a)]],
   [9, 1, 'F_\\text{L} = qvB\\sin\\alpha', '10.7/3', ['FL q v B alfa', (q, v, B, a) => q * v * B * sin(a)]],
   [9, 1, '\\Phi = BS\\cos\\alpha', '10.7/6', ['Fl~ B S alfa~', (B, S, a) => B * S * cos(a)]],
   [9, 1, '\\mathcal{E}_\\text{i} = -N\\frac{\\Delta\\Phi}{\\Delta t}', '10.7/7', ['edsi~ Nv dFl~ dt', (N, F, t) => (-N * F) / t]],
   [9, 1, '\\mathcal{E}_\\text{i} = Blv\\sin\\alpha', '10.7/7', ['edsi B l v alfa', (B, l, v, a) => B * l * v * sin(a)]],
   [9, 1, '\\frac{N_2}{N_1} = \\frac{U_2}{U_1}', '12.1/7', ['U2 U1 N2 N1', (U, b, a) => (U * b) / a]],
+  [9, 1, 'k = \\frac{N_1}{N_2} = \\frac{U_1}{U_2}', '12.1/7', ['ktr N1 N2', (a, b) => a / b], ['ktr U1 U2', (a, b) => a / b]],
   [9, 1, 'i = I_\\text{m}\\sin(2\\pi ft)', '12.1/1', ['im~ Im f! t!', (I, f, t) => I * Math.sin(2 * PI * f * t)]],
+  [9, 1, 'i = I_\\text{m}\\sin\\omega t', '12.1/1', ['im~ Im wf! t!', (I, w, t) => I * Math.sin(w * t)]],
   [9, 1, 'I = \\frac{I_\\text{m}}{\\sqrt{2}}', '12.1/2', ['Ief Im', (I) => I / sqrt(2)]],
   [9, 1, 'U = \\frac{U_\\text{m}}{\\sqrt{2}}', '12.1/2', ['Uef Um', (U) => U / sqrt(2)]],
   [9, 2, 'L = \\frac{\\Phi}{I}', '10.7/8', ['L Fl I', (F, I) => F / I]],
@@ -223,12 +235,14 @@ export const FORMULAS: Formula[] = [
   /* Ģeometriskā optika */
   [10, 1, 'n = \\frac{c}{v}', '12.3/1', ['nl co vvid2', (c, v) => c / v]],
   [10, 1, 'n_1\\sin\\alpha = n_2\\sin\\gamma', '12.3/1', ['n2 n1 alfk gam', (n, a, g) => (n * sin(a)) / sin(g)]],
+  [10, 1, '\\frac{\\sin\\alpha}{\\sin\\gamma} = \\frac{v_1}{v_2} = \\frac{n_2}{n_1} = n', '12.3/1', ['nrel alfk gam', (a, g) => sin(a) / sin(g)], ['nrel v1g v2g', (a, b) => a / b], ['nrel n2 n1', (a, b) => a / b]],
   [10, 1, 'D = \\frac{1}{F} = \\frac{1}{f} + \\frac{1}{d}', '12.4/4', ['D~ Fo~', (F) => 1 / F], ['Fo~ fa~ dp1', (f, d) => 1 / (1 / f + 1 / d)]],
   [10, 1, '\\Gamma = \\frac{|f|}{d} = \\frac{H}{h}', '12.4/3', ['Gp fa~ dp1', (f, d) => abs(f) / d], ['Gp H hp', (H, h) => H / h]],
   /* Apgaismojums */
   [11, 1, 'I = \\frac{\\Phi}{\\Omega}', '12.4/0', ['Ig Fg2 Om', (F, O) => F / O]],
   [11, 1, 'E = \\frac{\\Phi}{S}', '12.4/0', ['Ea Fg2 S', (F, S) => F / S]],
   [11, 1, 'E = \\frac{I}{r^2}\\cos\\alpha', '12.4/0', ['Ea Ig att alfk', (I, r, a) => (I / (r * r)) * cos(a)]],
+  [11, 1, '\\Phi = \\frac{W}{t}', '12.4/0', ['PlJ W t', (W, t) => W / t]],
   /* Viļņu optika */
   [12, 1, 'k\\lambda = d\\sin\\alpha', '12.5/3', ['lam dr alfa kv', (d, a, k) => (d * sin(a)) / k]],
   [12, 2, '\\text{max: } \\Delta x = k\\lambda', '12.5/0', ['dx kv lam', (k, l) => k * l]],
@@ -237,6 +251,7 @@ export const FORMULAS: Formula[] = [
   /* Modernā fizika */
   [13, 1, 'W = hf', '12.6/0', ['W hP f', (h, f) => h * f]],
   [13, 1, 'hf = W_m - W_n', '12.6/2', ['f hP Wa~ Wb~', (h, a, b) => (a - b) / h]],
+  [13, 1, 'A = Z + N', '12.8/0', ['Am Zp Nn', (Z, N) => Z + N]],
   [13, 2, 'hf = A_\\text{i} + W_\\text{k}', '12.6/1', ['Wk hP f Ai', (h, f, A) => h * f - A]],
   [13, 2, 'N = N_0 \\cdot 2^{-t/T}', '12.8/3', ['Nk Nk0 t Tp', (N, t, T) => N * 2 ** (-t / T)]],
   [13, 2, 'P = \\varepsilon\\sigma ST^4', '12.6/5', ['P epsE sSB S TK', (e, s, S, T) => e * s * S * T ** 4]],
@@ -249,22 +264,6 @@ export const FORMULAS: Formula[] = [
   [14, 1, 'y = a \\pm b:\\ \\Delta y = \\Delta a + \\Delta b', '11.1/3', ['dy da db', (a, b) => a + b]],
   [14, 1, 'y = \\frac{ab}{c}:\\ \\frac{\\Delta y}{y} = \\frac{\\Delta a}{a} + \\frac{\\Delta b}{b} + \\frac{\\Delta c}{c}', '11.1/3', ['dy y da ka db kb dc kc', (y, da, a, db, b, dc, c) => y * (da / a + db / b + dc / c)]],
   [14, 1, 'y = a^\\beta:\\ \\frac{\\Delta y}{y} = |\\beta|\\frac{\\Delta a}{a}', '11.1/3', ['dy y beta~ da ka', (y, b, da, a) => (y * abs(b) * da) / a]],
-  /* 2008. gada formulu lapa: kas nav 2026. gada lapā */
-  [15, 1, 'v_\\text{vid} = \\frac{l}{\\Delta t}', '11.1/7', ['vvid cels dt', (l, t) => l / t]],
-  [15, 1, '\\omega = \\frac{\\varphi}{\\Delta t}', '11.2/12', ['w fi dt', (f, t) => f / t]],
-  [15, 1, 'x = x_\\text{m}\\cos\\omega t', '11.6/1', ['nov~ xm wf! t!', (x, w, t) => x * Math.cos(w * t)]],
-  [15, 1, 'pV = \\frac{m}{M}RT', '10.1/5', ['p m Mm R TK V', (m, M, R, T, V) => ((m / M) * R * T) / V]],
-  [15, 1, 'U = \\frac{3}{2}\\frac{m}{M}RT', '10.2/3', ['U m Mm R TK', (m, M, R, T) => 1.5 * (m / M) * R * T]],
-  [15, 1, 'i = I_\\text{m}\\sin\\omega t', '12.1/1', ['im~ Im wf! t!', (I, w, t) => I * Math.sin(w * t)]],
-  [15, 1, 'k = \\frac{N_1}{N_2} = \\frac{U_1}{U_2}', '12.1/7', ['ktr N1 N2', (a, b) => a / b], ['ktr U1 U2', (a, b) => a / b]],
-  [15, 1, '\\frac{\\sin\\alpha}{\\sin\\gamma} = \\frac{v_1}{v_2} = \\frac{n_2}{n_1} = n', '12.3/1', ['nrel alfk gam', (a, g) => sin(a) / sin(g)], ['nrel v1g v2g', (a, b) => a / b], ['nrel n2 n1', (a, b) => a / b]],
-  [15, 1, '\\varepsilon = \\frac{\\Delta l}{l_0}', '11.3/9', ['epl dl l0', (d, l) => d / l]],
-  [15, 1, 'M = m_0N_\\text{A}', '10.1/1', ['Mm m0 NA', (m, N) => m * N]],
-  [15, 1, 'A = IUt', '10.5/6', ['A I Us t', (I, U, t) => I * U * t]],
-  [15, 1, 'm = kIt', '10.6/2', ['m ekv I t', (k, I, t) => k * I * t]],
-  [15, 1, 'B = \\frac{M_\\text{m}}{IS}', '10.7/0', ['B Mmag I S', (M, I, S) => M / (I * S)]],
-  [15, 1, '\\Phi = \\frac{W}{t}', '12.4/0', ['PlJ W t', (W, t) => W / t]],
-  [15, 1, 'A = Z + N', '12.8/0', ['Am Zp Nn', (Z, N) => Z + N]],
 ];
 
 /* Apzīmējumu saraksts (2008. gada lapas 1. puse); nosaukumi un mērvienības – no LIELUMI */
