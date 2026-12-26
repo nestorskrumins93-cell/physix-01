@@ -341,6 +341,7 @@ export function viktorina(el: HTMLElement, meginajumiSkaitlim = 2): void {
     li.classList.add('jaut');
     const box = document.createElement('div');
     box.className = 'jaut-pogas';
+    box.ariaLive = 'polite'; // ekrāna lasītājs izlasa, vai atbilde ir pareiza
     li.appendChild(box);
     const beigt = (ok: boolean) => {
       atbildeti++;
@@ -366,7 +367,7 @@ export function viktorina(el: HTMLElement, meginajumiSkaitlim = 2): void {
         ? `Ieraksti ${dalas} atbildes, atdali ar ;`
         : 'Tava atbilde, piem. 12,5 vai 0,2 · 900'
       : 'Uzraksti savu atbildi';
-    box.innerHTML = `<textarea rows="${skaitliska ? 1 : 2}" placeholder="${padoms}"></textarea><button type="button" class="btn sm">Pārbaudīt</button>`;
+    box.innerHTML = `<textarea rows="${skaitliska ? 1 : 2}" placeholder="${padoms}" aria-label="Atbilde"></textarea><button type="button" class="btn sm">Pārbaudīt</button>`;
     const ta = box.querySelector('textarea')!;
     let meginajumi = 0;
     const parbaudit = () => {
@@ -375,7 +376,7 @@ export function viktorina(el: HTMLElement, meginajumiSkaitlim = 2): void {
       if (skaitliska) {
         if (++meginajumi < meginajumiSkaitlim) {
           ta.value = '';
-          ta.placeholder = 'Nav pareizi. Mēģini vēlreiz';
+          box.insertAdjacentHTML('beforeend', '<span class="no">Nav pareizi. Mēģini vēlreiz.</span>');
           return ta.focus();
         }
         return beigt(false);

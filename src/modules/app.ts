@@ -156,7 +156,7 @@ function renderStartView(root: HTMLElement): CleanupFn {
     '<section class="start-cta-band">' +
     (loggedIn
       ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
-      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${BEZMAKSAS_SIM} simulācijas ir bez maksas. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
+      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${BEZMAKSAS_SIM} simulācijas ir bez maksas. Physix Pro pievieno risinājumus soli pa solim un treniņu vājākajos tematos. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
     '</section>';
   dienasUzdevums($('#daily', root)!);
   return lidojums(root);
@@ -397,6 +397,7 @@ const lazy =
 const renderKursiView = lazy(() => import('./kursi').then((m) => m.renderKursiView));
 const renderSimsView = lazy(() => import('./sims').then((m) => m.renderSimsView));
 const renderEksameniView = lazy(() => import('./eksameni').then((m) => m.renderEksameniView));
+const renderTreninsView = lazy(() => import('./trenins').then((m) => m.renderTreninsView));
 const renderLessonView = lazy(() => import('./lessons').then((m) => m.renderLessonView));
 const renderAdminView = lazy(() => import('./admin').then((m) => m.renderAdminView));
 const renderPiezimesView = lazy(() => import('./piezimes').then((m) => m.renderPiezimesView));
@@ -419,6 +420,7 @@ const routes: Record<string, ViewFn> = {
   piezimes: renderPiezimesView,
   uzdevumi: renderEksameniView,
   eksameni: renderEksameniView,
+  trenins: renderTreninsView,
   skolotajs: renderKursiView,
   sasniegumi: (root) => renderProfileHubView(root, 'sasniegumi'),
   abonements: (root) => renderProfileHubView(root, 'pro'),

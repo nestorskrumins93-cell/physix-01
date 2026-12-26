@@ -1,6 +1,7 @@
 // Eksāmenu uzdevumi ar dzīves situācijām: skaitļi katru reizi citi, formula nav pateikta,
 // parasti vajag 2–3 soļus vai mērvienību pārveidošanu. Katrs uzdevums piesaistīts tematam (piem., '8.4').
 
+import { KURSI } from '../data/kursi-saraksts';
 import { sup } from '../simulacijas/zimet';
 
 /** risin – risinājuma soļi ar šī uzdevuma skaitļiem; noteikumus pārbauda uzdevumi.check.ts */
@@ -1395,13 +1396,25 @@ export const SABLONI: Sablons[] = [
   ],
 ];
 
-/** Ģenerē n uzdevumus tematiem, kuru id sākas ar kādu no doti prefiksiem (piem., '8.' vai '8.4'). */
 // temati, kuriem der arī cita temata uzdevumi (tā pati fizika citā klasē)
 const RADNIECIGI: Record<string, string> = { '9.1': '8.4' };
 
-export function genereti(prefiksi: string[], n: number): Uzd[] {
+/** Ģenerē n uzdevumus tematiem, kuru id sākas ar kādu no doti prefiksiem (piem., '8.' vai '8.4'); gen dod to pašu uzdevumu ar citiem skaitļiem. */
+export function genereti(prefiksi: string[], n: number): (Uzd & { gen: () => Uzd })[] {
   prefiksi = [...prefiksi, ...prefiksi.map((p) => RADNIECIGI[p]).filter(Boolean)];
   const derigi = SABLONI.filter(([t]) => prefiksi.some((p) => t === p || t.startsWith(p)));
   const jauc = derigi.map((x) => [Math.random(), x] as const).sort((a, b) => a[0] - b[0]);
-  return jauc.slice(0, n).map(([, [, gen]]) => gen());
+  return jauc.slice(0, n).map(([, [, gen]]) => ({ ...gen(), gen }));
+}
+
+type Rezultati = Record<string, number>;
+/** Temati, kuriem ir uzdevumi, no vājākā uz stiprāko; bez eksāmena rezultāta – beigās. */
+export const treninaTemati = (rez: Rezultati) =>
+  KURSI.filter(([id]) => SABLONI.some(([t]) => t === id)).sort(([a], [b]) => (rez[a] ?? 101) - (rez[b] ?? 101));
+
+/** Treniņa sākuma izvēle: 3 vājākie temati; ja rezultātu nav – skolēna līmeņa temati ('10.–12. klase' ir viens līmenis). */
+export function sakumaTemati(rez: Rezultati, limenis: string): string[] {
+  const visi = treninaTemati(rez);
+  const kartoti = visi.filter(([id]) => id in rez).slice(0, 3);
+  return (kartoti.length ? kartoti : visi.filter(([, kl]) => Math.min(parseInt(kl), 10) === parseInt(limenis))).map(([id]) => id);
 }
