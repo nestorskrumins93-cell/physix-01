@@ -56,10 +56,10 @@ const sim: SimDef<St> = {
     st.lenkis += st.w * dt;
     if (Math.abs(st.lenkis) > MAX_LENKIS) {
       st.lenkis = Math.sign(st.lenkis) * MAX_LENKIS;
-      st.w *= -0.3; // atsitiens pret zemi
+      st.w *= Math.abs(st.w) < 0.03 ? 0 : -0.3; // atsitiens pret zemi, līdz norimst
     }
   },
-  isIdle: (st, p) => (p.rezims === 'trisis' ? st.h >= PACELT : Math.abs(st.w) < 1e-4 && st.lenkis !== 0),
+  isIdle: (st, p) => (p.rezims === 'trisis' ? st.h >= PACELT : Math.abs(st.w) < 1e-4 && (st.lenkis !== 0 || momenti(p)[0] === momenti(p)[1])),
   draw(ctx, W, H, p, st, c: Palette) {
     if (p.rezims === 'svira') {
       const [M1, M2] = momenti(p);

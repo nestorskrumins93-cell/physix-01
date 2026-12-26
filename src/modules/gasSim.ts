@@ -1,5 +1,5 @@
 import { $, $$, esc, fmt, getPalette, parseNum } from '../core/store';
-import { sup } from '../simulacijas/zimet';
+import { redzamiba, sup } from '../simulacijas/zimet';
 import type { CleanupFn, Palette } from '../types';
 
 const R = 8.314;
@@ -315,6 +315,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
   let raf = 0;
   let last = performance.now();
   let lastUiSync = 0;
+  let redzams = true;
 
   let readoutNodes: { labelEl: HTMLElement; valEl: HTMLElement; prevLabel: string; prevVal: string }[] = [];
   let eqNodes: { titleEl: HTMLElement; fEl: HTMLElement; numEl: HTMLElement; prevTitle: string; prevF: string; prevNum: string }[] = [];
@@ -926,18 +927,19 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (state.running) stepPhysics(dt);
-    drawAll();
+    if (redzams) drawMainCanvas(getPalette());
     if (now - lastUiSync > 140) {
       lastUiSync = now;
       renderReadoutsAndEqs();
+      drawSpeedChart(getPalette()); // no laika nav atkarīgs, tāpēc pietiek ar šo
     }
-    if (state.running && !document.hidden) {
+    if (state.running) {
       raf = requestAnimationFrame(loop);
     }
   }
 
   function startLoop(): void {
-    if (raf || !state.running || document.hidden) return;
+    if (raf || !state.running) return;
     last = performance.now();
     raf = requestAnimationFrame(loop);
   }
@@ -1186,11 +1188,10 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
   if (ro && cv.parentElement) ro.observe(cv.parentElement);
   else window.addEventListener('resize', fit);
 
-  const onVis = () => {
-    if (document.hidden) stopLoop();
-    else if (state.running) startLoop();
-  };
-  document.addEventListener('visibilitychange', onVis);
+  const beigtVerot = redzamiba(cv, (r) => {
+    redzams = r;
+    if (r) drawAll();
+  });
 
   const onTheme = () => drawAll();
   window.addEventListener('fz:theme', onTheme);
@@ -1205,7 +1206,7 @@ export function mountIdealGasLab(box: HTMLElement): CleanupFn {
     stopLoop();
     ro?.disconnect();
     window.removeEventListener('resize', fit);
-    document.removeEventListener('visibilitychange', onVis);
+    beigtVerot();
     window.removeEventListener('fz:theme', onTheme);
     cv.removeEventListener('pointerdown', onPointerDown);
     cv.removeEventListener('pointermove', onPointerMove);

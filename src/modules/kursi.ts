@@ -719,7 +719,7 @@ function saraksts(root: HTMLElement): void {
             .map(
               ([id, , nos, n, joma, turpina]) =>
                 `<a href="/kurss/${id}" data-j="${joma}" data-meklet="${esc(`${id} ${nos} ${kl} ${JOMAS[joma][0]}`)}"><span class="orbita" style="--d:${66 + n * 3.5}px"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle class="gaita" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="${(cikPabeigts(id) / n) * 100} 100"/></svg>` +
-                `${planeta(id, 66 + n * 3.5)}${kronis(id) ? `<i class="kronis">${icon('crown', 26)}</i>` : ''}</span>` +
+                `<span>${planeta(id, 66 + n * 3.5)}</span>${kronis(id) ? `<i class="kronis">${icon('crown', 26)}</i>` : ''}</span>` +
                 `<b>${id} ${esc(nos)}</b>${turpina ? `<em>2. daļa, turpina ${turpina}</em>` : ''}<small>${icon('star', 13)} ${temataZvaigznes(id, n)} no ${n * 3}</small></a>`,
             )
             .join('') +
@@ -800,6 +800,8 @@ export const renderKursiView: ViewFn = (root, params = []) => {
   const ielade = faili[`../kursi/${id}.md`];
   if (!kurss || !ielade) {
     saraksts(root);
+    const klase = KURSI.find((k) => k[0].startsWith(`${id}.`))?.[1];
+    if (klase) store.visit(`Nodarbības: ${klase}`);
     document.getElementById(`kl${id}`)?.scrollIntoView({ behavior: 'instant' }); // /kurss/9 – uzreiz pie 9. klases
     return;
   }
@@ -821,9 +823,12 @@ export const renderKursiView: ViewFn = (root, params = []) => {
     ];
     const i = nr === undefined ? -1 : +nr;
     const n = nodarbibas[i];
-    if (!n) return karte(root, kurss, ievads, nodarbibas);
+    if (!n) {
+      karte(root, kurss, ievads, nodarbibas);
+      return void bibliotekas(); // nākamais klikšķis parasti atver līmeni
+    }
 
-    store.visit(n.nos);
+    store.visit(`${bezNumura(n.nos)} · ${id} ${kurss[2]}`);
     const saturs = await html(n.md);
     if (location.pathname !== cels) return; // lietotājs jau pārgāja uz citu lapu
     root.innerHTML =

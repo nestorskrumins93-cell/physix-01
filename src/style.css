@@ -118,6 +118,8 @@ body {
   background: radial-gradient(circle, rgba(56, 182, 255, .32), transparent 70%);
 }
 [data-theme="light"] .bg-orbs i { opacity: .28; }
+/* šajās lapās fons tās pilnībā aizsedz */
+body:is(.is-start-page, :has(.kosmoss, .merkis, .finiss)) .bg-orbs i { display: none; }
 @keyframes float { 50% { transform: translate3d(30px, -40px, 0) scale(1.08); } }
 
 a { color: var(--accent); text-decoration: none; }
@@ -827,7 +829,8 @@ body:has(.kosmoss) .meklet { background-color: rgba(0, 0, 0, .25); } /* kosmosa 
 section:has([data-meklet]):not(:has([data-meklet]:not([hidden]))) { display: none; }
 
 /* ===== Formulu lapa (/formulas) ===== */
-.fl-sadala { margin-bottom: 26px; }
+.fl-sadala { margin-bottom: 26px; content-visibility: auto; contain-intrinsic-size: auto 500px; } /* neredzamās formulas neizkārto */
+.izklist .fl-sadala { content-visibility: visible; }
 .fl-rezgis { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(190px, 42vw), 1fr)); gap: 8px; }
 .fl-formula {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
@@ -958,9 +961,11 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 .orbita > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--border); stroke-width: 1.5; }
 .orbita .gaita { stroke: #ffd23e; stroke-width: 3; }
 .orbita .planeta { transition: transform .3s cubic-bezier(.2, 1.4, .4, 1); }
-.orbita .planeta, .orbita::after, .start-planeta .planeta { animation: peld 3s ease-in-out infinite alternate; }
-.planetas a:nth-child(3n) .orbita::after, .planetas a:nth-child(3n) .planeta { animation-delay: -1s; }
-.planetas a:nth-child(3n + 1) .orbita::after, .planetas a:nth-child(3n + 1) .planeta { animation-delay: -2.2s; }
+/* peld HTML elements, nevis pats SVG: SVG kustību pārlūks katru kadru rēķina galvenajā pavedienā */
+.orbita > :is(span, .planeta), .orbita::after, .start-planeta { animation: peld 3s ease-in-out infinite alternate; }
+.orbita > span { display: grid; }
+.planetas a:nth-child(3n) .orbita::after, .planetas a:nth-child(3n) .orbita > :is(span, .planeta) { animation-delay: -1s; }
+.planetas a:nth-child(3n + 1) .orbita::after, .planetas a:nth-child(3n + 1) .orbita > :is(span, .planeta) { animation-delay: -2.2s; }
 @keyframes peld { from { translate: 0 3px; } to { translate: 0 -5px; } }
 .planetas a:is(:hover, :focus-visible) .planeta { transform: scale(1.12) rotate(-6deg); }
 /* kuģis pielido un nosēžas ar degunu uz āru; --d ir planētas SVG izmērs, .392 = rādiuss (42/120) × palielinājums 1.12 */
@@ -1158,6 +1163,7 @@ body:has(.spele) :is(.topbar, .site-footer) { display: none; }
   body { background: #fff; }
   .topbar, .site-footer, .bg-orbs, #toasts, .cookie-banner, .nedruka { display: none !important; }
   .view { padding: 0; max-width: none; }
+  .fl-sadala { content-visibility: visible; }
   .p-dok { margin: 0; padding: 0; border: 0; box-shadow: none; background: none; contain: none; overflow: visible; }
   h1, h2, h3, h4 { break-after: avoid; }
   .formula-blk, .katex-display, tr, li { break-inside: avoid; }
