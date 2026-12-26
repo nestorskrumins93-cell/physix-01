@@ -1,7 +1,7 @@
 import { $, esc } from '../core/store';
 
 const COOKIE_KEY = 'physix:cookie_notice';
-const CONTACT_EMAIL = 'nestorskrumins93@gmail.com';
+export const CONTACT_EMAIL = 'nestorskrumins93@gmail.com';
 const SITE_URL = 'https://physixlv.com';
 
 export function renderTermsView(root: HTMLElement): void {
@@ -10,13 +10,13 @@ export function renderTermsView(root: HTMLElement): void {
     '<p>Spēkā no 2026. gada 4. decembra<i class="sep" aria-hidden="true"></i>Platforma <b>Physix</b> (' + esc(SITE_URL) + ')</p></div>' +
     '<div class="card">' +
     '<h2>1. Vispārīgie noteikumi</h2>' +
-    '<p>Physix ir tiešsaistes fizikas mācību platforma, kas piedāvā mācību tēmas, interaktīvas simulācijas, testus un palīgu uzdevumu risināšanā. Lietojot platformu vai izveidojot kontu, tu piekrīti šiem noteikumiem.</p>' +
+    '<p>Physix ir tiešsaistes fizikas mācību platforma, kas piedāvā mācību tēmas, interaktīvas simulācijas, testus un risinājumus soli pa solim aprēķinu uzdevumiem. Lietojot platformu vai izveidojot kontu, tu piekrīti šiem noteikumiem.</p>' +
     '<h2>2. Konts un vecuma ierobežojums</h2>' +
     '<p>Platformas pamata saturs ir pieejams bez reģistrācijas. Lai izveidotu kontu mākoņa sinhronizācijai un abonementam, tev jābūt vismaz <b>13 gadus</b> vecam (vai jāsaņem vecāku/aizbildņu piekrišana, ja tavā ES valstī noteikts augstāks digitālās piekrišanas vecums). Tu esi atbildīgs par savas paroles drošību.</p>' +
     '<h2>3. Physix Pro abonements un apmaksa</h2>' +
     '<ul>' +
     '<li><b>Plāni:</b> Mēneša plāns (4,99 €/mēn) un Mācību gada plāns (29,99 €/gadā). Visas cenas norādītas eiro (EUR).</li>' +
-    '<li><b>Apmaksa un iegāde:</b> Abonementa iegāde notiek caur JA Latvia katalogu (<a href="https://jalatvia.lv/katalogs/physix" target="_blank" rel="noopener noreferrer">jalatvia.lv/katalogs/physix</a>). Pēc pasūtījuma apstiprināšanas piekļuve tiek aktivizēta tavam norādītajam Physix konta e-pastam.</li>' +
+    '<li><b>Apmaksa un iegāde:</b> Abonementa iegāde notiek caur JA Latvia katalogu (<a href="https://jalatvia.lv/katalogs/physix" target="_blank" rel="noopener noreferrer">jalatvia.lv/katalogs/physix</a>). Physix komanda piekļuvi ieslēdz manuāli, kad ir saņēmusi pasūtījumu no JA Latvia, tāpēc tā nav pieejama uzreiz pēc apmaksas. Piekļuvi ieslēdz Physix kontam ar pasūtījumā norādīto e-pastu.</li>' +
     '<li><b>Atcelšana:</b> Abonementu vai tā pagarināšanu var atcelt jebkurā brīdī, rakstot uz <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</li>' +
     '</ul>' +
     '<h2>4. Atteikuma tiesības (ES patērētājiem)</h2>' +
