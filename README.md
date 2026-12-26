@@ -59,4 +59,4 @@ Authentication and cloud sync connect to Supabase in `src/modules/account.ts`:
 - **Lesson**: edit `src/kursi/<topic>.md` and the lesson count in `src/data/kursi-saraksts.ts`. Add new lessons at the end of a topic: progress is stored by lesson number.
 - **Simulation**: add a file to `src/simulacijas/`.
 - **Exam problem**: `src/modules/uzdevumi.ts`.
-- **Old lessons (`/tema/*`, `src/lessons/`)**: the first 10 topics, kept for old links and loaded only when opened.
+- **Old lessons (`/tema/*`, `src/lessons/`)**: the first 10 topics, kept for old links and loaded only when opened. One is fully free; the other 9 are free for the first step (`ideala-gaze`: first two, see `freeSteps`) and complete with Pro.

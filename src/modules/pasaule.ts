@@ -198,7 +198,7 @@ const PIEMERI: Record<string, [number, string][]> = {
 
 const ESC = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
 const SKAITLIS = '(-?−?\\d[\\d\\s]*(?:[.,]\\d+)?(?:\\s?·\\s?10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)?)';
-const RE = new RegExp(`${SKAITLIS}\\s?(${VIEN.map(([v]) => ESC(v)).join('|')})(?![\\p{L}\\d])`, 'gu');
+const RE = new RegExp(`${SKAITLIS}\\s?(${VIEN.map(([v]) => ESC(v)).join('|')})(?![\\p{L}\\d²³/])`, 'gu');
 
 /** Teikums, kas salīdzina atbildes skaitli ar pazīstamu lietu, vai null. */
 export function salidzini(atbilde: string): string | null {

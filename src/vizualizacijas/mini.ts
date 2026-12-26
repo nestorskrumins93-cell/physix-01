@@ -101,9 +101,11 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
     redzams = r;
     if (r && !sim.isIdle?.(st, p)) turpinat();
   });
+  addEventListener('fz:theme', zimet);
   fit();
   sakt();
   return () => {
+    removeEventListener('fz:theme', zimet);
     cancelAnimationFrame(raf);
     ro.disconnect();
     beigtVerot();

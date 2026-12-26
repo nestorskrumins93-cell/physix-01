@@ -24,7 +24,7 @@ const attCm = (px: number) => {
   const a = Math.min(355, Math.max(28, px));
   return (332 + 29 * (a - 28)) / (360 - a);
 };
-type St = { t: number; r: number; v: number; poz: number[] | null; vilk: number };
+type St = { t: number; r: number; r0: number; v: number; poz: number[] | null; vilk: number }; // r0 – attālums, no kura sākās kustība
 /** Lādiņu centri pikseļos: simetriski ap viduspunktu pa savienojošo taisni. */
 function pozicijas(st: St, W: number, H: number): [number, number][] {
   const [x1, y1, x2, y2] = st.poz ?? [W / 2 - 1, H / 2, W / 2 + 1, H / 2];
@@ -66,19 +66,16 @@ const sim: SimDef<St> = {
     { id: 'd', label: 'Attālums starp klājumiem d', unit: 'mm', min: 0.1, max: 100, step: 0.1, value: 1 },
     { id: 'U', label: 'Spriegums U', unit: 'V', min: 0, max: 10000, step: 10, value: 100 },
   ],
-  reset: (p) => ({ t: 0, r: p.r, v: 0, poz: null, vilk: -1 }),
+  reset: (p) => ({ t: 0, r: p.r, r0: p.r, v: 0, poz: null, vilk: -1 }),
   step(st, p, dt) {
     st.t += dt;
     if (p.rezims === 'kond' || st.t < 0.6 || !(p.q1 * p.q2) || st.vilk >= 0) return;
-    // lādiņi kustas Kulona spēka ietekmē (paātrinājums ~ 1/r²); laika mērogs izvēlēts, lai kustība ilgst ~2 s
-    const a = 0.31 * p.r * (p.r / st.r) ** 2 * (p.q1 * p.q2 < 0 ? -1 : 1);
-    st.v += a * dt;
-    st.r += st.v * dt;
-    const min = Math.min(1, p.r); // lādiņi ir lodītes, kas saskaras 1 cm attālumā
-    if (st.r < min || st.r > p.r * 4) {
-      st.r = Math.min(Math.max(st.r, min), p.r * 4);
-      st.v = 0;
-    }
+    // lādiņi kustas Kulona spēka ietekmē (paātrinājums ~ 1/r²); laika mērogs izvēlēts, lai no jebkura attāluma kustība ilgst dažas sekundes
+    const pievelk = p.q1 * p.q2 < 0;
+    const m = pievelk ? st.r0 : Math.max(st.r0, 30); // arī blakus nolikti vienādi lādiņi atgrūžas vismaz līdz 4 · 30 cm
+    st.v += ((0.31 * m * m * st.r0) / st.r ** 2) * (pievelk ? -1 : 1) * dt;
+    st.r = Math.max(st.r + st.v * dt, st.r * (1 - 8 * dt), 1); // tuvojoties beigās nepārlec vienā kadrā
+    if (st.r === 1 || st.r > m * 4) st.v = 0;
   },
   isIdle: (st, p) => (p.rezims === 'kond' ? st.t > 5 : st.vilk < 0 && st.t > 0.6 && (st.v === 0 || !(p.q1 * p.q2))),
   // Lādiņus var pārvilkt ar peli vai pirkstu; pēc atlaišanas tie atkal kustas Kulona spēka ietekmē
@@ -96,6 +93,7 @@ const sim: SimDef<St> = {
     if (tips === 'up') {
       st.vilk = -1;
       st.t = 0;
+      st.r0 = st.r;
       return true;
     }
     const cits = poz[1 - st.vilk];
@@ -244,11 +242,12 @@ const sim: SimDef<St> = {
     const F = kulons({ ...p, r: st.r });
     const garums = Math.min(100, 30 + Math.log10(1 + F) * 25);
     const pievelk = p.q1 * p.q2 < 0;
+    const saskaras = pievelk && st.r === 1; // lādiņi ir lodītes, kas saskaras 1 cm attālumā
     const [[ax, ay], [bx, by]] = q, l = Math.hypot(bx - ax, by - ay) || 1;
     q.forEach(([x, y, qq], i) => {
       // spēks vērsts pa savienojošo taisni: uz otru lādiņu (pievelkas) vai prom (atgrūžas)
       const virz = (i ? -1 : 1) * (pievelk ? 1 : -1), ux = (virz * (bx - ax)) / l, uy = (virz * (by - ay)) / l;
-      if (qq && p.q1 * p.q2 && !(pievelk && st.v === 0 && st.t > 0.6)) arrow(ctx, x + ux * 14, y + uy * 14, x + ux * (14 + garums), y + uy * (14 + garums), c.warn, 3);
+      if (qq && p.q1 * p.q2 && !saskaras) arrow(ctx, x + ux * 14, y + uy * 14, x + ux * (14 + garums), y + uy * (14 + garums), c.warn, 3);
       dot(ctx, x, y, 14, qq > 0 ? c.bad : qq < 0 ? c.accent : c.muted);
       text(ctx, qq > 0 ? '+' : qq < 0 ? '−' : '0', x, y + 5, '#fff', 16, 'center');
       text(ctx, `${fmt(qq)} μC`, x + (i ? -10 : 10), y + 32, c.text, 12, i ? 'left' : 'right');
@@ -258,11 +257,11 @@ const sim: SimDef<St> = {
       ctx,
       p.q1 * p.q2 === 0
         ? 'nav mijiedarbības'
-        : pievelk
-          ? st.v === 0 && st.t > 0.6
-            ? 'lādiņi saskārās'
-            : 'pretēji lādiņi pievelkas'
-          : 'vienādi lādiņi atgrūžas',
+        : saskaras
+          ? 'lādiņi saskārās'
+          : pievelk
+            ? 'pretēji lādiņi pievelkas'
+            : 'vienādi lādiņi atgrūžas',
       W / 2,
       20,
       c.text,

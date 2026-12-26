@@ -125,13 +125,14 @@ export function renderPricingView(root: HTMLElement): void {
     }</button></div></div></div>` +
     (pro
       ? ''
-      : '<p class="galvenais mt"><b>Kā ieslēdzas Pro.</b> Pasūtījumu noformē JA Latvia katalogā. Kad JA Latvia to mums nodod, Pro tavam kontam ieslēdzam manuāli, tāpēc tas nenotiek uzreiz pēc apmaksas. ' +
-        `Pasūtījumā norādi to pašu e-pastu, kas ir tavam Physix kontam. Ja Pro vēl nav ieslēgts, raksti uz <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>`) +
+      : '<p class="galvenais mt"><b>Kā ieslēdzas Pro.</b> Pasūtījumu noformē JA Latvia katalogā. Pro tavam kontam ieslēdzam manuāli 3 darba dienu laikā pēc apmaksas. ' +
+        `Pasūtījumā norādi to pašu e-pastu, kas ir tavam Physix kontam. Ja pēc 3 darba dienām Pro vēl nav ieslēgts, raksti uz <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>`) +
     '<div id="checkout-msg" class="mt"></div>' +
     '<div class="card mt2"><h2>Plānu salīdzinājums</h2>' +
-    `<p>Bez maksas paliek visas nodarbības, visi eksāmeni, viens risinājuma paraugs katrā eksāmenā un ${BEZMAKSAS_SIM} simulācijas.</p>` +
+    `<p>Bez maksas paliek visu ${KURSI.length} tematu nodarbības, visi eksāmeni, viens risinājuma paraugs katrā eksāmenā un ${BEZMAKSAS_SIM} simulācijas.</p>` +
     '<table><tr><th>Iespēja</th><th>Bezmaksas</th><th>Physix Pro</th></tr>' +
     `<tr><td>Nodarbības (${KURSI.length} temati, ${NODARBIBU_SKAITS} nodarbības)</td><td>✓ Visas</td><td>✓ Visas</td></tr>` +
+    '<tr><td>Vecās tēmas (10, atveramas no vecajām saitēm)</td><td>1 visa, pārējām 9 – tikai pirmie 1–2 soļi</td><td>✓ Visas</td></tr>' +
     '<tr><td>Eksāmeni un pārbaudes darbi</td><td>✓ Visi</td><td>✓ Visi</td></tr>' +
     '<tr><td>Risinājumi soli pa solim eksāmenu aprēķinu uzdevumiem*</td><td>1 paraugs katrā eksāmenā</td><td>✓ Visi</td></tr>' +
     '<tr><td>Līdzīgi uzdevumi ar jauniem skaitļiem*</td><td>–</td><td>✓ Bez ierobežojuma</td></tr>' +
@@ -155,7 +156,7 @@ export function renderPricingView(root: HTMLElement): void {
       msg.innerHTML =
         '<div class="card glow">' +
         '<h3>Vispirms piesakies kontā</h3>' +
-        '<p class="muted">Lai mēs pēc pasūtījuma varētu ieslēgt Physix Pro tavā kontā, vispirms piesakies vai izveido kontu. ' +
+        '<p class="muted">Physix Pro tavā kontā ieslēdzam manuāli 3 darba dienu laikā pēc apmaksas, tāpēc vispirms piesakies vai izveido kontu. ' +
         'Vari arī vispirms doties uz katalogu un pasūtījumā norādīt to pašu e-pastu, ar kuru reģistrēsies.</p>' +
         `<div class="row mt"><a class="btn primary" href="/konts">${icon('profile', 16)} Pieteikties kontā</a>` +
         `<a class="btn" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Pirkt JA Latvia katalogā (${esc(planLabel)})</a>` +
@@ -167,7 +168,7 @@ export function renderPricingView(root: HTMLElement): void {
     msg.innerHTML =
       '<div class="card glow">' +
       `<h3>Pirkums: ${esc(planLabel)}</h3>` +
-      `<p class="muted">Abonementa iegāde notiek JA Latvia katalogā (<code>jalatvia.lv/katalogs/physix</code>). Pirkuma brīdī norādi savu konta e-pastu (<b>${esc(accountEmail)}</b>) — kad saņemsim pasūtījumu, Pro ieslēgsim manuāli, un šeit varēsi nospiest „Pārbaudīt statusu”.</p>` +
+      `<p class="muted">Abonementa iegāde notiek JA Latvia katalogā (<code>jalatvia.lv/katalogs/physix</code>). Pirkuma brīdī norādi savu konta e-pastu (<b>${esc(accountEmail)}</b>) — Pro ieslēgsim manuāli 3 darba dienu laikā pēc apmaksas. Vai tas jau izdarīts, šeit redzēsi, nospiežot „Pārbaudīt statusu”.</p>` +
       `<div class="row mt"><a class="btn primary" href="${esc(purchaseUrl)}" target="_blank" rel="noopener noreferrer">Atvērt JA Latvia katalogu</a></div>` +
       '</div>';
 
@@ -194,7 +195,7 @@ export function renderPricingView(root: HTMLElement): void {
       if (active) {
         toast('Physix Pro ir aktīvs!', 'good');
       } else {
-        toast('Pro vēl nav ieslēgts. To darām manuāli pēc pasūtījuma saņemšanas.');
+        toast('Pro vēl nav ieslēgts. To darām manuāli 3 darba dienu laikā pēc apmaksas.');
       }
       renderPricingView(root);
     };

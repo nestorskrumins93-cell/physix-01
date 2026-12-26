@@ -16,7 +16,7 @@ import {
 import { lidojums, pietura } from './lidojums';
 import { initCookieBanner, renderCookiesView, renderPrivacyView, renderTermsView } from './legal';
 import { isPro, renderPricingView } from './paywall';
-import { animacijuPoga, cikPabeigts, kronis, limenaJosla, mazKustibas, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
+import { animacijuPoga, cikPabeigts, kronis, lasisanasPogas, limenaJosla, mazKustibas, planeta, skanasPoga, tagadejais, zvaigznes } from './spele';
 import { tasks } from './tests';
 import type { CleanupFn, StoreState, ViewFn } from '../types';
 
@@ -25,35 +25,31 @@ function overallProgress(): number {
   return Math.round(((s.kursi.length / NODARBIBU_SKAITS) * 0.7 + (s.bestTest / 100) * 0.3) * 100);
 }
 
-function updateThemeButton(): void {
-  const isLight = store.get().theme === 'light';
-  const b1 = $('#theme-btn');
-  if (b1) b1.innerHTML = `${icon(isLight ? 'moon' : 'sun', 16)}<span>${isLight ? 'Tumšais režīms' : 'Gaišais režīms'}</span>`;
-}
-
+/** Uzliek lapai saglabāto izskatu; ja mainās krāsas, simulācijas pārzīmē audeklu. */
 function applyAccessibility(): void {
   const s = store.get();
+  const d = document.documentElement.dataset;
+  const krasas = () => `${d.theme} ${d.contrast}`;
+  const bija = krasas();
   const izv: Record<string, string | false | undefined> = {
+    theme: s.theme,
     font: s.fontScale !== 'md' && s.fontScale,
     contrast: s.highContrast && 'high',
     motion: mazKustibas() && 'reduce',
     reading: s.wideReading && 'wide',
   };
   for (const [k, v] of Object.entries(izv)) {
-    if (v) document.documentElement.dataset[k] = v;
-    else delete document.documentElement.dataset[k];
+    if (v) d[k] = v;
+    else delete d[k];
   }
+  if (krasas() !== bija) dispatchEvent(new Event('fz:theme'));
 }
 
 function applyTheme(theme: StoreState['theme']): void {
   store.get().theme = theme;
-  document.documentElement.dataset.theme = theme;
-  updateThemeButton();
   store.save();
-  window.dispatchEvent(new Event('fz:theme'));
+  renderKontaIzvelne();
 }
-
-const toggleTheme = () => applyTheme(store.get().theme === 'dark' ? 'light' : 'dark');
 
 function syncAdminNav(): void {
   const nav = $('#nav');
@@ -84,6 +80,8 @@ function renderKontaIzvelne(): void {
 
   const sf = $('#konta-izvelne');
   if (sf) {
+    const gaiss = s.theme === 'light';
+    const fokuss = sf.contains(document.activeElement) && document.activeElement!.id;
     const displayName = s.name.trim() || getUserEmail() || 'Mans profils';
     const accountBlock = loggedIn
       ? `<a class="side-user-link${onProfileRoute ? ' active' : ''}" href="/profils">${icon('profile', 17)}<span>${esc(displayName)}</span></a>` +
@@ -97,15 +95,22 @@ function renderKontaIzvelne(): void {
       accountBlock +
       skanasPoga('side-util-btn', true) +
       animacijuPoga() +
-      '<button type="button" class="side-util-btn" id="theme-btn"></button>';
-    $<HTMLButtonElement>('#theme-btn', sf)!.onclick = toggleTheme;
-    $<HTMLButtonElement>('#anim-btn', sf)!.onclick = () => {
-      s.reduceMotion = !s.reduceMotion;
-      store.save();
-      renderKontaIzvelne();
+      `<button type="button" class="side-util-btn" id="theme-btn">${icon(gaiss ? 'moon' : 'sun', 16)}<span>${gaiss ? 'Tumšais' : 'Gaišais'} režīms</span></button>` +
+      lasisanasPogas();
+    if (fokuss) $(`#${fokuss}`, sf)?.focus(); // pogas ir jaunas, bet tastatūras fokuss paliek vietā
+    const pogai = (id: string, f: () => void) => {
+      $<HTMLButtonElement>(id, sf)!.onclick = () => {
+        f();
+        store.save();
+        renderKontaIzvelne();
+      };
     };
+    pogai('#theme-btn', () => (s.theme = gaiss ? 'dark' : 'light'));
+    pogai('#anim-btn', () => (s.reduceMotion = !s.reduceMotion));
+    pogai('#font-btn', () => (s.fontScale = ({ md: 'lg', lg: 'xl', xl: 'md' } as const)[s.fontScale ?? 'md']));
+    pogai('#contrast-btn', () => (s.highContrast = !s.highContrast));
+    pogai('#reading-btn', () => (s.wideReading = !s.wideReading));
   }
-  updateThemeButton();
 }
 
 /* ---------- Sākums (vienkārša sākumlapa un iepazīšanās) ---------- */
@@ -156,7 +161,7 @@ function renderStartView(root: HTMLElement): CleanupFn {
     '<section class="start-cta-band">' +
     (loggedIn
       ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
-      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${BEZMAKSAS_SIM} simulācijas ir bez maksas. Physix Pro pievieno risinājumus soli pa solim un treniņu vājākajos tematos. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
+      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visu ${KURSI.length} tematu nodarbības, eksāmeni un ${BEZMAKSAS_SIM} simulācijas ir bez maksas. Physix Pro pievieno risinājumus soli pa solim un treniņu vājākajos tematos. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
     '</section>';
   dienasUzdevums($('#daily', root)!);
   return lidojums(root);
@@ -484,9 +489,7 @@ export function initApp(): void {
   setRerouteHook(route);
 
   const s = store.get();
-  document.documentElement.dataset.theme = s.theme;
   applyAccessibility();
-  updateThemeButton();
 
   // „capture”, jo pogas izvēlnē pārzīmē savu saturu un e.target pēc tam vairs nav lapā
   document.addEventListener(
