@@ -554,6 +554,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Auto, braucot ar ${v} km/h, sāk bremzēt un apstājas ${s} m tālāk. Kāds ir bremzēšanas paātrinājums (modulis)?`,
         a: `a = ${sk((v / 3.6) ** 2 / (2 * s))} m/s²`,
+        risin: [
+          'Auto beigās apstājas un laiks nav dots, tāpēc der formula bez laika: v₀² = 2 · a · s jeb a = v₀² / (2 · s).',
+          `Ātrums metros sekundē: v₀ = ${v} / 3,6 = ${sk(v / 3.6)} m/s`,
+          `a = ${sk(v / 3.6)}² / (2 · ${s}) = ${sk((v / 3.6) ** 2 / (2 * s))} m/s²`,
+        ],
       };
     },
   ],
@@ -561,10 +566,16 @@ export const SABLONI: Sablons[] = [
     '11.2',
     () => {
       const h = r(5, 45, 5),
-        v = r(3, 15);
+        v = r(3, 15),
+        t = Math.sqrt((2 * h) / G);
       return {
         q: `No ${h} m augsta tilta horizontāli iemet upē akmeni ar ātrumu ${v} m/s. Cik tālu no tilta tas iekrīt ūdenī?`,
-        a: `L = ${sk(v * Math.sqrt((2 * h) / G))} m`,
+        a: `L = ${sk(v * t)} m`,
+        risin: [
+          'Kustību sadala divās: vertikāli akmens brīvi krīt (h = g · t² / 2), bet horizontāli lido ar nemainīgu ātrumu (L = v · t).',
+          `Krišanas laiku nosaka tikai augstums: t = √(2 · h / g) = √(2 · ${h} / 9,8) = ${sk(t, 4)} s`,
+          `Pa šo laiku horizontāli: L = ${v} · ${sk(t, 4)} = ${sk(v * t)} m`,
+        ],
       };
     },
   ],
@@ -575,6 +586,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Basketbolists izmet bumbu vertikāli augšup ar ${v} m/s. Cik augstu virs izmešanas vietas tā pacelsies un pēc cik sekundēm atgriezīsies?`,
         a: `h = ${sk((v * v) / (2 * G))} m; t = ${sk((2 * v) / G)} s`,
+        risin: [
+          'Augstākajā punktā ātrums ir 0: visa kinētiskā enerģija kļuvusi par potenciālo, m · v² / 2 = m · g · h, tāpēc h = v² / (2 · g).',
+          `h = ${v}² / (2 · 9,8) = ${sk((v * v) / (2 * G))} m`,
+          `Ceļoties ātrums katrā sekundē samazinās par 9,8 m/s, tāpēc līdz augšai: t₁ = v / g = ${v} / 9,8 = ${sk(v / G, 4)} s`,
+          `Lejup bumba krīt tikpat ilgi, tāpēc t = 2 · ${sk(v / G, 4)} = ${sk((2 * v) / G)} s`,
+        ],
       };
     },
   ],
@@ -582,10 +599,17 @@ export const SABLONI: Sablons[] = [
     '11.2',
     () => {
       const rr = r(3, 8),
-        n = r(6, 15);
+        n = r(6, 15),
+        v = 2 * Math.PI * rr * (n / 60);
       return {
         q: `Karuselis ar ${rr} m rādiusu veic ${n} apgriezienus minūtē. Kāds ir paātrinājums sēdeklim karuseļa malā?`,
-        a: `a = ${sk((2 * Math.PI * rr * (n / 60)) ** 2 / rr)} m/s²`,
+        a: `a = ${sk((v * v) / rr)} m/s²`,
+        risin: [
+          'Kustībā pa riņķi ātruma virziens visu laiku mainās, tāpēc ir centrtieces paātrinājums a = v² / R.',
+          `Viens apgrieziens ilgst T = 60 / ${n} = ${sk(60 / n, 4)} s`,
+          `Tajā laikā sēdeklis veic visu riņķa līniju: v = 2 · π · R / T = 2 · π · ${rr} / ${sk(60 / n, 4)} = ${sk(v, 4)} m/s`,
+          `a = ${sk(v, 4)}² / ${rr} = ${sk((v * v) / rr)} m/s²`,
+        ],
       };
     },
   ],
@@ -594,10 +618,16 @@ export const SABLONI: Sablons[] = [
     () => {
       const m = r(20, 60, 5),
         F = r(150, 300, 10),
-        mu = r(2, 4) / 10;
+        mu = r(2, 4) / 10,
+        Fb = mu * m * G;
       return {
         q: `Kasti ar masu ${m} kg velk pa grīdu horizontāli ar ${F} N spēku; berzes koeficients ${sk(mu)}. Ar kādu paātrinājumu kaste kustas?`,
-        a: `a = ${sk((F - mu * m * G) / m)} m/s²`,
+        a: `a = ${sk((F - Fb) / m)} m/s²`,
+        risin: [
+          'Paātrinājumu rada visu spēku summa (otrais Ņūtona likums). Berze vērsta pretī kustībai, tāpēc a = (F − Fb) / m.',
+          `Uz horizontālas grīdas balsta reakcija ir vienāda ar m · g, tāpēc Fb = μ · m · g = ${sk(mu)} · ${m} · 9,8 = ${sk(Fb, 4)} N`,
+          `a = (${F} − ${sk(Fb, 4)}) / ${m} = ${sk((F - Fb) / m)} m/s²`,
+        ],
       };
     },
   ],
@@ -610,6 +640,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Slidotājs (${m1} kg) un slidotāja (${m2} kg) stāv uz ledus un atgrūžas. Slidotājs aizslīd ar ${v} m/s. Ar kādu ātrumu aizslīd slidotāja?`,
         a: `v = ${sk((m1 * v) / m2)} m/s`,
+        risin: [
+          'Slidotāji iedarbojas tikai viens uz otru, tāpēc kopējais impulss nemainās. Sākumā abi stāvēja, tātad tas ir 0 un impulsi pēc atgrūšanās ir vienādi lieli: m₁ · v₁ = m₂ · v₂.',
+          'Izsaka slidotājas ātrumu: v₂ = m₁ · v₁ / m₂.',
+          `v₂ = ${m1} · ${v} / ${m2} = ${sk((m1 * v) / m2)} m/s, pretējā virzienā`,
+        ],
       };
     },
   ],
@@ -621,16 +656,27 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Planētas masa ir ${sk(M)} reizes lielāka par Zemes masu, rādiuss – ${sk(R)} reizes lielāks. Kāds tur ir brīvās krišanas paātrinājums?`,
         a: `g = ${sk((9.8 * M) / (R * R))} m/s²`,
+        risin: [
+          'Brīvās krišanas paātrinājums uz planētas ir g = G · M / R²: tas aug līdz ar masu, bet samazinās ar rādiusa kvadrātu.',
+          `Tāpēc Zemes g = 9,8 m/s² reizina ar ${sk(M)} (masa) un dala ar ${sk(R)}² (rādiuss kvadrātā).`,
+          `g = 9,8 · ${sk(M)} / ${sk(R)}² = ${sk((9.8 * M) / (R * R))} m/s²`,
+        ],
       };
     },
   ],
   [
     '11.5',
     () => {
-      const h = r(5, 30);
+      const h = r(5, 30),
+        v = Math.sqrt(2 * G * h);
       return {
         q: `Ragavas bez berzes nobrauc no ${h} m augsta kalna. Cik km/h ir to ātrums kalna pakājē?`,
-        a: `v = ${sk(Math.sqrt(2 * G * h) * 3.6)} km/h`,
+        a: `v = ${sk(v * 3.6)} km/h`,
+        risin: [
+          'Berzes nav, tāpēc visa potenciālā enerģija kļūst par kinētisko: m · g · h = m · v² / 2. Masa saīsinās, un v = √(2 · g · h).',
+          `v = √(2 · 9,8 · ${h}) = ${sk(v, 4)} m/s`,
+          `Kilometros stundā: v = ${sk(v, 4)} · 3,6 = ${sk(v * 3.6)} km/h`,
+        ],
       };
     },
   ],
@@ -639,10 +685,17 @@ export const SABLONI: Sablons[] = [
     () => {
       const m = r(5, 20) * 100,
         h = r(10, 40),
-        t = r(20, 60, 5);
+        t = r(20, 60, 5),
+        A = m * G * h;
       return {
         q: `Celtnis ${t} sekundēs paceļ ${m} kg kravu ${h} m augstumā. Kāda ir celtņa lietderīgā jauda kilovatos?`,
-        a: `P = ${sk((m * G * h) / t / 1000)} kW`,
+        a: `P = ${sk(A / t / 1000)} kW`,
+        risin: [
+          'Jauda ir darbs vienā sekundē: P = A / t. Lietderīgais darbs ir kravas pacelšana: A = m · g · h.',
+          `A = ${m} · 9,8 · ${h} = ${sk(A, 4)} J`,
+          `P = ${sk(A, 4)} / ${t} = ${sk(A / t, 4)} W`,
+          `Kilovatos: P = ${sk(A / t, 4)} / 1000 = ${sk(A / t / 1000)} kW`,
+        ],
       };
     },
   ],
@@ -652,10 +705,17 @@ export const SABLONI: Sablons[] = [
       const m = r(20, 60, 5),
         h = r(1, 3),
         l = h * r(3, 5),
-        F = Math.round(((m * G * h) / l) * (r(13, 18) / 10));
+        A = m * G * h,
+        F = Math.round((A / l) * (r(13, 18) / 10));
       return {
         q: `Kasti (${m} kg) pa ${l} m garu slīpni uzvelk ${h} m augstumā, velkot ar ${F} N spēku. Kāda ir slīpnes lietderība procentos?`,
-        a: `η = ${sk(((m * G * h) / (F * l)) * 100)} %`,
+        a: `η = ${sk((A / (F * l)) * 100)} %`,
+        risin: [
+          'Lietderība rāda, kāda daļa no visa padarītā darba ir lietderīga: η = A₁ / A₂ · 100 %.',
+          `Lietderīgais darbs ir kastes pacelšana: A₁ = m · g · h = ${m} · 9,8 · ${h} = ${sk(A, 4)} J`,
+          `Padarītais darbs ir vilkšana pa visu slīpni: A₂ = F · l = ${F} · ${l} = ${F * l} J`,
+          `η = ${sk(A, 4)} / ${F * l} · 100 = ${sk((A / (F * l)) * 100)} %`,
+        ],
       };
     },
   ],
@@ -668,6 +728,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Vagons (${m1 / 1000} t) ar ātrumu ${v} m/s uzbrauc stāvošam vagonam (${m2 / 1000} t), un tie sakabinās. Ar kādu ātrumu tie turpina kustību?`,
         a: `v = ${sk((m1 * v) / (m1 + m2))} m/s`,
+        risin: [
+          'Sakabinoties daļa kinētiskās enerģijas zūd, bet kopējais impulss saglabājas: m₁ · v₁ = (m₁ + m₂) · v.',
+          'Izsaka kopējo ātrumu: v = m₁ · v₁ / (m₁ + m₂). Masas var atstāt tonnās, jo dalot tonnas saīsinās.',
+          `v = ${m1 / 1000} · ${v} / (${m1 / 1000} + ${m2 / 1000}) = ${sk((m1 * v) / (m1 + m2))} m/s`,
+        ],
       };
     },
   ],
@@ -679,6 +744,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Sildelements ar ${R} Ω pretestību pieslēgts kontaktligzdai (230 V). Kāda ir strāvas amplitūda (maksimālā vērtība)?`,
         a: `I = ${sk((Math.SQRT2 * 230) / R)} A`,
+        risin: [
+          'Kontaktligzdas 230 V ir sprieguma efektīvā vērtība. Amplitūda ir √2 reizes lielāka: U_max = √2 · U.',
+          `U_max = √(2) · 230 = ${sk(Math.SQRT2 * 230, 4)} V`,
+          `Pēc Oma likuma: I_max = U_max / R = ${sk(Math.SQRT2 * 230, 4)} / ${R} = ${sk((Math.SQRT2 * 230) / R)} A`,
+        ],
       };
     },
   ],
@@ -686,10 +756,17 @@ export const SABLONI: Sablons[] = [
     '12.2',
     () => {
       const L = r(1, 10),
-        C = r(10, 100, 10);
+        C = r(10, 100, 10),
+        f = 1 / (2 * Math.PI * Math.sqrt(L * 1e-3 * C * 1e-9));
       return {
         q: `Radio uztvērēja kontūrā ir ${L} mH spole un ${C} nF kondensators. Uz kādu frekvenci (kHz) uztvērējs noskaņots?`,
-        a: `f = ${sk(1 / (2 * Math.PI * Math.sqrt(L * 1e-3 * C * 1e-9)) / 1000)} kHz`,
+        a: `f = ${sk(f / 1000)} kHz`,
+        risin: [
+          'Uztvērējs uztver to frekvenci, kas sakrīt ar kontūra pašsvārstību frekvenci: f = 1 / (2 · π · √(L · C)).',
+          `SI mērvienībās L = ${L}·10⁻³ H un C = ${C}·10⁻⁹ F, tāpēc L · C = ${L}·10⁻³ · ${C}·10⁻⁹ = ${zin(L * C * 1e-12)} s²`,
+          `f = 1 / (2 · π · √(${zin(L * C * 1e-12)})) = ${sk(f, 4)} Hz`,
+          `Kilohercos: f = ${sk(f, 4)} / 1000 = ${sk(f / 1000)} kHz`,
+        ],
       };
     },
   ],
@@ -700,6 +777,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Gaisma iet no vielas ar laušanas koeficientu ${sk(n)} uz gaisu. Pie kāda krišanas leņķa gaisma vairs neiziet ārā?`,
         a: `α = ${sk((Math.asin(1 / n) * 180) / Math.PI)} °`,
+        risin: [
+          'Ejot uz gaisu, stars lūzt prom no perpendikula. Robežgadījumā laušanas leņķis ir 90°: n · sin α = 1 · sin 90°, tātad sin α = 1 / n.',
+          `sin α = 1 / ${sk(n)} = ${sk(1 / n, 4)}`,
+          `Robežleņķis: α = arcsin(${sk(1 / n, 4)}) = ${sk((Math.asin(1 / n) * 180) / Math.PI)}°. Krītot slīpāk, gaisma pilnībā atstarojas atpakaļ vielā.`,
+        ],
       };
     },
   ],
@@ -711,6 +793,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Uz difrakcijas režģi ar ${N} līnijām milimetrā krīt ${lam} nm gaisma. Kādā leņķī novēro pirmās kārtas maksimumu?`,
         a: `φ = ${sk((Math.asin(lam * 1e-9 * N * 1e3) * 180) / Math.PI)} °`,
+        risin: [
+          'Maksimumi rodas tur, kur blakus spraugu gaismas viļņi cits citu pastiprina: d · sin φ = k · λ. Pirmajai kārtai k = 1, tātad sin φ = λ / d.',
+          `Režģa periods d ir attālums starp blakus līnijām. 1 mm ir 10⁶ nm, tāpēc d = 10⁶ / ${N} = ${sk(1e6 / N, 4)} nm`,
+          `sin φ = ${lam} / ${sk(1e6 / N, 4)} = ${sk(lam * N * 1e-6, 4)}`,
+          `φ = arcsin(${sk(lam * N * 1e-6, 4)}) = ${sk((Math.asin(lam * 1e-9 * N * 1e3) * 180) / Math.PI)}°`,
+        ],
       };
     },
   ],
@@ -724,10 +812,20 @@ export const SABLONI: Sablons[] = [
         return {
           q: `Uz nātrija virsmu (izejas darbs 2,3 eV) krīt sarkana gaisma ar 650 nm. Vai notiek fotoefekts? Kāda ir fotona enerģija eV?`,
           a: `nē; E = 1,91 eV`,
+          risin: [
+            'Elektronu izsit viens fotons, tāpēc tā enerģijai E = h · c / λ jābūt vismaz tikpat lielai kā izejas darbam.',
+            '1240 ir h · c vērtība, izteikta eV·nm, tāpēc λ var likt nanometros: E = 1240 / 650 = 1,91 eV',
+            'Fotoefekts nenotiek (nē), jo fotona enerģija ir mazāka par izejas darbu 2,3 eV. Spilgtāka gaisma nelīdzētu: fotonu būtu vairāk, bet katram enerģija paliktu E = 1,91 eV',
+          ],
         };
       return {
         q: `Uz metāla ar izejas darbu ${sk(A)} eV krīt ${lam} nm gaisma. Kāda ir izsisto elektronu maksimālā kinētiskā enerģija eV?`,
         a: `E = ${sk(Ek)} eV`,
+        risin: [
+          'Daļa fotona enerģijas iztērējas, lai elektrons izrautos no metāla (izejas darbs A), pārējā kļūst par elektrona kinētisko enerģiju: E = h · c / λ − A.',
+          `1240 ir h · c vērtība, izteikta eV·nm, tāpēc λ var likt nanometros. Fotona enerģija: 1240 / ${lam} = ${sk(1240 / lam, 4)} eV`,
+          `E = ${sk(1240 / lam, 4)} − ${sk(A)} = ${sk(Ek)} eV`,
+        ],
       };
     },
   ],
@@ -735,10 +833,16 @@ export const SABLONI: Sablons[] = [
     '12.6',
     () => {
       const P = r(1, 5),
-        lam = r(53, 65, 1) * 10;
+        lam = r(53, 65, 1) * 10,
+        E = (6.63e-34 * 3e8) / (lam * 1e-9);
       return {
         q: `Lāzera rādītāja jauda ir ${P} mW, viļņa garums ${lam} nm. Cik fotonu tas izstaro sekundē?`,
-        a: `N = ${sk((P * 1e-3 * lam * 1e-9) / (6.63e-34 * 3e8) / 1e15)}·10¹⁵`,
+        a: `N = ${sk((P * 1e-3) / E / 1e15)}·10¹⁵`,
+        risin: [
+          'Jauda ir enerģija, ko lāzers izstaro sekundē. To aiznes fotoni, tāpēc fotonu skaits sekundē ir N = P / E, kur viena fotona enerģija E = h · c / λ.',
+          `E = 6,63·10⁻³⁴ · 3·10⁸ / (${lam}·10⁻⁹) = ${sk(E * 1e19, 4)}·10⁻¹⁹ J`,
+          `Jauda vatos ir P = ${P}·10⁻³ W, tāpēc N = ${P}·10⁻³ / (${sk(E * 1e19, 4)}·10⁻¹⁹) = ${sk((P * 1e-3) / E / 1e15)}·10¹⁵`,
+        ],
       };
     },
   ],
@@ -751,6 +855,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Paraugā sākumā ir ${N0} radioaktīvu kodolu, pussabrukšanas periods ${T} dienas. Cik kodolu nebūs sabrukuši pēc ${T * k} dienām?`,
         a: `N = ${sk(N0 / 2 ** k)}`,
+        risin: [
+          'Katrā pussabrukšanas periodā sabrūk puse no atlikušajiem kodoliem, tāpēc pēc n periodiem paliek N = N₀ / 2ⁿ.',
+          `Periodu skaits: n = ${T * k} / ${T} = ${k}`,
+          `N = ${N0} / 2${sup(k)} = ${sk(N0 / 2 ** k)}`,
+        ],
       };
     },
   ],
@@ -762,6 +871,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Kosmiskais kuģis lido ar ${sk(b * 100)}% no gaismas ātruma. Kuģī paiet ${tau} gadi. Cik gadu paiet uz Zemes?`,
         a: `t = ${sk(tau / Math.sqrt(1 - b * b))} gadi`,
+        risin: [
+          'Ātri kustīgā kuģī laiks rit lēnāk, tāpēc uz Zemes paiet vairāk gadu: t = τ / √(1 − v² / c²), kur τ ir kuģī pagājušais laiks.',
+          `Ātrums ir ${sk(b * 100)}% no c, tātad v / c = ${sk(b)}. Saknes vērtība: √(1 − ${sk(b)}²) = ${sk(Math.sqrt(1 - b * b), 4)}`,
+          `t = ${tau} / ${sk(Math.sqrt(1 - b * b), 4)} = ${sk(tau / Math.sqrt(1 - b * b))} gadi`,
+        ],
       };
     },
   ],
@@ -772,6 +886,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Galaktikas spektrs rāda, ka tā attālinās ar ${v} km/s. Cik megaparseku tālu tā atrodas? (H₀ = 70 km/s uz Mpc)`,
         a: `d = ${sk(v / 70)} Mpc`,
+        risin: [
+          'Jo tālāk galaktika, jo ātrāk tā attālinās (Habla likums): v = H₀ · d, tātad d = v / H₀.',
+          'H₀ = 70 km/s uz Mpc nozīmē, ka uz katru attāluma megaparseku ātrums pieaug par 70 km/s. Dotais ātrums jau ir km/s, tāpēc nekas nav jāpārvērš.',
+          `d = ${v} / 70 = ${sk(v / 70)} Mpc`,
+        ],
       };
     },
   ],
@@ -919,6 +1038,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Laivinieks airē ar ${sk(v1)} m/s attiecībā pret ūdeni, upes straume ir ${sk(v2)} m/s. Cik minūtēs viņš pret straumi veiks ${s} m?`,
         a: `t = ${sk(s / (v1 - v2) / 60)} min`,
+        risin: [
+          `Straume nes laivu atpakaļ, tāpēc ātrumu pret krastu iegūst atņemot: v = ${sk(v1)} − ${sk(v2)} = ${sk(v1 - v2)} m/s`,
+          `t = s / v = ${s} / ${sk(v1 - v2)} = ${sk(s / (v1 - v2), 4)} s`,
+          `Minūtēs: t = ${sk(s / (v1 - v2), 4)} / 60 = ${sk(s / (v1 - v2) / 60)} min`,
+        ],
       };
     },
   ],
@@ -931,6 +1055,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Divi auto izbrauc vienlaikus viens otram pretī no pilsētām ${s} km attālumā ar ${v1} km/h un ${v2} km/h. Pēc cik minūtēm tie satiksies?`,
         a: `t = ${sk((s / (v1 + v2)) * 60)} min`,
+        risin: [
+          `Auto brauc viens otram pretī, tāpēc attālums starp tiem sarūk ar ātrumu summu: v = ${v1} + ${v2} = ${v1 + v2} km/h`,
+          `Tie satiekas, kad kopā nobraukti visi ${s} km: t = s / v = ${s} / ${v1 + v2} = ${sk(s / (v1 + v2), 4)} h`,
+          `Minūtēs: t = ${sk(s / (v1 + v2), 4)} · 60 = ${sk((s / (v1 + v2)) * 60)} min`,
+        ],
       };
     },
   ],
@@ -939,10 +1068,18 @@ export const SABLONI: Sablons[] = [
     () => {
       const x = Array.from({ length: 4 }, () => r(136, 148) / 100);
       const vid = x.reduce((a, b) => a + b, 0) / 4;
-      const dx = Math.max(...x.map((v) => Math.abs(v - vid)));
+      const tal = x.reduce((a, b) => (Math.abs(b - vid) > Math.abs(a - vid) ? b : a));
+      const dx = Math.abs(tal - vid);
       return {
         q: `Svārsta periodu izmērīja četras reizes: ${x.map((v) => sk(v)).join(' s; ')} s. Kāda ir vidējā vērtība un absolūtā nenoteiktība (lielākā novirze no vidējā)?`,
         a: `T = ${sk(vid)} s; ΔT = ${sk(Math.max(dx, 0.005), 2)} s`,
+        risin: [
+          `Vidējā vērtība ir mērījumu summa, dalīta ar to skaitu: T = (${x.map((v) => sk(v)).join(' + ')}) / 4 = ${sk(vid, 5)} s`,
+          dx < 0.004
+            ? 'Visi mērījumi sakrīt, tāpēc par nenoteiktību ņem pusi no mazākās nolasāmās vērtības 0,01 s: ΔT = 0,01 / 2 = 0,005 s'
+            : `Vistālāk no vidējā ir ${sk(tal)} s, tāpēc ΔT = ${sk(Math.max(tal, vid), 5)} − ${sk(Math.min(tal, vid), 5)} = ${sk(dx)} s`,
+          `Noapaļo: T = ${sk(vid)} s; ΔT = ${sk(Math.max(dx, 0.005), 2)} s`,
+        ],
       };
     },
   ],
@@ -954,6 +1091,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Lifts ar pasažieriem (kopā ${m} kg) sāk kustēties uz augšu ar paātrinājumu ${sk(a)} m/s². Ar kādu spēku trose velk liftu?`,
         a: `F = ${sk(m * (G + a))} N`,
+        risin: [
+          'Liftu velk augšup trose, bet lejup smaguma spēks. Paātrinājumu rada to starpība: F − m · g = m · a, tātad F = m · (g + a).',
+          `g + a = 9,8 + ${sk(a)} = ${sk(G + a)} m/s²`,
+          `F = ${m} · ${sk(G + a)} = ${sk(m * (G + a))} N`,
+        ],
       };
     },
   ],
@@ -966,16 +1108,28 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Hokeja ripai (${m} g) sitienā ${t} ms laikā pieliek vidēji ${F} N spēku. Kāds ir ripas ātrums pēc sitiena?`,
         a: `v = ${sk((F * t * 1e-3) / (m / 1000))} m/s`,
+        risin: [
+          'Spēks, kas darbojas laiku t, maina ķermeņa impulsu: F · t = m · v (ripa sākumā stāv), tātad v = F · t / m.',
+          `SI mērvienībās: t = ${t} / 1000 = ${sk(t / 1000)} s; m = ${m} / 1000 = ${sk(m / 1000)} kg`,
+          `v = ${F} · ${sk(t / 1000)} / ${sk(m / 1000)} = ${sk((F * t * 1e-3) / (m / 1000))} m/s`,
+        ],
       };
     },
   ],
   [
     '11.4',
     () => {
-      const h = r(300, 2000, 100);
+      const h = r(300, 2000, 100),
+        v = Math.sqrt((9.8 * 6.37e6 ** 2) / ((6370 + h) * 1e3));
       return {
         q: `Pavadonis riņķo ${h} km augstumā virs Zemes. Kāds ir tā ātrums km/s? (R_Z = 6370 km, g = 9,8 m/s²)`,
-        a: `v = ${sk(Math.sqrt((9.8 * 6.37e6 ** 2) / ((6370 + h) * 1e3)) / 1000)} km/s`,
+        a: `v = ${sk(v / 1000)} km/s`,
+        risin: [
+          'Pavadoni uz riņķa orbītas notur Zemes pievilkšana: m · v² / r = G · M · m / r², tātad v = √(G · M / r).',
+          'G · M var atrast no g uz Zemes virsmas: g = G · M / R², tātad G · M = g · R² un v = √(g · R² / r).',
+          `Orbītas rādiusu skaita no Zemes centra: r = 6370 + ${h} = ${6370 + h} km`,
+          `Metros: v = √(9,8 · (6,37·10⁶)² / (${sk((6370 + h) / 1000, 4)}·10⁶)) = ${sk(v, 4)} m/s = ${sk(v / 1000)} km/s`,
+        ],
       };
     },
   ],
@@ -986,6 +1140,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Cik reizes Zemes pievilkšanās spēks kosmonautam ${h} km augstumā ir mazāks nekā uz Zemes virsmas? (R_Z = 6370 km)`,
         a: `${sk(((6370 + h) / 6370) ** 2)} reizes`,
+        risin: [
+          'Pievilkšanās spēks F = G · m · M / r² ir apgriezti proporcionāls attāluma kvadrātam, un attālumu r skaita no Zemes centra, nevis no virsmas.',
+          `Uz virsmas r = 6370 km, bet kosmonautam r = 6370 + ${h} = ${6370 + h} km`,
+          `Spēks ir mazāks tik reižu, cik ir attālumu attiecība kvadrātā: (${6370 + h} / 6370)² = ${sk(((6370 + h) / 6370) ** 2)} reizes`,
+        ],
       };
     },
   ],
@@ -993,20 +1152,33 @@ export const SABLONI: Sablons[] = [
     '12.2',
     () => {
       const f = r(500, 1500, 50),
-        L = r(1, 5) / 10;
+        L = r(1, 5) / 10,
+        C = 1 / (4 * Math.PI ** 2 * (f * 1e3) ** 2 * L * 1e-3);
       return {
         q: `Vidējo viļņu radio jānoskaņo uz ${f} kHz. Spoles induktivitāte ${sk(L)} mH. Kādai jābūt kondensatora kapacitātei nanofarados?`,
-        a: `C = ${sk((1 / (4 * Math.PI ** 2 * (f * 1e3) ** 2 * L * 1e-3)) * 1e9)} nF`,
+        a: `C = ${sk(C * 1e9)} nF`,
+        risin: [
+          'Uztvērējs noskaņots, ja kontūra pašsvārstību frekvence sakrīt ar radio frekvenci: f = 1 / (2 · π · √(L · C)).',
+          'Abas puses kāpina kvadrātā un izsaka C = 1 / (4 · π² · f² · L).',
+          `SI mērvienībās f = ${sk(f / 1000)}·10⁶ Hz un L = ${sk(L)}·10⁻³ H, tāpēc C = 1 / (4 · π² · (${sk(f / 1000)}·10⁶)² · ${sk(L)}·10⁻³) = ${zin(C)} F`,
+          `1 F ir 10⁹ nF, tāpēc C = ${sk(C * 1e9)} nF`,
+        ],
       };
     },
   ],
   [
     '12.3',
     () => {
-      const a = r(20, 70, 5);
+      const a = r(20, 70, 5),
+        sinB = Math.sin((a * Math.PI) / 180) / 1.33;
       return {
         q: `Saules stars krīt uz ezera virsmas ${a}° leņķī pret perpendikulu. Kādā leņķī tas virzās ūdenī? (n = 1,33)`,
-        a: `β = ${sk((Math.asin(Math.sin((a * Math.PI) / 180) / 1.33) * 180) / Math.PI)} °`,
+        a: `β = ${sk((Math.asin(sinB) * 180) / Math.PI)} °`,
+        risin: [
+          'Pēc laušanas likuma sin α / sin β = n, tātad sin β = sin α / n. Ūdens ir optiski blīvāks par gaisu, tāpēc β jāiznāk mazākam par α.',
+          `sin β = sin(${a}°) / 1,33 = ${sk(sinB, 4)}`,
+          `β = arcsin(${sk(sinB, 4)}) = ${sk((Math.asin(sinB) * 180) / Math.PI)}°`,
+        ],
       };
     },
   ],
@@ -1017,6 +1189,12 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Cik pikosekundēs gaisma izies cauri ${d} cm biezai stikla plāksnei (n = 1,5)?`,
         a: `t = ${sk((((d / 100) * 1.5) / 3e8) * 1e12)} ps`,
+        risin: [
+          'Stiklā gaisma ir n reizes lēnāka nekā vakuumā: v = c / n = 3·10⁸ / 1,5 = 2·10⁸ m/s',
+          `Biezums metros: d = ${d} / 100 = ${sk(d / 100)} m`,
+          `t = d / v = ${sk(d / 100)} / (2·10⁸) = ${zin(((d / 100) * 1.5) / 3e8)} s`,
+          `1 s ir 10¹² ps, tāpēc t = ${sk((((d / 100) * 1.5) / 3e8) * 1e12)} ps`,
+        ],
       };
     },
   ],
@@ -1029,6 +1207,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Projektora lēcas fokusa attālums ${F} cm, slaids atrodas ${sk(d)} cm no lēcas. Cik reizes uz ekrāna attēls lielāks par slaidu?`,
         a: `${sk(f / d)} reizes`,
+        risin: [
+          'Attēla attālumu f atrod no lēcas formulas 1 / F = 1 / d + 1 / f, no kuras f = F · d / (d − F).',
+          `f = ${F} · ${sk(d)} / (${sk(d)} − ${F}) = ${sk(f, 4)} cm`,
+          `Attēls ir tik reižu lielāks, cik reižu tas ir tālāk no lēcas nekā slaids: f / d = ${sk(f, 4)} / ${sk(d)} = ${sk(f / d)} reizes`,
+        ],
       };
     },
   ],
@@ -1037,10 +1220,18 @@ export const SABLONI: Sablons[] = [
     () => {
       const I = r(100, 600, 50),
         h = r(10, 20) / 10,
-        d = r(5, 15) / 10;
+        d = r(5, 15) / 10,
+        rl = Math.hypot(h, d);
       return {
         q: `Lampa (${I} cd) karājas ${sk(h)} m virs galda. Kāds apgaismojums ir tieši zem lampas un ${sk(d)} m sāņus no šīs vietas?`,
-        a: `E = ${sk(I / (h * h))} lx; ${sk((I * h) / (h * h + d * d) ** 1.5)} lx`,
+        a: `E = ${sk(I / (h * h))} lx; ${sk((I * h) / rl ** 3)} lx`,
+        risin: [
+          `Tieši zem lampas gaisma krīt perpendikulāri: E = I / h² = ${I} / ${sk(h)}² = ${sk(I / (h * h))} lx`,
+          'Sāņus attālums r līdz lampai ir lielāks un gaisma krīt slīpi, tāpēc E = I · cos α / r², kur cos α = h / r.',
+          `Pēc Pitagora teorēmas: r = √(h² + d²) = √(${sk(h)}² + ${sk(d)}²) = ${sk(rl, 4)} m`,
+          `cos α = ${sk(h)} / ${sk(rl, 4)} = ${sk(h / rl, 4)}`,
+          `Sāņus: E = ${I} · ${sk(h / rl, 4)} / ${sk(rl, 4)}² = ${sk((I * h) / rl ** 3)} lx`,
+        ],
       };
     },
   ],
@@ -1051,6 +1242,10 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Pulksteņmeistara lupas fokusa attālums ir ${F} cm. Cik reizes tā palielina, ja labākās redzes attālums 25 cm?`,
         a: `Γ = ${sk(25 / F)}`,
+        risin: [
+          'Bez lupas sīkumus vislabāk redz no d₀ = 25 cm, bet ar lupu priekšmetu var novietot tās fokusa attālumā F, daudz tuvāk acij. Tāpēc to redz lielākā leņķī: Γ = d₀ / F.',
+          `Abi attālumi jau ir centimetros: Γ = 25 / ${F} = ${sk(25 / F)} (reizes, bez mērvienības)`,
+        ],
       };
     },
   ],
@@ -1061,6 +1256,11 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Rentgenlampā elektronus paātrina ar ${U} kV spriegumu. Kāds ir īsākais rentgenstarojuma viļņa garums pikometros?`,
         a: `λ = ${sk(1240 / U)} pm`,
+        risin: [
+          'Visīsākais vilnis rodas, kad elektrons visu savu enerģiju e · U atdod vienam fotonam: e · U = h · c / λ, tātad λ = h · c / (e · U).',
+          `Ar ${U} kV spriegumu paātrināta elektrona enerģija ir ${U} keV.`,
+          `1240 ir h · c vērtība, izteikta eV·nm jeb keV·pm, tāpēc rezultāts uzreiz ir pikometros: λ = 1240 / ${U} = ${sk(1240 / U)} pm`,
+        ],
       };
     },
   ],
@@ -1068,20 +1268,34 @@ export const SABLONI: Sablons[] = [
     '12.7',
     () => {
       const b = r(1, 3),
-        a = b + r(1, 3);
+        a = b + r(1, 3),
+        E = 13.6 * (1 / (b * b) - 1 / (a * a));
       return {
         q: `Ūdeņraža atomā elektrons pāriet no ${a}. līmeņa uz ${b}. līmeni. Kāds ir izstarotā fotona viļņa garums nanometros?`,
-        a: `λ = ${sk(1240 / (13.6 * (1 / (b * b) - 1 / (a * a))))} nm`,
+        a: `λ = ${sk(1240 / E)} nm`,
+        risin: [
+          'Ūdeņraža n-tā līmeņa enerģija ir −13,6 / n² elektronvolti. Pārejot uz zemāku līmeni, atoms enerģiju starpību izstaro kā vienu fotonu.',
+          `Fotona enerģija: E = 13,6 · (1 / ${b}² − 1 / ${a}²) = ${sk(E, 4)} eV`,
+          `No E = h · c / λ izsaka λ = h · c / E. 1240 ir h · c vērtība, izteikta eV·nm: λ = 1240 / ${sk(E, 4)} = ${sk(1240 / E)} nm`,
+        ],
       };
     },
   ],
   [
     '12.7',
     () => {
-      const U = r(10, 500, 10);
+      const U = r(10, 500, 10),
+        p = Math.sqrt(2 * 9.11e-31 * 1.6e-19 * U);
       return {
         q: `Elektronu mikroskopā elektronus paātrina ar ${U} V spriegumu. Kāds ir elektronu de Brojī viļņa garums nanometros? (h = 6,63·10⁻³⁴ J·s, m = 9,11·10⁻³¹ kg)`,
-        a: `λ = ${sk((6.63e-34 / Math.sqrt(2 * 9.11e-31 * 1.6e-19 * U)) * 1e9)} nm`,
+        a: `λ = ${sk((6.63e-34 / p) * 1e9)} nm`,
+        risin: [
+          'Kustīgam elektronam piemīt viļņa īpašības, un tā viļņa garums ir λ = h / p, kur p ir impulss.',
+          'Impulsu nosaka enerģija, ko elektrons (lādiņš e = 1,6·10⁻¹⁹ C) iegūst elektriskajā laukā: e · U = p² / (2 · m), tātad p = √(2 · m · e · U).',
+          `p = √(2 · 9,11·10⁻³¹ · 1,6·10⁻¹⁹ · ${U}) = ${sk(p * 1e24, 4)}·10⁻²⁴ kg·m/s`,
+          `λ = 6,63·10⁻³⁴ / (${sk(p * 1e24, 4)}·10⁻²⁴) = ${zin(6.63e-34 / p)} m`,
+          `1 m ir 10⁹ nm, tāpēc λ = ${sk((6.63e-34 / p) * 1e9)} nm`,
+        ],
       };
     },
   ],
@@ -1093,16 +1307,28 @@ export const SABLONI: Sablons[] = [
       return {
         q: `Pussabrukšanas periods ir ${T} stundas. Pēc cik stundām paliks ${sk(100 / 2 ** k)}% no sākotnējā kodolu skaita?`,
         a: `t = ${T * k} h`,
+        risin: [
+          'Katrā pussabrukšanas periodā kodolu skaits samazinās uz pusi, tāpēc pēc n periodiem paliek 100 / 2ⁿ procenti.',
+          `Dala ar 2, līdz iegūst vajadzīgo: 100 / 2${sup(k)} = ${sk(100 / 2 ** k)}%, tātad pagājuši n = ${k} periodi.`,
+          `t = n · T = ${k} · ${T} = ${T * k} h`,
+        ],
       };
     },
   ],
   [
     '12.8',
     () => {
-      const m = r(1, 10);
+      const m = r(1, 10),
+        N = (m / 235) * 6.02e23;
       return {
         q: `Vienā urāna-235 kodola dalīšanās reizē izdalās ap 200 MeV. Cik džoulu izdalās, sašķeļot ${m} g urāna-235? (N_A = 6,02·10²³, 1 MeV = 1,6·10⁻¹³ J)`,
-        a: `E = ${zin((m / 235) * 6.02e23 * 200 * 1.6e-13)} J`,
+        a: `E = ${zin(N * 200 * 1.6e-13)} J`,
+        risin: [
+          'Kopējā enerģija ir kodolu skaits, reizināts ar vienā dalīšanās reizē izdalīto enerģiju. Kodolu skaits ir N = m / M · N_A, kur urāna-235 molmasa M = 235 g/mol.',
+          `N = ${m} / 235 · 6,02·10²³ = ${sk(N / 1e21, 4)}·10²¹`,
+          'Viena kodola enerģija džoulos: E₁ = 200 · 1,6·10⁻¹³ = 3,2·10⁻¹¹ J',
+          `E = N · E₁ = ${sk(N / 1e21, 4)}·10²¹ · 3,2·10⁻¹¹ = ${zin(N * 200 * 1.6e-13)} J`,
+        ],
       };
     },
   ],
