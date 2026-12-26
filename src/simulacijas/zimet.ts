@@ -1,5 +1,5 @@
 import { fmt } from '../core/store';
-import type { Palette } from '../types';
+import type { CleanupFn, Palette } from '../types';
 
 export const PI = Math.PI;
 
@@ -76,6 +76,13 @@ export function likne(ctx: CanvasRenderingContext2D, pts: [number, number][], co
   ctx.beginPath();
   pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   ctx.stroke();
+}
+
+/** Izsauc maina, kad elements ienāk ekrānā vai to atstāj; atgriež novērošanas beigšanu. */
+export function redzamiba(el: Element, maina: (redzams: boolean) => void): CleanupFn {
+  const io = new IntersectionObserver((e) => maina(e.at(-1)!.isIntersecting));
+  io.observe(el);
+  return () => io.disconnect();
 }
 
 /** Atkārtojams "nejaušs" skaitlis 0…1 pēc indeksa (daļiņu izkaisīšanai bez lēkāšanas). */

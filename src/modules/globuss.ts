@@ -68,6 +68,7 @@ export function globuss(kaste: HTMLElement): { uz: (platums: number, garums: num
     ctx.restore();
   };
   const kadrs = (t: number) => {
+    if (!cels && t - pirms < 30) return (raf = requestAnimationFrame(kadrs)); // fonā pietiek ar 30 kadriem sekundē
     const dt = Math.min(50, t - (pirms || t));
     pirms = t;
     raf = 0;

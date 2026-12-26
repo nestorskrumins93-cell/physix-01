@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { redzamiba } from '../simulacijas/zimet';
 
 // Pieejamie ķēdes moduļu veidi
 export type ModulaTips =
@@ -519,6 +520,9 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
     let animacijaId = 0;
     let ieprieksejaisLaiks = performance.now();
     let uzkrats = 0;
+    let tekstiLaiks = 0;
+    let redzams = true;
+    let uzzimets: object | null = null; // pauzē zīmē tikai tad, ja kaut kas mainīts
     const H = 0.002;
     let platums = 640;
     let augstums = 460;
@@ -533,9 +537,11 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       audekls.height = Math.round(augstums * dpr);
       audekls.style.height = `${augstums}px`;
       konteksts.setTransform(dpr, 0, 0, dpr, 0, 0);
+      uzzimets = null;
     };
     pielagotIzmeru();
     window.addEventListener('resize', pielagotIzmeru);
+    const beigtVerot = redzamiba(audekls, (r) => (redzams = r));
 
     const zimetModuli = (m: KedesModulis, strava: number, irIzvelets: boolean, rezimsTagad: Rezims, U0: number) => {
       konteksts.save();
@@ -746,6 +752,7 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
     };
 
     const kadrs = (tagad: number) => {
+      animacijaId = requestAnimationFrame(kadrs);
       const dt = Math.min(0.05, Math.max(0, (tagad - ieprieksejaisLaiks) / 1000));
       ieprieksejaisLaiks = tagad;
 
@@ -780,12 +787,20 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
       const jauda = aktModuli.reduce((s, m) => s + (m.tips === 'rezistors' || m.tips === 'spuldze' ? (st.strav[m.id] || 0) ** 2 * m.vertiba : 0), 0);
       const maksI = st.vesture.reduce((s, p) => Math.max(s, Math.abs(p.i)), 0);
       const Z = aktRez === 'dc' ? (Math.abs(kopStrava) > 1e-4 ? U0 / Math.abs(kopStrava) : Infinity) : maksI > 1e-4 ? U0 / maksI : Infinity;
-      if (laiksTxtRef.current) laiksTxtRef.current.textContent = `${st.laiks.toFixed(2)} s`;
-      if (spriegumsTxtRef.current) spriegumsTxtRef.current.textContent = `${st.avotaU.toFixed(1)} V`;
-      if (stravaTxtRef.current) stravaTxtRef.current.textContent = `${kopStrava.toFixed(2)} A`;
-      if (jaudaTxtRef.current) jaudaTxtRef.current.textContent = `${jauda.toFixed(1)} W`;
-      if (impedanceTxtRef.current) impedanceTxtRef.current.textContent = isFinite(Z) ? `${Z.toFixed(2)} Ω` : '∞ Ω';
+      if (tagad - tekstiLaiks > 100) {
+        tekstiLaiks = tagad;
+        const raksti = (ref: { current: HTMLSpanElement | null }, t: string) => {
+          if (ref.current && ref.current.textContent !== t) ref.current.textContent = t;
+        };
+        raksti(laiksTxtRef, `${st.laiks.toFixed(2)} s`);
+        raksti(spriegumsTxtRef, `${st.avotaU.toFixed(1)} V`);
+        raksti(stravaTxtRef, `${kopStrava.toFixed(2)} A`);
+        raksti(jaudaTxtRef, `${jauda.toFixed(1)} W`);
+        raksti(impedanceTxtRef, isFinite(Z) ? `${Z.toFixed(2)} Ω` : '∞ Ω');
+      }
 
+      if (!redzams || (!aktiva && uzzimets === parametriRef.current)) return;
+      uzzimets = parametriRef.current;
       konteksts.clearRect(0, 0, platums, augstums);
       const s = merogsRef.current;
       const siaurs = platums < 480;
@@ -903,14 +918,13 @@ export default function MainstravaSim({ sakumaRezims = 'ac' }: { sakumaRezims?: 
         linija('#38bdf8', (p) => p.u / maksU);
         linija('#fb923c', (p) => p.i / skala);
       }
-
-      animacijaId = requestAnimationFrame(kadrs);
     };
 
     animacijaId = requestAnimationFrame(kadrs);
     return () => {
       cancelAnimationFrame(animacijaId);
       window.removeEventListener('resize', pielagotIzmeru);
+      beigtVerot();
     };
   }, []);
 

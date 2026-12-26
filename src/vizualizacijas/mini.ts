@@ -1,4 +1,5 @@
 import { esc, getPalette, velak } from '../core/store';
+import { redzamiba } from '../simulacijas/zimet';
 import type { CleanupFn, SimDef } from '../types';
 
 // Kompakta vizualizācija nodarbības solim: zīmējums, daži regulatori un rezultāti vienā rindā.
@@ -37,14 +38,18 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
   let st = sim.reset(p);
   let W = 600,
     raf = 0,
+    redzams = true,
     bija = '',
+    lasits = 0,
     last = performance.now();
 
   const zimet = () => {
     ctx.clearRect(0, 0, W, H);
     sim.draw(ctx, W, H, p, st, getPalette());
+  };
+  const lasit = () => {
     const r = sim.read(p, st).map(([k, v]) => `<span>${esc(k)}: <b>${esc(v)}</b></span>`);
-    if (r.join() === bija) return; // zīmē katru kadru, bet lapu maina tikai, ja mainās skaitļi
+    if (r.join() === bija) return;
     bija = r.join();
     galv.innerHTML = r.slice(0, 2).join('');
     read.innerHTML = r.slice(2).join('');
@@ -53,17 +58,24 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
     sim.step(st, p, Math.min(0.05, Math.max(0, (t - last) / 1000))); // kadra laiks var būt agrāks par performance.now()
     last = t;
     zimet();
-    raf = sim.isStatic || sim.isIdle?.(st, p) ? 0 : requestAnimationFrame(cikls);
+    raf = sim.isIdle?.(st, p) || !redzams ? 0 : requestAnimationFrame(cikls);
+    // zīmē katru kadru, bet skaitļus lapā maina 10 reizes sekundē un apstājoties
+    if (raf && t - lasits < 100) return;
+    lasits = t;
+    lasit();
+  };
+  const turpinat = () => {
+    last = performance.now();
+    if (!sim.isStatic) raf ||= requestAnimationFrame(cikls);
   };
   const sakt = () => {
-    cancelAnimationFrame(raf);
     st = sim.reset(p);
-    last = performance.now();
     sim.params.forEach((q) => {
       if (q.type !== 'select') box.querySelector(`[data-r="${q.id}"]`)!.textContent = `${String(p[q.id]).replace('.', ',')}${q.unit ? ' ' + q.unit : ''}`;
     });
     zimet();
-    if (!sim.isStatic) raf = requestAnimationFrame(cikls);
+    lasit();
+    turpinat();
   };
   const fit = () => {
     W = cv.parentElement?.clientWidth || 600;
@@ -85,11 +97,16 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
   });
   const ro = new ResizeObserver(fit);
   ro.observe(box);
+  const beigtVerot = redzamiba(box, (r) => {
+    redzams = r;
+    if (r && !sim.isIdle?.(st, p)) turpinat();
+  });
   fit();
   sakt();
   return () => {
     cancelAnimationFrame(raf);
     ro.disconnect();
+    beigtVerot();
   };
 }
 
