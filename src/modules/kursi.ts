@@ -46,7 +46,7 @@ export const nodarbibas = async (id: string) => sadali(await faili[`../kursi/${i
 
 export const bibliotekas = () => Promise.all([import('katex'), import('marked'), import('katex/dist/katex.min.css')]);
 
-// Markdown -> HTML; $$...$$ ar KaTeX; atbildes iekavās (ar punktu beigās) paslēptas
+// Markdown -> HTML; $$...$$ ar KaTeX; atbildes iekavās (ar punktu beigās) paslēptas, arī "(J/(mol·K).)"
 export async function html(md: string, atbildes = true): Promise<string> {
   const [{ default: katex }, { marked }] = await bibliotekas();
   const formulas: string[] = [];
@@ -56,7 +56,7 @@ export async function html(md: string, atbildes = true): Promise<string> {
   });
   let h = marked.parse(md) as string;
   h = h.replace(/<p>@@F(\d+)@@<\/p>|@@F(\d+)@@/g, (_, a, b) => `<div class="formula-blk">${formulas[+(a ?? b)]}</div>`);
-  if (atbildes) h = h.replace(/\(([^()<>]{1,200}\.)\)/g, '<span class="atb">($1)</span>');
+  if (atbildes) h = h.replace(/\(((?:[^()<>]|\([^()<>]*\)){1,200}\.)\)/g, '<span class="atb">($1)</span>');
   else h = h.replace(/^<p>.*?<\/p>/, (p) => p.replace(/ · /g, '<i class="sep"></i>'));
   // PhET saite -> poga, kas atver simulāciju turpat lapā
   h = h.replace(
