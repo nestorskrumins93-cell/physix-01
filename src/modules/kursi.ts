@@ -718,7 +718,7 @@ function saraksts(root: HTMLElement): void {
             .map(
               ([id, , nos, n, joma, turpina]) =>
                 `<a href="/kurss/${id}" data-j="${joma}" data-meklet="${esc(`${id} ${nos} ${kl} ${JOMAS[joma][0]}`)}"><span class="orbita" style="--d:${66 + n * 3.5}px"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"/><circle class="gaita" cx="50" cy="50" r="48" pathLength="100" stroke-dasharray="${(cikPabeigts(id) / n) * 100} 100"/></svg>` +
-                `${planeta(id, 66 + n * 3.5)}${kronis(id) ? `<i class="kronis">${icon('crown', 26)}</i>` : ''}</span>` +
+                `<span>${planeta(id, 66 + n * 3.5)}</span>${kronis(id) ? `<i class="kronis">${icon('crown', 26)}</i>` : ''}</span>` +
                 `<b>${id} ${esc(nos)}</b>${turpina ? `<em>2. daļa, turpina ${turpina}</em>` : ''}<small>${icon('star', 13)} ${temataZvaigznes(id, n)} no ${n * 3}</small></a>`,
             )
             .join('') +
