@@ -8,8 +8,8 @@ import { BOSA_PROC, kronet, kronis, planeta, reakcija, skan } from './spele';
 import { risinajums, uzdevums as jaunsUzdevums } from './trenins';
 import { genereti, type Uzd } from './uzdevumi';
 
-/** gen ir tikai ģenerētajiem aprēķinu uzdevumiem */
-type Jaut = Uzd & { gen?: () => Uzd };
+/** risin un gen ir tikai ģenerētajiem aprēķinu uzdevumiem */
+type Jaut = { q: string; a: string } & Partial<Uzd & { gen: () => Uzd }>;
 
 const VARDS = /(?:^|[\s,;(])([A-Za-zĀ-žΑ-ωℰ][A-Za-zĀ-žΑ-ω₀-₉ᵢ0-9_]*)\s*[=≈]\s*[-−\d]/g;
 // "uzdevums: R = 25 Ω, I = 0,4 A" -> "uzdevums. Atrodi: R, I."
@@ -206,7 +206,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
     el.querySelector('#eks-rez')!.scrollIntoView({ behavior: 'smooth' });
   };
   let paraugs = true; // bez Pro katrā mēģinājumā viens risinājums ir bez maksas
-  const palidziba = (li: HTMLElement, u: Uzd, gen: () => Uzd) => {
+  const palidziba = (li: HTMLElement, risin: string[], gen: () => Uzd) => {
     const p = document.createElement('div');
     p.innerHTML =
       `<div class="jaut-pogas"><button type="button" class="btn sm">Rādīt risinājumu${isPro() ? '' : paraugs ? ' <span class="tag good paraugs">1 paraugs bez maksas</span>' : PRO}</button>` +
@@ -220,7 +220,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
     ris.onclick = () => {
       if (isPro() || paraugs) {
         ris.remove();
-        risVieta.innerHTML = risinajums(u);
+        risVieta.innerHTML = risinajums(risin);
         if (!isPro()) {
           paraugs = false;
           el.querySelectorAll('.paraugs').forEach((z) => (z.outerHTML = PRO));
@@ -240,7 +240,7 @@ async function eksamens(root: HTMLElement, nr: string, kas: string): Promise<voi
     const li = e.target as HTMLElement;
     reakcija(li);
     const x = izlase[[...li.parentElement!.children].indexOf(li)];
-    if (x.gen) palidziba(li, x, x.gen);
+    if (x.risin && x.gen) palidziba(li, x.risin, x.gen);
     atjaunot();
   });
   atjaunot();

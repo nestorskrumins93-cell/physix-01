@@ -40,7 +40,7 @@ const sakums = process.argv[2] ?? '';
 SABLONI.forEach(([temats, gen], nr) => {
   if (!temats.startsWith(sakums)) return;
   for (let i = 0; i < 300; i++) {
-    const { q, a, risin = [] } = gen();
+    const { q, a, risin } = gen();
     const slikti = (k: string) => kludas.add(`#${nr} ${temats} "${q.slice(0, 40)}…": ${k}`);
     if (risin.length < 2) return slikti('vajag vismaz 2 soļus');
     let aprekini = 0;

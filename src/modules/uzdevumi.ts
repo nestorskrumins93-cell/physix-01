@@ -5,7 +5,7 @@ import { KURSI } from '../data/kursi-saraksts';
 import { sup } from '../simulacijas/zimet';
 
 /** risin – risinājuma soļi ar šī uzdevuma skaitļiem; noteikumus pārbauda uzdevumi.check.ts */
-export type Uzd = { q: string; a: string; risin?: string[] };
+export type Uzd = { q: string; a: string; risin: string[] };
 type Sablons = [temats: string, gen: () => Uzd];
 
 const r = (no: number, lidz: number, solis = 1) => no + Math.floor(Math.random() * (Math.round((lidz - no) / solis) + 1)) * solis;
@@ -42,16 +42,17 @@ export const SABLONI: Sablons[] = [
   [
     '8.1',
     () => {
-      const m = r(150, 400, 10),
+      const V = r(10, 30, 2),
+        m = Math.round((V * r(70, 90)) / 10), // blīvums kā tēraudam vai misiņam
         v1 = r(40, 60, 2),
-        v2 = v1 + r(10, 30, 2);
+        v2 = v1 + V;
       return {
         q: `Mērcilindrā bija ${v1} mL ūdens. Iegremdējot ${m} g smagu metāla atslēgu, līmenis pakāpās līdz ${v2} mL. Kāds ir metāla blīvums g/cm³?`,
-        a: `ρ = ${sk(m / (v2 - v1))} g/cm³`,
+        a: `ρ = ${sk(m / V)} g/cm³`,
         risin: [
           'Iegremdēta atslēga izspiež tik daudz ūdens, cik liels ir tās tilpums. Tāpēc atslēgas tilpums ir abu līmeņu starpība.',
-          `V = ${v2} − ${v1} = ${v2 - v1} mL = ${v2 - v1} cm³`,
-          `Blīvums ir masa, dalīta ar tilpumu: ρ = m / V = ${m} / ${v2 - v1} ≈ ${sk(m / (v2 - v1))} g/cm³`,
+          `V = ${v2} − ${v1} = ${V} mL = ${V} cm³`,
+          `Blīvums ir masa, dalīta ar tilpumu: ρ = m / V = ${m} / ${V} ≈ ${sk(m / V)} g/cm³`,
         ],
       };
     },
@@ -108,7 +109,7 @@ export const SABLONI: Sablons[] = [
     () => {
       const D = -r(1, 5) / 2;
       return {
-        q: `Brillēm uzrakstīts ${sk(D)} dioptrijas. Kāds ir lēcas fokusa attālums centimetros un kāda redzes problēma tiek labota?`,
+        q: `Briļļu lēcas optiskais stiprums ir ${sk(D).replace('-', '−')} D (dioptrijas). Kāds ir lēcas fokusa attālums centimetros un kāda redzes problēma tiek labota?`,
         a: `F = ${sk(100 / D)} cm; tuvredzība`,
         risin: [
           'Dioptrijās norāda lēcas optisko stiprumu D = 1 / F, kur F ir metros. Tāpēc F = 1 / D.',
@@ -269,7 +270,7 @@ export const SABLONI: Sablons[] = [
         S = r(5, 25, 5) / 10,
         I = r(2, 10);
       return {
-        q: `Pagarinātājs ir ${l} m garš vara vads ar ${sk(S)} mm² šķērsgriezumu (ρ = 0,017 Ω·mm²/m). Cik voltu "pazūd" vadā, ja caur to plūst ${I} A?`,
+        q: `Vara vads ir ${l} m garš, tā šķērsgriezums ir ${sk(S)} mm² (ρ = 0,017 Ω·mm²/m). Cik voltu "pazūd" vadā, ja caur to plūst ${I} A?`,
         a: `U = ${sk((I * 0.017 * l) / S)} V`,
         risin: [
           'Arī vadam ir pretestība: R = ρ · l / S. Tāpēc daļa sprieguma paliek uz vada, un to atrod pēc Oma likuma: U = I · R.',
@@ -320,7 +321,7 @@ export const SABLONI: Sablons[] = [
     '9.4',
     () => {
       const U2 = r(5, 24),
-        N1 = r(10, 30) * 100;
+        N1 = 230 * r(5, 13); // lai vijumu skaits būtu vesels
       return {
         q: `Telefona lādētājā transformators pārveido 230 V uz ${U2} V. Primārajā tinumā ir ${N1} vijumi. Cik vijumu ir sekundārajā tinumā?`,
         a: `N = ${sk((N1 * U2) / 230)}`,
@@ -390,10 +391,10 @@ export const SABLONI: Sablons[] = [
     '10.1',
     () => {
       const t1 = r(0, 15),
-        p1 = r(200, 250, 5),
+        p1 = r(300, 350, 5),
         t2 = r(35, 60);
       return {
-        q: `No rīta pie ${t1} °C auto riepā spiediens ir ${p1} kPa. Saulē riepa uzsilst līdz ${t2} °C (tilpums gandrīz nemainās). Kāds kļūst spiediens?`,
+        q: `No rīta pie ${t1} °C auto riepā absolūtais spiediens ir ${p1} kPa. Saulē riepa uzsilst līdz ${t2} °C (tilpums gandrīz nemainās). Kāds kļūst absolūtais spiediens?`,
         a: `p = ${sk((p1 * (t2 + 273)) / (t1 + 273))} kPa`,
         risin: [
           'Riepas tilpums nemainās, tāpēc spiediens ir proporcionāls absolūtajai temperatūrai: p₁ / T₁ = p₂ / T₂. Temperatūrai jābūt kelvinos.',
@@ -583,7 +584,7 @@ export const SABLONI: Sablons[] = [
   [
     '11.2',
     () => {
-      const v = r(8, 25);
+      const v = r(4, 10);
       return {
         q: `Basketbolists izmet bumbu vertikāli augšup ar ${v} m/s. Cik augstu virs izmešanas vietas tā pacelsies un pēc cik sekundēm atgriezīsies?`,
         a: `h = ${sk((v * v) / (2 * G))} m; t = ${sk((2 * v) / G)} s`,
@@ -619,7 +620,7 @@ export const SABLONI: Sablons[] = [
     () => {
       const m = r(20, 60, 5),
         F = r(150, 300, 10),
-        mu = r(2, 4) / 10,
+        mu = r(1, 2) / 10, // berze vienmēr mazāka par vilkšanas spēku
         Fb = mu * m * G;
       return {
         q: `Kasti ar masu ${m} kg velk pa grīdu horizontāli ar ${F} N spēku; berzes koeficients ${sk(mu)}. Ar kādu paātrinājumu kaste kustas?`,
@@ -652,7 +653,7 @@ export const SABLONI: Sablons[] = [
   [
     '11.4',
     () => {
-      const M = r(2, 8) / 2,
+      const M = r(3, 8) / 2,
         R = r(3, 6) / 2;
       return {
         q: `Planētas masa ir ${sk(M)} reizes lielāka par Zemes masu, rādiuss – ${sk(R)} reizes lielāks. Kāds tur ir brīvās krišanas paātrinājums?`,
@@ -809,16 +810,6 @@ export const SABLONI: Sablons[] = [
       const lam = r(20, 45, 1) * 10,
         A = [2.3, 2.1, 2.0][r(0, 2)];
       const Ek = 1240 / lam - A;
-      if (Ek <= 0.1)
-        return {
-          q: `Uz nātrija virsmu (izejas darbs 2,3 eV) krīt sarkana gaisma ar 650 nm. Vai notiek fotoefekts? Kāda ir fotona enerģija eV?`,
-          a: `nē; E = 1,91 eV`,
-          risin: [
-            'Elektronu izsit viens fotons, tāpēc tā enerģijai E = h · c / λ jābūt vismaz tikpat lielai kā izejas darbam.',
-            '1240 ir h · c vērtība, izteikta eV·nm, tāpēc λ var likt nanometros: E = 1240 / 650 = 1,91 eV',
-            'Fotoefekts nenotiek (nē), jo fotona enerģija ir mazāka par izejas darbu 2,3 eV. Spilgtāka gaisma nelīdzētu: fotonu būtu vairāk, bet katram enerģija paliktu E = 1,91 eV',
-          ],
-        };
       return {
         q: `Uz metāla ar izejas darbu ${sk(A)} eV krīt ${lam} nm gaisma. Kāda ir izsisto elektronu maksimālā kinētiskā enerģija eV?`,
         a: `E = ${sk(Ek)} eV`,
@@ -852,7 +843,7 @@ export const SABLONI: Sablons[] = [
     () => {
       const T = r(5, 30),
         k = r(2, 5),
-        N0 = r(1, 9) * 1000;
+        N0 = r(1, 9) * 1600; // dalās ar 2⁵
       return {
         q: `Paraugā sākumā ir ${N0} radioaktīvu kodolu, pussabrukšanas periods ${T} dienas. Cik kodolu nebūs sabrukuši pēc ${T * k} dienām?`,
         a: `N = ${sk(N0 / 2 ** k)}`,
@@ -955,7 +946,7 @@ export const SABLONI: Sablons[] = [
     '9.2',
     () => {
       const q = r(30, 300, 10),
-        t = r(1, 5);
+        t = r(2, 5);
       return {
         q: `Caur lukturīša spuldzi ${t} minūtēs izplūst ${q} C lādiņš. Cik elektronu sekundē iziet caur spuldzi? (e = 1,6·10⁻¹⁹ C)`,
         a: `N = ${zin(q / (60 * t) / 1.6e-19)}`,
@@ -971,11 +962,11 @@ export const SABLONI: Sablons[] = [
   [
     '9.3',
     () => {
-      const P1 = r(18, 22) * 100,
+      const P1 = r(10, 22) * 100,
         P2 = r(8, 12) * 100;
       const I = (P1 + P2) / 230;
       return {
-        q: `Virtuvē no vienas 10 A drošinātāja ķēdes vienlaikus ieslēdz tējkannu (${P1} W) un mikroviļņu krāsni (${P2} W). Kāda ir kopējā strāva un vai drošinātājs to izturēs?`,
+        q: `Virtuvē (230 V) no vienas 10 A drošinātāja ķēdes vienlaikus ieslēdz tējkannu (${P1} W) un mikroviļņu krāsni (${P2} W). Kāda ir kopējā strāva un vai drošinātājs to izturēs?`,
         a: `I = ${sk(I)} A; ${I > 10 ? 'nē' : 'jā'}`,
         risin: [
           'Ierīces ieslēgtas paralēli 230 V tīklā, tāpēc to jaudas saskaitās. Kopējo strāvu atrod no P = U · I, tāpēc I = P / U.',
@@ -1019,7 +1010,7 @@ export const SABLONI: Sablons[] = [
   [
     '9.6',
     () => {
-      const g = r(4, 600);
+      const g = r(4, 600, 2); // pāra skaitlis: „gadus”, nevis „gadu”
       return {
         q: `Zvaigznes gaisma līdz mums nāk ${g} gadus. Cik kilometru attālumā ir zvaigzne? (gaismas gads ≈ 9,46·10¹² km)`,
         a: `s = ${zin(g * 9.46e12)} km`,
@@ -1067,7 +1058,9 @@ export const SABLONI: Sablons[] = [
   [
     '11.1',
     () => {
-      const x = Array.from({ length: 4 }, () => r(136, 148) / 100);
+      const x = Array.from({ length: 3 }, () => r(136, 148));
+      x.push(136 + ((400 - x[0] - x[1] - x[2]) % 4) + 4 * r(0, 2)); // summa dalās ar 4, lai vidējais nav jānoapaļo
+      x.forEach((v, i) => (x[i] = v / 100));
       const vid = x.reduce((a, b) => a + b, 0) / 4;
       const tal = x.reduce((a, b) => (Math.abs(b - vid) > Math.abs(a - vid) ? b : a));
       const dx = Math.abs(tal - vid);

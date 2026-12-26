@@ -7,7 +7,7 @@ import { isPro, renderPaywallGate } from './paywall';
 import { reakcija } from './spele';
 import { genereti, sakumaTemati, treninaTemati, type Uzd } from './uzdevumi';
 
-export const risinajums = ({ risin = [] }: Uzd): string =>
+export const risinajums = (risin: string[]): string =>
   `<div class="galvenais mt"><b>Risinājums</b><ol>${risin.map((s) => `<li>${esc(s)}</li>`).join('')}</ol></div>`;
 
 /** Uzdevums ar atbildes pārbaudi; pēc atbildes – risinājums un poga, kas paņem nākamo. */
@@ -21,7 +21,7 @@ export function uzdevums(el: HTMLElement, nakamais: () => Uzd, poga: string): vo
   li.addEventListener('atbildets', (e) => {
     e.stopPropagation(); // eksāmens šo atbildi neskaita
     reakcija(li);
-    el.insertAdjacentHTML('beforeend', `${risinajums(u)}<button type="button" class="btn primary">${poga}</button>`);
+    el.insertAdjacentHTML('beforeend', `${risinajums(u.risin)}<button type="button" class="btn primary">${poga}</button>`);
     $<HTMLButtonElement>(':scope > button', el)!.onclick = () => {
       uzdevums(el, nakamais, poga);
       el.focus();
@@ -39,7 +39,7 @@ export const renderTreninsView: ViewFn = (root) => {
     const [u] = genereti(['8.5'], 1);
     root.innerHTML =
       galva('Aprēķinu uzdevumi bez gala: atbildi, pārbaudi un izlasi risinājumu. Sākumā – tavi vājākie eksāmenu temati.') +
-      `<div class="card"><h2>Piemērs: tā izskatās risinājums</h2><p>${esc(u.q)}</p><p>Atbilde: <strong>${esc(u.a)}</strong></p>${risinajums(u)}</div>` +
+      `<div class="card"><h2>Piemērs: tā izskatās risinājums</h2><p>${esc(u.q)}</p><p>Atbilde: <strong>${esc(u.a)}</strong></p>${risinajums(u.risin)}</div>` +
       `<div class="card mt">${renderPaywallGate({
         title: 'Trenējies pirms kontroldarba',
         subtitle: 'Treniņš ir pieejams ar Physix Pro. Eksāmeni ir bez maksas, un katrā vari apskatīt vienu risinājumu.',
