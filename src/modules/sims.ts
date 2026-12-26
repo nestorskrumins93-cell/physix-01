@@ -1,7 +1,7 @@
 import { icon } from '../core/icons';
 import { $, $$, esc, getPalette, mekletajs, meklet, parseNum, sk, store, velak } from '../core/store';
 import { isSimLocked, renderPaywallGate } from './paywall';
-import { arrow, dot, line, text } from '../simulacijas/zimet';
+import { arrow, dot, line, redzamiba, text } from '../simulacijas/zimet';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
 
 const PI = Math.PI;
@@ -694,6 +694,7 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
   let lastRender = 0;
   let last = performance.now();
   let raf = 0;
+  let redzams = true; // vai audekls ir ekrānā; ārpus tā skaitļi mainās, bet nezīmē
   let W = 600;
   const H = 250;
 
@@ -710,6 +711,10 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
 
   const ro = new ResizeObserver(fit);
   ro.observe(cv.parentElement!);
+  const beigtVerot = redzamiba(cv, (r) => {
+    redzams = r;
+    if (r) drawOnce();
+  });
 
   function stateAtTime(params: Record<string, any>, seconds: number) {
     const next = sim.reset(params);
@@ -795,7 +800,7 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
   }
 
   function startLoop(): void {
-    if (raf || !running || sim.isStatic || document.hidden) return;
+    if (raf || !running || sim.isStatic) return;
     last = performance.now();
     raf = requestAnimationFrame(frame);
   }
@@ -820,8 +825,8 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
       lastRender = now;
       renderResults();
     }
-    drawOnce();
-    if (running && !sim.isStatic && !document.hidden && !(sim.isIdle && sim.isIdle(st, p))) {
+    if (redzams) drawOnce();
+    if (running && !sim.isStatic && !(sim.isIdle && sim.isIdle(st, p))) {
       raf = requestAnimationFrame(frame);
     } else if (sim.isIdle && sim.isIdle(st, p)) {
       renderResults();
@@ -876,12 +881,6 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
   // "No sākuma" palaiž simulāciju no jauna ar tiem pašiem kalkulatora lielumiem
   $<HTMLButtonElement>('#rs', box)!.onclick = () => updateFromCalculator();
 
-  const onVis = () => {
-    if (document.hidden) stopLoop();
-    else if (running) startLoop();
-  };
-  document.addEventListener('visibilitychange', onVis);
-
   // Simulācijas, kurām ir pointer(), var vadīt ar peli vai pirkstu tieši uz audekla
   const uzAudekla = (tips: 'down' | 'move' | 'up') => (e: PointerEvent) => {
     const r = cv.getBoundingClientRect();
@@ -909,7 +908,7 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
   return () => {
     stopLoop();
     ro.disconnect();
-    document.removeEventListener('visibilitychange', onVis);
+    beigtVerot();
     window.removeEventListener('fz:theme', drawOnce);
   };
 }
