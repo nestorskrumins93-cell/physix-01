@@ -7,7 +7,7 @@ const SITE_URL = 'https://physixlv.com';
 export function renderTermsView(root: HTMLElement): void {
   root.innerHTML =
     '<div class="page-head"><h1>Lietošanas noteikumi</h1>' +
-    '<p>Spēkā no 2026. gada 4. decembra<i class="sep" aria-hidden="true"></i>Platforma <b>Physix</b> (' + esc(SITE_URL) + ')</p></div>' +
+    '<p>Spēkā no 2026. gada 26. decembra<i class="sep" aria-hidden="true"></i>Platforma <b>Physix</b> (' + esc(SITE_URL) + ')</p></div>' +
     '<div class="card">' +
     '<h2>1. Vispārīgie noteikumi</h2>' +
     '<p>Physix ir tiešsaistes fizikas mācību platforma, kas piedāvā mācību tēmas, interaktīvas simulācijas, testus un risinājumus soli pa solim aprēķinu uzdevumiem. Lietojot platformu vai izveidojot kontu, tu piekrīti šiem noteikumiem.</p>' +
@@ -16,7 +16,7 @@ export function renderTermsView(root: HTMLElement): void {
     '<h2>3. Physix Pro abonements un apmaksa</h2>' +
     '<ul>' +
     '<li><b>Plāni:</b> Mēneša plāns (4,99 €/mēn) un Mācību gada plāns (29,99 €/gadā). Visas cenas norādītas eiro (EUR).</li>' +
-    '<li><b>Apmaksa un iegāde:</b> Abonementa iegāde notiek caur JA Latvia katalogu (<a href="https://jalatvia.lv/katalogs/physix" target="_blank" rel="noopener noreferrer">jalatvia.lv/katalogs/physix</a>). Physix komanda piekļuvi ieslēdz manuāli, kad ir saņēmusi pasūtījumu no JA Latvia, tāpēc tā nav pieejama uzreiz pēc apmaksas. Piekļuvi ieslēdz Physix kontam ar pasūtījumā norādīto e-pastu.</li>' +
+    '<li><b>Apmaksa un iegāde:</b> Abonementa iegāde notiek caur JA Latvia katalogu (<a href="https://jalatvia.lv/katalogs/physix" target="_blank" rel="noopener noreferrer">jalatvia.lv/katalogs/physix</a>). Physix komanda saņem pasūtījumu no JA Latvia un piekļuvi ieslēdz manuāli 3 darba dienu laikā pēc apmaksas. Piekļuvi ieslēdz Physix kontam ar pasūtījumā norādīto e-pastu. Ja pēc 3 darba dienām tā vēl nav ieslēgta, raksti uz <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</li>' +
     '<li><b>Atcelšana:</b> Abonementu vai tā pagarināšanu var atcelt jebkurā brīdī, rakstot uz <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</li>' +
     '</ul>' +
     '<h2>4. Atteikuma tiesības (ES patērētājiem)</h2>' +
@@ -35,7 +35,7 @@ export function renderPrivacyView(root: HTMLElement): void {
     '<p>Kā <b>Physix</b> apstrādā un aizsargā tavus datus saskaņā ar ES Vispārīgo datu aizsardzības regulu (VDAR / GDPR).</p></div>' +
     '<div class="card">' +
     '<h2>1. Datu pārzinis</h2>' +
-    '<p>Datu pārzinis ir platformas <b>Physix</b> (' + esc(SITE_URL) + ') uzturētājs. Saziņai par datu aizsardzību: <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</p>' +
+    '<p>Datu pārzinis ir <b>Nestors Carjovs Krūmiņš</b>, kas uztur platformu <b>Physix</b> (' + esc(SITE_URL) + ') kā skolēnu mācību uzņēmumu (SMU) „Physix”. SMU ir apstiprinājusi JA Latvia: reģistrācijas numurs V20670012026, darbības laiks 26.10.2026.–31.05.2027. Saziņai par datu aizsardzību: <a href="mailto:' + CONTACT_EMAIL + '">' + CONTACT_EMAIL + '</a>.</p>' +
     '<h2>2. Kādus datus mēs apstrādājam</h2>' +
     '<ul>' +
     '<li><b>Bez konta (viesim):</b> Mācību progress, XP, iestatījumi (motīvs, teksta izmērs, pieejamības izvēles) tiek glabāti tikai tavā pārlūkā (<code>localStorage</code>) un netiek sūtīti uz serveri.</li>' +

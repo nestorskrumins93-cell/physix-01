@@ -156,7 +156,7 @@ function renderStartView(root: HTMLElement): CleanupFn {
     '<section class="start-cta-band">' +
     (loggedIn
       ? `<div><h2>Tavs progress: ${prog}% apgūts</h2><p>Pārskati savus rezultātus, dienas uzdevumu un statistiku savā profilā.</p></div><a class="btn primary" href="/profils">Atvērt manu profilu</a>`
-      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visas nodarbības, eksāmeni un ${BEZMAKSAS_SIM} simulācijas ir bez maksas. Physix Pro pievieno risinājumus soli pa solim un treniņu vājākajos tematos. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
+      : `<div><h2>Gatavs sākt savā tempā?</h2><p>Visu ${KURSI.length} tematu nodarbības, eksāmeni un ${BEZMAKSAS_SIM} simulācijas ir bez maksas. Physix Pro pievieno risinājumus soli pa solim un treniņu vājākajos tematos. <a href="/abonements">Kas ietilpst Pro?</a></p></div><a class="btn primary" href="/konts">Pieteikties vai izveidot kontu</a>`) +
     '</section>';
   dienasUzdevums($('#daily', root)!);
   return lidojums(root);
