@@ -1,4 +1,4 @@
-import type { SupabaseClient, User } from '@supabase/supabase-js';
+import type { AuthError, SupabaseClient, User } from '@supabase/supabase-js';
 import { $, esc, iet, setOnSaveHook, store, toast } from '../core/store';
 import type { StoreState } from '../types';
 import { setPaywallAccountState } from './paywall';
@@ -21,6 +21,7 @@ let lietotajs: User | null = null;
 let ielade = false;
 let taimeris: ReturnType<typeof setTimeout> | null = null;
 let jaunaParole = false;
+let tikkoPieteicies = /[?&]code=/.test(location.search); // SIGNED_IN pienāk arī, ielādējot lapu, tāpēc īstu pieteikšanos atzīmē atsevišķi
 let rerouteCb: (() => void) | null = null;
 
 export function isLoggedIn(): boolean {
@@ -109,20 +110,30 @@ function saplust(a: any, b: any): any {
   return a === '' || a == null ? b : a;
 }
 
-/** Progress no citas ierīces (m) klāt šīs ierīces progresam; slēdži un solis paliek no šīs ierīces, dienu sērija – no jaunākās. */
+/** Iestatījumi nav progress: tos neapvieno, bet ņem no vienas puses. */
+const iestatijumi = ({ theme, level, fontScale, highContrast, wideReading, klusums, reduceMotion }: StoreState) => ({
+  theme,
+  level,
+  fontScale,
+  highContrast,
+  wideReading,
+  klusums,
+  reduceMotion,
+});
+
+/** Progress no citas ierīces (m) klāt šīs ierīces progresam; iestatījumi un solis paliek no šīs ierīces, dienu sērija – no jaunākās. */
 function arMakoni(s: StoreState, m: Partial<StoreState>): StoreState {
-  const { klusums, reduceMotion, lastStep } = s;
   const r: StoreState = saplust(s, m);
   const { lastDay, streak } = !m.lastDay || m.lastDay === s.lastDay ? r : m.lastDay > s.lastDay ? (m as StoreState) : s;
-  return { ...r, klusums, reduceMotion, lastStep, lastDay, streak, history: r.history.slice(0, 30) };
+  return { ...r, ...iestatijumi(s), lastStep: s.lastStep, lastDay, streak, history: r.history.slice(0, 30) };
 }
 console.assert(
   JSON.stringify(
     arMakoni(
-      { kursi: ['a'], xp: 5, klusums: false, lastDay: '2', streak: 1, history: [] } as unknown as StoreState,
-      { kursi: ['b'], xp: 9, klusums: true, lastDay: '1', streak: 8 },
+      { kursi: ['a'], xp: 5, klusums: false, highContrast: false, lastDay: '2', streak: 1, history: [] } as unknown as StoreState,
+      { kursi: ['b'], xp: 9, klusums: true, highContrast: true, lastDay: '1', streak: 8 },
     ),
-  ) === '{"kursi":["a","b"],"xp":9,"klusums":false,"lastDay":"2","streak":1,"history":[]}',
+  ) === '{"kursi":["a","b"],"xp":9,"klusums":false,"highContrast":false,"lastDay":"2","streak":1,"history":[]}',
 );
 
 async function sutit(dati?: unknown): Promise<boolean> {
@@ -185,7 +196,10 @@ async function sinhronizet(): Promise<void> {
     return;
   }
   const s = store.get();
-  Object.assign(s, saplust(s, progRes.data ? progRes.data.dati : {}));
+  const m = progRes.data?.dati ?? {};
+  // tikko piesakoties, konta iestatījumi ir svarīgāki par jaunas ierīces noklusējumiem
+  Object.assign(s, saplust(s, m), iestatijumi(tikkoPieteicies ? { ...s, ...m } : s));
+  tikkoPieteicies = false;
   ielade = true;
   store.save();
   rerouteCb?.();
@@ -205,6 +219,7 @@ function wireClient(client: SupabaseClient): void {
     lietotajs = ses ? ses.user : null;
     if (!lietotajs) {
       ielade = false;
+      tikkoPieteicies = !hasStoredSupabaseSession(); // bez interneta sesija paliek krātuvē, un tā nav jauna pieteikšanās
       setPaywallAccountState(null);
     } else {
       setPaywallAccountState({ email: lietotajs.email });
@@ -270,6 +285,21 @@ export function initAccountSyncBackground(): void {
     void loadSupabase();
 }
 
+const KLUDAS: Record<string, string> = {
+  invalid_credentials: 'Nepareizs e-pasts vai parole.',
+  email_not_confirmed: 'E-pasts vēl nav apstiprināts. Atver saiti, ko nosūtījām uz tavu e-pastu.',
+  user_already_exists: 'Konts ar šo e-pastu jau ir. Piesakies vai izvēlies „Aizmirsu paroli”.',
+  email_exists: 'Konts ar šo e-pastu jau ir. Piesakies vai izvēlies „Aizmirsu paroli”.',
+  weak_password: 'Parole ir pārāk vienkārša. Izvēlies garāku un grūtāk uzminamu.',
+  same_password: 'Jaunajai parolei jāatšķiras no vecās.',
+  email_address_invalid: 'Šī e-pasta adrese neder. Pārbaudi, vai tā ierakstīta pareizi.',
+  validation_failed: 'Ieraksti derīgu e-pasta adresi un paroli.',
+  over_request_rate_limit: 'Pārāk daudz mēģinājumu. Pagaidi dažas minūtes un mēģini vēlreiz.',
+  over_email_send_rate_limit: 'Nosūtīts pārāk daudz e-pastu. Pagaidi un mēģini vēlreiz vēlāk.',
+};
+const kludasTeksts = (e: AuthError | null): string =>
+  e ? KLUDAS[e.code ?? ''] || 'Neizdevās. Pārbaudi interneta savienojumu un mēģini vēlreiz.' : '';
+
 export function renderAccountView(root: HTMLElement): void {
   const galva = (n: string) => `<h2 style="margin-bottom:12px">${n}</h2>`;
 
@@ -287,10 +317,11 @@ export function renderAccountView(root: HTMLElement): void {
 
   if (jaunaParole) {
     root.innerHTML =
-      `${galva('Jauna parole')}<div class="card glow"><p class="muted">Ievadi jaunu paroli savam kontam (vismaz 6 simboli).</p>` +
+      `${galva('Jauna parole')}<form class="card glow" novalidate><p class="muted">Ievadi jaunu paroli savam kontam (vismaz 6 simboli).</p>` +
       '<label class="f">Jaunā parole<input type="password" id="jp" autocomplete="new-password" minlength="6"></label>' +
-      '<button class="btn primary mt" id="sg">Saglabāt jauno paroli</button><div id="zin" class="mt"></div></div>';
-    $<HTMLButtonElement>('#sg', root)!.onclick = async () => {
+      '<button class="btn primary mt">Saglabāt jauno paroli</button><div id="zin" class="mt" role="status"></div></form>';
+    $<HTMLFormElement>('form', root)!.onsubmit = async (e) => {
+      e.preventDefault();
       const pw = $<HTMLInputElement>('#jp', root)!.value;
       if (pw.length < 6) {
         $<HTMLElement>('#zin', root)!.innerHTML = '<span class="no">Parolei jābūt vismaz 6 simbolus garai.</span>';
@@ -298,7 +329,7 @@ export function renderAccountView(root: HTMLElement): void {
       }
       const { error } = await sb!.auth.updateUser({ password: pw });
       if (error) {
-        $<HTMLElement>('#zin', root)!.innerHTML = `<span class="no">${esc(error.message)}</span>`;
+        $<HTMLElement>('#zin', root)!.innerHTML = `<span class="no">${kludasTeksts(error)}</span>`;
         return;
       }
       jaunaParole = false;
@@ -330,29 +361,29 @@ export function renderAccountView(root: HTMLElement): void {
   }
 
   root.innerHTML =
-    `${galva('Konts')}<div class="card"><p class="muted">Piesakies, lai progress būtu pieejams visās ierīcēs.</p>` +
+    `${galva('Konts')}<form class="card" novalidate><p class="muted">Piesakies, lai progress būtu pieejams visās ierīcēs.</p>` +
     '<label class="f">E-pasts<input type="email" id="ep" autocomplete="email"></label>' +
     '<label class="f">Parole<input type="password" id="pa" autocomplete="current-password"></label>' +
-    '<div class="row mt"><button class="btn primary" id="pi">Pieteikties</button><button class="btn" id="re">Reģistrēties</button><button class="btn" id="ai">Aizmirsu paroli</button></div>' +
-    '<div id="zin" class="mt"></div>' +
+    '<div class="row mt"><button class="btn primary">Pieteikties</button><button type="button" class="btn" id="re">Reģistrēties</button><button type="button" class="btn" id="ai">Aizmirsu paroli</button></div>' +
+    '<div id="zin" class="mt" role="status"></div>' +
     '<p class="muted" style="font-size:.82rem;margin-top:12px">Izveidojot kontu, tu apliecini, ka tev ir vismaz 13 gadi (vai vecāku piekrišana) un piekrīti <a href="/noteikumi">lietošanas noteikumiem</a> un <a href="/privatums">privātuma politikai</a>.</p>' +
-    '<p class="mt"><a href="/">Turpināt kā viesis</a></p></div>';
+    '<p class="mt"><a href="/">Turpināt kā viesis</a></p></form>';
 
   const dati = () => ({
     email: $<HTMLInputElement>('#ep', root)!.value.trim(),
     password: $<HTMLInputElement>('#pa', root)!.value,
   });
-  const darit = (id: string, f: () => Promise<{ error: { message: string } | null; zinojums: string }>) => {
-    $<HTMLButtonElement>(id, root)!.onclick = async () => {
-      $<HTMLElement>('#zin', root)!.innerHTML = '<span class="muted">Brīdi…</span>';
-      const { error, zinojums } = await f();
-      $<HTMLElement>('#zin', root)!.innerHTML = error
-        ? `<span class="no">${esc(error.message)}</span>`
-        : `<span class="ok">${zinojums}</span>`;
-    };
+  const darit = (id: string, notikums: 'click' | 'submit', f: () => Promise<{ kluda: string; zinojums: string }>) => {
+    $(id, root)!.addEventListener(notikums, async (e) => {
+      e.preventDefault();
+      const zin = $('#zin', root)!;
+      zin.innerHTML = '<span class="muted">Brīdi…</span>';
+      const { kluda, zinojums } = await f();
+      zin.innerHTML = kluda ? `<span class="no">${kluda}</span>` : `<span class="ok">${zinojums}</span>`;
+    });
   };
 
-  darit('#pi', async () => {
+  darit('form', 'submit', async () => {
     try {
       localStorage.removeItem(AT);
     } catch {
@@ -360,25 +391,25 @@ export function renderAccountView(root: HTMLElement): void {
     }
     const r = await sb!.auth.signInWithPassword(dati());
     if (!r.error) toast('Pieteikšanās veiksmīga!', 'good');
-    return { error: r.error, zinojums: '' };
+    return { kluda: kludasTeksts(r.error), zinojums: '' };
   });
-  darit('#re', async () => {
+  darit('#re', 'click', async () => {
     const d = dati();
     if (!d.email || !d.email.includes('@')) {
       $<HTMLInputElement>('#ep', root)?.focus();
-      return { error: { message: 'Ieraksti derīgu e-pasta adresi.' }, zinojums: '' };
+      return { kluda: 'Ieraksti derīgu e-pasta adresi.', zinojums: '' };
     }
     const r = await sb!.auth.signUp({ ...d, options: { emailRedirectTo: getAuthRedirectUrl() } });
     return {
-      error: r.error,
+      kluda: kludasTeksts(r.error),
       zinojums: r.data?.session ? 'Konts izveidots!' : 'Pārbaudi e-pastu un apstiprini reģistrāciju.',
     };
   });
-  darit('#ai', async () => {
+  darit('#ai', 'click', async () => {
     const email = dati().email;
     if (!email || !email.includes('@')) {
       $<HTMLInputElement>('#ep', root)?.focus();
-      return { error: { message: 'Vispirms ieraksti savu e-pasta adresi augstāk esošajā laukā.' }, zinojums: '' };
+      return { kluda: 'Vispirms ieraksti savu e-pasta adresi augstāk esošajā laukā.', zinojums: '' };
     }
     try {
       localStorage.setItem(AT, String(Date.now()));
@@ -387,7 +418,7 @@ export function renderAccountView(root: HTMLElement): void {
     }
     const r = await sb!.auth.resetPasswordForEmail(email, { redirectTo: getAuthRedirectUrl(true) });
     return {
-      error: r.error,
+      kluda: kludasTeksts(r.error),
       zinojums: 'Saite paroles maiņai nosūtīta uz e-pastu! Pārbaudi iesūtni (arī mēstules) — tā atvērs paroles maiņas formu.',
     };
   });

@@ -1,5 +1,5 @@
 // Spēles noteikumi un izskats: zvaigznes, kroņi, planētas, skaņas un finiša ekrāns
-import { icon } from '../core/icons';
+import { icon, type IconName } from '../core/icons';
 import { createRng, esc, hashStr, iet, store } from '../core/store';
 import { type Joma, JOMAS, KURSI } from '../data/kursi-saraksts';
 
@@ -82,6 +82,18 @@ export const animacijuPoga = (): string =>
   `<button type="button" class="side-util-btn" id="anim-btn" aria-pressed="${!mazKustibas()}"${
     ierice() ? ' disabled title="Animācijas ierobežo tavas ierīces iestatījumi"' : ''
   }>${icon('simulations', 17)}<span>Animācijas ${mazKustibas() ? 'ierobežotas' : 'ieslēgtas'}</span></button>`;
+
+/** Teksta izmēra, kontrasta un platās lasīšanas slēdži izvēlnē. */
+export function lasisanasPogas(): string {
+  const { fontScale = 'md', highContrast, wideReading } = store.get();
+  const poga = (id: string, ikona: IconName, teksts: string, ieslegts?: boolean) =>
+    `<button type="button" class="side-util-btn" id="${id}"${ieslegts === undefined ? '' : ` aria-pressed="${ieslegts}"`}>${icon(ikona, 17)}<span>${teksts}</span></button>`;
+  return (
+    poga('font-btn', 'expand', `Teksts ${{ md: 'parasts', lg: 'liels', xl: 'ļoti liels' }[fontScale]}`) +
+    poga('contrast-btn', 'optics', `Kontrasts ${highContrast ? 'augsts' : 'parasts'}`, !!highContrast) +
+    poga('reading-btn', 'lessons', `Platā lasīšana ${wideReading ? 'ieslēgta' : 'izslēgta'}`, !!wideReading)
+  );
+}
 
 /** Atbildes reakcija: skaņa un dzirksteles vai sakratīšana. */
 export function reakcija(jaut: HTMLElement): boolean {

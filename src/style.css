@@ -79,6 +79,7 @@ body {
   color: var(--text);
   background: var(--bg);
   line-height: 1.58;
+  overflow-wrap: break-word;
   min-height: 100vh;
   min-height: 100dvh;
   overflow-x: clip;
@@ -166,6 +167,7 @@ p { margin: .4em 0 .8em; }
   background: var(--panel-solid); border-bottom: 1px solid var(--border);
 }
 .topbar .icon-btn { width: 42px; height: 42px; }
+.topbar:has([aria-expanded="true"]) { z-index: 60; } /* atvērtā izvēlne virs sīkdatņu joslas */
 #menu-btn { display: none; }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand b { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 1.3rem; }
@@ -699,7 +701,7 @@ canvas.gas-dist-cv { height: 112px !important; }
 .cookie-text a { display: inline-block; min-height: 24px; padding: 3px 6px; }
 
 /* Responsive */
-@media (min-width: 861px) and (max-width: 1210px) { .nav-ic { display: none; } #nav { gap: 0; } #nav a { padding-inline: 7px; } }
+@media (min-width: 861px) and (max-width: 1210px) { .nav-ic { display: none; } #nav { gap: 0; } #nav a { padding-inline: 7px; font-size: min(.95rem, 1.77vw); } } /* lielais teksts nedrīkst izspiest konta pogu */
 @media (max-width: 980px) {
   .cols-4 { grid-template-columns: repeat(2, 1fr); }
   .cols-3 { grid-template-columns: repeat(2, 1fr); }
@@ -726,7 +728,7 @@ canvas.gas-dist-cv { height: 112px !important; }
   .footer-brand { justify-content: center; }
   .site-footer a { padding: 4px 2px; }
   table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  input[type=text], input[type=number], input[type=email], input[type=password], select, textarea { font-size: 16px !important; }
+  input[type=text], input[type=number], input[type=email], input[type=password], select, textarea { font-size: max(16px, 1rem) !important; }
   input[type=range] { min-height: 32px; }
   .btn { min-height: 44px; }
   .btn.sm { min-height: 38px; padding: 6px 12px; }
@@ -920,6 +922,7 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
     radial-gradient(900px 800px at 0 60%, rgba(20, 60, 190, .38), transparent), #050414;
   background-size: 260px 260px, 260px 260px, 260px 260px, 260px 260px, 260px 260px, auto, auto, auto;
 }
+[data-contrast="high"] body:has(.kosmoss, .merkis, .finiss) .main-col { --muted: #d2d0f5; --border: rgba(160, 155, 255, .45); --border-strong: rgba(185, 180, 255, .78); }
 .zv { display: inline-flex; gap: 2px; }
 .zv i { display: inline-flex; color: var(--border-strong); }
 .zv .on, .planetas small .mono-icon, .temats .skaits .mono-icon { color: #ffd23e; }
@@ -946,7 +949,7 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 .pietura .planeta { scale: calc(.7 + .5 * var(--tuvu, .5)); }
 @media (max-width: 640px) {
   .kugis { width: 26px; }
-  .pietura { gap: 8px; padding: 0 2%; }
+  .pietura { flex-wrap: wrap; gap: 8px; padding: 0 2%; }
   .pietura a { gap: 4px; }
   .pietura b { padding: 3px 9px; }
   .pietura .planeta { width: 60px; height: 60px; }
@@ -955,7 +958,7 @@ body:has(.kosmoss, .merkis, .finiss) .main-col {
 /* planētu karte */
 .planetas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 42vw), 1fr)); gap: 30px 14px; }
 .planetas a { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--text); gap: 5px; border-radius: 16px; }
-.planetas b { font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.planetas b { font-size: min(1rem, 5.2vw); font-weight: 600; line-height: 1.25; text-wrap: balance; }
 .planetas small { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: .88rem; }
 .orbita { position: relative; width: 134px; height: 134px; display: grid; place-items: center; margin-bottom: 6px; }
 .orbita > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke: var(--border); stroke-width: 1.5; }
@@ -1133,6 +1136,7 @@ body:has(.spele) :is(.topbar, .site-footer) { display: none; }
   background: linear-gradient(var(--no-muguras, 90deg), rgba(0, 0, 0, .28), transparent 34px), linear-gradient(var(--border) 1px, transparent 1px) 0 -1px / 100% var(--rutina),
     linear-gradient(90deg, var(--border) 1px, transparent 1px) -1px 0 / var(--rutina) 100%, var(--panel-solid);
 }
+[data-contrast="high"] .lapa > div { background: var(--panel-solid); } /* bez rūtiņām, kas traucē lasīt */
 .lapa > .gr-aizmugure { --no-muguras: 270deg; transform: rotateY(180deg); border-radius: 14px 4px 4px 14px; display: flex; flex-wrap: wrap; place-content: center; gap: 30px; }
 .gr-prieksa h2 { margin: 0 0 11px; font-size: 2rem; line-height: 44px; }
 .gr-prieksa h3 { margin: 22px 0 0; font-size: 1.05rem; line-height: 22px; }

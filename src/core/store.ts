@@ -76,7 +76,7 @@ function loadState(): StoreState {
 let state: StoreState = loadState();
 let onSaveHook: (() => void) | null = null;
 let refreshSideHook: (() => void) | null = null;
-let palete: { theme: string; krasas: Palette } | null = null;
+let palete: { izskats: string; krasas: Palette } | null = null;
 
 export function setOnSaveHook(fn: (() => void) | null): void {
   onSaveHook = fn;
@@ -91,8 +91,9 @@ export function refreshSide(): void {
 }
 
 export function getPalette(): Palette {
-  const theme = document.documentElement.dataset.theme || 'dark';
-  if (palete?.theme === theme) return palete.krasas;
+  const { theme, contrast } = document.documentElement.dataset;
+  const izskats = `${theme} ${contrast}`;
+  if (palete?.izskats === izskats) return palete.krasas;
   const cs = getComputedStyle(document.documentElement);
   const g = (name: string) => cs.getPropertyValue(name).trim();
   const krasas = {
@@ -106,7 +107,7 @@ export function getPalette(): Palette {
     warn: g('--warn'),
     border: g('--border-strong'),
   };
-  palete = { theme, krasas };
+  palete = { izskats, krasas };
   return krasas;
 }
 
