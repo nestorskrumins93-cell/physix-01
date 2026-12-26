@@ -49,7 +49,8 @@ export default defineConfig(() => {
             const [, sadala, a, b = ''] = cels.split('/');
             const vajag: Record<string, string> = {
               kurss: `kursi|sims|zimet|mini|${a}${/^\d/.test(b) ? '|katex|marked.esm' : ''}`,
-              eksameni: `eksameni|kursi|sims|zimet|mini|${b}${b && '|marked.esm'}`,
+              eksameni: `eksameni|trenins|kursi|sims|zimet|mini|${b}${b && '|marked.esm'}`,
+              trenins: 'trenins|kursi|sims|zimet|mini',
               formulas: 'formulas|sims|zimet|mini|emv-skala|katex',
               simulacijas: 'sims|zimet',
             };
@@ -95,7 +96,8 @@ export default defineConfig(() => {
             ['/formulas', 'Formulas', 'Fizikas eksāmena formulu lapa: lielumu skaidrojumi, kalkulators katrai formulai un saites uz nodarbībām.'],
             ['/piezimes', 'Piezīmes', 'Raksti savas fizikas piezīmes, pievieno formulas un nodarbības un saglabā PDF.'],
             ['/eksameni', 'Eksāmeni', 'Klases eksāmeni un temata pārbaudes darbi fizikā 8.–12. klasei.', saites(klases.map(({ klase, nr }) => [`/eksameni/${nr}`, klase]))],
-            ['/abonements', 'Physix Pro', 'Kas ietilpst Physix Pro un kas ir bez maksas.'],
+            ['/trenins', 'Treniņš', 'Fizikas aprēķinu uzdevumi ar risinājumiem soli pa solim, sākot ar taviem vājākajiem eksāmenu tematiem.'],
+            ['/abonements', 'Physix Pro', 'Risinājumi soli pa solim, līdzīgi uzdevumi un treniņš vājākajos fizikas tematos.'],
             ['/noteikumi', 'Lietošanas noteikumi', 'Physix lietošanas noteikumi.'],
             ['/privatums', 'Privātuma politika', 'Physix privātuma politika.'],
             ['/sikdatnes', 'Sīkdatņu un vietējās krātuves politika', 'Physix sīkdatņu un vietējās krātuves politika.'],
