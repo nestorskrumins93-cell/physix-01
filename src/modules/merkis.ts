@@ -284,8 +284,8 @@ export function mountMerkis(root: HTMLElement): CleanupFn {
   }
 
   poga.onclick = () => {
+    cancelAnimationFrame(raf); // arī sprādzienu, citādi boss nākamajā kārtā karājas gaisā
     if (talak) return talak();
-    cancelAnimationFrame(raf);
     dzivs = 0;
     poga.disabled = true;
     pazinot('');
