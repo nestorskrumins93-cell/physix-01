@@ -62,7 +62,7 @@ export function renderCookiesView(root: HTMLElement): void {
     '<table tabindex="0">' +
     '<tr><th>Nosaukums</th><th>Mērķis</th><th>Tips</th></tr>' +
     '<tr><td><code>fizikalv:v2</code></td><td>Mācību progress, nodarbības, eksāmenu rezultāti, zvaigznes, piezīmes, XP, sērija, skaņas izvēle, motīvs, teksta izmērs un pieejamības iestatījumi</td><td>Nepieciešamā</td></tr>' +
-    '<tr><td><code>better-auth.session_token</code></td><td>Sīkdatne, kas uztur pieteikšanos kontam līdz 60 dienām (tikai piesakoties)</td><td>Nepieciešamā</td></tr>' +
+    '<tr><td><code>__Secure-better-auth.session_token</code></td><td>Sīkdatne, kas uztur pieteikšanos kontam līdz 60 dienām (tikai piesakoties)</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>physix:konts</code></td><td>Atceras, ka šajā pārlūkā esi pieteicies kontam</td><td>Nepieciešamā</td></tr>' +
     '<tr><td><code>physix:cookie_notice</code></td><td>Atceras, ka esi iepazinies ar šo paziņojumu</td><td>Nepieciešamā</td></tr>' +
     '</table>' +
