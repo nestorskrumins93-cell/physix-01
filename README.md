@@ -11,7 +11,7 @@ An interactive Latvian-language physics learning platform for grades 8–12, bui
 - **Simulations (`/simulacijas`)**: 19 interactive simulations with calculators; 14 free, 5 with Physix Pro (listed in `src/data/simulacijas-saraksts.ts`; update `SIM_SKAITS` there when adding a simulation).
 - **Formulas (`/formulas`)**: the 2026 exam formula sheet plus what only the 2008 sheet has (formulas, symbol list, astronomy constants, wave scale). Each formula opens its symbols, units, a calculator for any variable and its lesson. Data and solver: `src/data/formulas.ts`, self-check: `npx tsx src/data/formulas.check.ts`.
 - **Notes (`/piezimes`)**: private notes with text, formulas and added lessons, saved as PDF through the browser's print dialog.
-- **Profile (`/profils`)**: progress, XP and achievements in `localStorage` (`fizikalv:v2`), synced to Supabase when signed in.
+- **Profile (`/profils`)**: progress, XP and achievements in `localStorage` (`fizikalv:v2`), saved to the account when signed in.
 - **Admin (`/admin`)**: grants and removes Physix Pro.
 
 The build writes one HTML file per page (own title, description, canonical), `404.html` and `sitemap.xml` (see `vite.config.ts`). A new top-level page must be added there too.
@@ -41,18 +41,14 @@ Copy `.env.example` if overriding optional client/server settings:
 
 - `VITE_PURCHASE_URL` — Subscription purchase URL (defaults to `https://jalatvia.lv/katalogs/physix`)
 
-## Supabase Configuration
+## Accounts
 
-Authentication and cloud sync connect to Supabase in `src/modules/account.ts`:
+`api/index.ts` is the whole server: login ([Better Auth](https://better-auth.com)), emails (Resend), saved progress, Pro and admin. The browser part is `src/modules/account.ts`.
 
-- **Auth URL Configuration**: In Supabase Dashboard → **Authentication → URL Configuration**, set **Site URL** to `https://physixlv.com` and add `https://physixlv.com/**`, preview URLs, and `http://localhost:3000/**` under **Redirect URLs** so email verification and password reset redirects (PKCE flow) return to the app.
-- **Database Tables**:
-  - `public.progress` (`lietotajs_id`, `dati`, `atjaunots`) — stores synced user progress JSON with per-user RLS policies.
-  - `public.profili` (`id`, `premium`, `premium_lidz`, `stripe_klients`) — stores subscription status; users have read-only access to their own `premium` flag while your Stripe webhook or backend admin API updates it server-side.
-- **Admin 1-Month Pro Grant (`/admin` & `/api/admin/*`)**:
-  - Set `SUPABASE_SERVICE_ROLE_KEY` (and optional `ADMIN_EMAIL`, `ADMIN_SECRET`) in server environment variables (AI Studio Secrets or Vercel Environment Variables — never prefix with `VITE_`).
-  - Optionally run `supabase/admin_premium.sql` in Supabase SQL Editor to add the `premium_lidz` column and `grant_premium_by_email` SQL helper.
-  - Sign in with the admin email to access `/admin` in the app, or call `POST /api/admin/grant-premium` with `{ "email": "user@example.com", "months": 1 }` and `x-admin-secret: <ADMIN_SECRET>`.
+- **Database**: Supabase is used only as Postgres. All tables are in the schema `konti` (`supabase/konti.sql`), which the browser cannot reach. `supabase/konti-parcelsana.sql` copies the old Supabase Auth accounts there.
+- **Environment variables** (Vercel, or `.env` locally): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, optional `ADMIN_EMAIL`; see `.env.example`.
+- **Emails** are sent from `konts@physixlv.com`, so `physixlv.com` must be verified in Resend.
+- **Admin**: sign in with the admin email and open `/admin`.
 
 ## Extending Content
 
