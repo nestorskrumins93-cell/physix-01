@@ -365,7 +365,7 @@ export function viktorina(el: HTMLElement, meginajumiSkaitlim = 2): void {
     const padoms = skaitliska
       ? dalas > 1
         ? `Ieraksti ${dalas} atbildes, atdali ar ;`
-        : 'Tava atbilde, piem. 12,5 vai 0,2 · 900'
+        : 'Piemēram, 12,5 vai 0,2 · 900'
       : 'Uzraksti savu atbildi';
     box.innerHTML = `<textarea rows="${skaitliska ? 1 : 2}" placeholder="${padoms}" aria-label="Atbilde"></textarea><button type="button" class="btn sm">Pārbaudīt</button>`;
     const ta = box.querySelector('textarea')!;

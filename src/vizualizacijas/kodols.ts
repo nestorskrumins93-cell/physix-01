@@ -68,7 +68,7 @@ const sim: SimDef = {
     dot(ctx, ...uz(A, e), 6, c.accent);
     text(ctx, `${fmt(+e.toFixed(2))} MeV uz nuklonu`, uz(A, e)[0] + 8, uz(A, e)[1] - 8, c.accent, 12);
     text(ctx, '← sintēze izdevīga', 240, H - 46, c.muted, 10);
-    text(ctx, 'dalīšanās izdevīga →', W - 24, H - 46, c.muted, 10, 'right');
+    text(ctx, 'dalīšanās izdevīga →', W - 24, H - 60, c.muted, 10, 'right');
   },
   read: (p) => [
     ['Masas skaitlis A', String(p.Z + p.N)],

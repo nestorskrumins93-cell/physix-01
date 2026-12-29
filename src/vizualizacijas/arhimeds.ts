@@ -52,7 +52,7 @@ const sim: SimDef<{ t: number }> = {
   },
   isIdle: (st) => st.t > 3,
   draw(ctx, W, H, p, st, c: Palette) {
-    const { svars, FA, peld } = speki(p);
+    const { svars, FA, ud, peld } = speki(p);
     const k = Math.min(1, st.t / 2); // cik dziļi iegremdēts
     const iegr = peld ? Math.min(k, (VIELAS[p.viela][1] * 1000) / SK[p.sk][1]) : k;
     const dyn = svars - SK[p.sk][1] * G * (p.V / 1e6) * iegr;
@@ -82,7 +82,7 @@ const sim: SimDef<{ t: number }> = {
     text(ctx, `svars gaisā: ${fmt(+svars.toFixed(2))} N`, x, 50, c.text, 13);
     text(ctx, `dinamometrs šķidrumā: ${fmt(+Math.max(0, dyn).toFixed(2))} N`, x, 76, c.text, 13);
     text(ctx, `F_A = ρ_š · g · V = ${fmt(+(FA * iegr).toFixed(2))} N`, x, 108, c.good, 13);
-    text(ctx, peld ? 'ρ ķermenim < ρ šķidrumam → peld' : 'ρ ķermenim > ρ šķidrumam → grimst', x, 140, c.accent, 13);
+    text(ctx, peld ? 'ρ ķermenim < ρ šķidrumam → peld' : ud > 1e-9 ? 'ρ ķermenim > ρ šķidrumam → grimst' : 'blīvumi vienādi → paliek, kur ielikts', x, 140, c.accent, 13);
   },
   read: (p) => {
     const { FA, ud } = speki(p);

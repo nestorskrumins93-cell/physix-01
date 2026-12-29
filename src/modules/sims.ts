@@ -1,7 +1,7 @@
 import { icon } from '../core/icons';
 import { $, $$, esc, getPalette, mekletajs, meklet, parseNum, sk, store, velak } from '../core/store';
 import { isSimLocked, renderPaywallGate } from './paywall';
-import { arrow, dot, line, redzamiba, text } from '../simulacijas/zimet';
+import { arrow, dot, line, pielagot, redzamiba, text } from '../simulacijas/zimet';
 import type { CleanupFn, Palette, SimDef, SimEqFn } from '../types';
 
 const PI = Math.PI;
@@ -699,13 +699,7 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
   const H = 250;
 
   function fit(): void {
-    const w = cv.parentElement?.clientWidth || 600;
-    const d = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(w * d);
-    cv.height = Math.round(H * d);
-    cv.style.height = `${H}px`;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
-    W = w;
+    W = pielagot(cv, cv.parentElement?.clientWidth || 600, H);
     drawOnce();
   }
 
@@ -884,7 +878,7 @@ function mountSim(sim: SimDef<any>, box: HTMLElement, sakums: Record<string, any
   // Simulācijas, kurām ir pointer(), var vadīt ar peli vai pirkstu tieši uz audekla
   const uzAudekla = (tips: 'down' | 'move' | 'up') => (e: PointerEvent) => {
     const r = cv.getBoundingClientRect();
-    if (!sim.pointer!(st, p, tips, e.clientX - r.left, e.clientY - r.top, W, H)) return;
+    if (!sim.pointer!(st, p, tips, ((e.clientX - r.left) * W) / r.width, ((e.clientY - r.top) * H) / r.height, W, H)) return;
     if (tips === 'down') cv.setPointerCapture(e.pointerId);
     e.preventDefault();
     renderResults(true);

@@ -139,12 +139,12 @@ const sim: SimDef = {
     ctx.stroke();
     dot(ctx, ax, yAcs + 8, 13, krasa(r.redz.map((v: number) => Math.max(v, 0.12))));
     dot(ctx, ax, yAcs + 8, 5, '#000');
-    text(ctx, `Acs redz: ${krasasNosaukums(r.redz)}`, ax, yAcs + 46, c.text, 14, 'center');
+    text(ctx, `Acs redz: ${krasasNosaukums(r.redz)}`, ax, yAcs + 46, c.text, 12, 'center');
     // konusiņi
     const nos = ['L (sarkanais)', 'M (zaļais)', 'S (zilais)'];
     const bh = H * 0.32;
     r.redz.forEach((v: number, i: number) => {
-      const bx = xs(0.06) + i * 38;
+      const bx = xs(0.02) + i * 32;
       const by = H - 30;
       ctx.strokeStyle = c.border;
       ctx.strokeRect(bx, by - bh, 24, bh);
@@ -154,7 +154,7 @@ const sim: SimDef = {
       ctx.fillRect(bx, by - bh * v, 24, bh * v);
       text(ctx, nos[i][0], bx + 12, by + 16, c.text, 12, 'center');
     });
-    text(ctx, 'Acs konusiņi', xs(0.06), H - 30 - bh - 10, c.text, 12);
+    text(ctx, 'Acs konusiņi', xs(0.02), H - 30 - bh - 10, c.text, 12);
   },
   read(p) {
     const r = this.calc!(p);

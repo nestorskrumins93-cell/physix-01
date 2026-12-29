@@ -1,5 +1,5 @@
 import { esc, getPalette, velak } from '../core/store';
-import { redzamiba } from '../simulacijas/zimet';
+import { pielagot, redzamiba } from '../simulacijas/zimet';
 import type { CleanupFn, SimDef } from '../types';
 
 // Kompakta vizualizācija nodarbības solim: zīmējums, daži regulatori un rezultāti vienā rindā.
@@ -78,12 +78,7 @@ export function mountMini(sim: SimDef<any>, box: HTMLElement, sakums: Record<str
     turpinat();
   };
   const fit = () => {
-    W = cv.parentElement?.clientWidth || 600;
-    const d = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = Math.round(W * d);
-    cv.height = Math.round(H * d);
-    cv.style.height = `${H}px`;
-    ctx.setTransform(d, 0, 0, d, 0, 0);
+    W = pielagot(cv, cv.parentElement?.clientWidth || 600, H);
     zimet();
   };
   box.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-v]').forEach((el) => {
