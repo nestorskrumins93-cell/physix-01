@@ -22,7 +22,14 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir, { redirect: false }));
+    app.use(
+      express.static(distDir, {
+        redirect: false,
+        setHeaders: (res, fails) => {
+          if (fails.startsWith(path.join(distDir, 'assets'))) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        },
+      }),
+    );
     // katrai lapai būvējumā ir sava index.html; pārējās ir 404
     app.get('*', (req, res) => {
       const lapa = /^\/(tema|piezimes)\/./.test(req.path) ? 'index.html' : path.posix.join(req.path, 'index.html');

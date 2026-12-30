@@ -1,0 +1,16 @@
+# HTTPS un galvenes; tās pašas, kas vercel.json
+physixlv.com {
+	encode zstd gzip
+	redir /sakums / permanent
+	header {
+		Strict-Transport-Security "max-age=63072000"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-src https://phet.colorado.edu; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+	}
+	reverse_proxy localhost:3000 {
+		lb_try_duration 10s # pagaida, kamēr serveris pārstartējas
+	}
+}
