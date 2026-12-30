@@ -19,7 +19,8 @@ const sim: SimDef<{ t: number }> = {
   step(st, _p, dt) {
     st.t += dt;
   },
-  draw(ctx, _W, _H, p, st, c: Palette) {
+  draw(ctx, W, _H, p, st, c: Palette) {
+    const x = Math.min(330, W - 170);
     const g = gamma(p.v / 100);
     // divi pulksteņi: miera stāvoklī un kosmosa kuģī
     const pulk = (x: number, y: number, t: number, nos: string) => {
@@ -39,15 +40,15 @@ const sim: SimDef<{ t: number }> = {
     const L0 = 160;
     const L = L0 / g;
     ctx.fillStyle = c.accent;
-    ctx.fillRect(330, 60, L, 30);
+    ctx.fillRect(x, 60, L, 30);
     ctx.strokeStyle = c.border;
     ctx.setLineDash([4, 4]);
-    ctx.strokeRect(330, 60, L0, 30);
+    ctx.strokeRect(x, 60, L0, 30);
     ctx.setLineDash([]);
-    text(ctx, 'kuģa garums (punktēts – miera stāvoklī)', 330, 50, c.muted, 11);
-    text(ctx, `γ = 1/√(1 − v²/c²) = ${fmt(+g.toFixed(3))}`, 330, 130, c.text, 14);
-    text(ctx, `laiks kuģī iet ${fmt(+g.toFixed(2))} reizes lēnāk`, 330, 156, c.muted, 12);
-    text(ctx, `garums ${fmt(+g.toFixed(2))} reizes īsāks`, 330, 176, c.muted, 12);
+    text(ctx, 'kuģa garums (punktēts – miera stāvoklī)', x, 50, c.muted, 11);
+    text(ctx, `γ = 1/√(1 − v²/c²) = ${fmt(+g.toFixed(3))}`, x, 130, c.text, 14);
+    text(ctx, `laiks kuģī iet ${fmt(+g.toFixed(2))} reizes lēnāk`, x, 156, c.muted, 12);
+    text(ctx, `garums ${fmt(+g.toFixed(2))} reizes īsāks`, x, 176, c.muted, 12);
   },
   read: (p) => [['γ', fmt(+gamma(p.v / 100).toFixed(3))]],
 };

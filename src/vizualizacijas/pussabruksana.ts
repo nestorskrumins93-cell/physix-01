@@ -31,7 +31,7 @@ const sim: SimDef<{ t: number }> = {
     }
     text(ctx, `nesabrukuši: ${palikusi} no ${N0}`, 20, H - 30, c.text, 12);
     text(ctx, `laiks: ${fmt(Math.round(periodi * p.T))} gadi`, 20, H - 12, c.muted, 12);
-    const uz = asis(ctx, 230, 24, W - 250, H - 60, 5, 0, N0, `t (T½ = ${p.T} gadi)`, 'N', c);
+    const uz = asis(ctx, 230, 24, W - 250, H - 60, 5, 0, N0, '', `N, T½ = ${p.T} gadi`, c);
     likne(
       ctx,
       Array.from({ length: 101 }, (_, i) => uz((i / 100) * 5, N0 * 2 ** (-(i / 100) * 5))),

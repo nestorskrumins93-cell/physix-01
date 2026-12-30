@@ -19,6 +19,10 @@ export function dot(ctx: CanvasRenderingContext2D, x: number, y: number, r: numb
   ctx.fill();
 }
 
+/**
+ * Uzraksts, kas vienmēr paliek zīmējumā: par garu tekstu samazina (ne vairāk kā līdz 80 %),
+ * tad dala divās rindās, un pie malas pabīda uz iekšu.
+ */
 export function text(
   ctx: CanvasRenderingContext2D,
   t: string,
@@ -28,10 +32,40 @@ export function text(
   size = 12,
   align: CanvasTextAlign = 'left',
 ): void {
+  const { a, b, e } = ctx.getTransform();
+  const fonts = (s: number) => (ctx.font = `${s}px "Chakra Petch", sans-serif`);
+  fonts(size);
   ctx.fillStyle = col;
-  ctx.font = `${size}px "Chakra Petch", sans-serif`;
   ctx.textAlign = align;
-  ctx.fillText(t, x, y);
+  let rindas = [t];
+  if (!b) {
+    const mala = 4;
+    const pa = mala - e / a; // redzamās malas zīmējuma koordinātēs
+    const lidz = (ctx.canvas.width - e) / a - mala;
+    const vieta = Math.max(align === 'left' ? lidz - x : align === 'right' ? x - pa : 2 * Math.min(x - pa, lidz - x), (lidz - pa) * 0.4);
+    const w = () => Math.max(...rindas.map((r) => ctx.measureText(r).width));
+    if (w() > vieta) fonts((size *= Math.max(0.8, vieta / w())));
+    if (w() > vieta + 1 && t.includes(' ')) {
+      const v = [...t.matchAll(/ /g)].map((m) => m.index).reduce((p, i) => (Math.abs(i - t.length / 2) < Math.abs(p - t.length / 2) ? i : p));
+      rindas = [t.slice(0, v), t.slice(v + 1)];
+      if (w() > vieta) fonts((size *= Math.max(0.8, vieta / w())));
+    }
+    const pl = w();
+    const kreisa = align === 'left' ? x : align === 'right' ? x - pl : x - pl / 2;
+    x += Math.max(pa, Math.min(kreisa, lidz - pl)) - kreisa;
+  }
+  rindas.forEach((r, i) => ctx.fillText(r, x, y + i * (size + 2)));
+}
+
+/** Pielāgo audeklu platumam w; šaurā ekrānā (zem 440 px) visu zīmējumu samazina. Atgriež platumu, kādā zīmēt. */
+export function pielagot(cv: HTMLCanvasElement, w: number, H: number): number {
+  const k = Math.min(1, w / 440);
+  const d = Math.min(devicePixelRatio || 1, 2) * k;
+  cv.width = Math.round((w / k) * d);
+  cv.height = Math.round(H * d);
+  cv.style.height = `${H * k}px`;
+  cv.getContext('2d')!.setTransform(d, 0, 0, d, 0, 0);
+  return w / k;
 }
 
 export function arrow(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, col: string, w = 3): void {

@@ -50,7 +50,7 @@ const sim: SimDef = {
     const h = (H - 30) / PRIED.length;
     PRIED.forEach(([s, nos, e], i) => {
       const y = 20 + i * h,
-        x = 40 + i * 36,
+        x = 40 + i * Math.min(36, (W - 380) / 5),
         izv = String(e) === p.no;
       ctx.fillStyle = izv ? 'rgba(96,165,250,0.25)' : 'rgba(127,127,127,0.08)';
       ctx.fillRect(x, y, W - x - 40, h - 6);

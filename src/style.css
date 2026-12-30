@@ -617,7 +617,6 @@ canvas.sim {
   background: rgba(0, 0, 0, .28); border: 1px solid var(--border);
 }
 [data-theme="light"] canvas.sim { background: rgba(255, 255, 255, .7); }
-.sim-wrap canvas.sim { height: 250px !important; }
 .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
 .readout div { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
 .readout small { color: var(--muted); display: block; font-size: .78rem; }
@@ -750,7 +749,6 @@ canvas.gas-dist-cv { height: 112px !important; }
   .lesson-nav { flex-wrap: wrap; }
   .lesson-nav .btn { flex: 1 1 130px; }
   .row > input[type=text], .row > input[type=number], .row > select { min-width: 0; flex: 1 1 120px; }
-  .sim-wrap canvas.sim { height: 220px !important; }
   .simcalc-results { grid-template-columns: 1fr; }
   .start-cta-band { padding: 18px 16px; }
 }
@@ -759,7 +757,6 @@ canvas.gas-dist-cv { height: 112px !important; }
   .simcalc-fields, .simcalc-results, .simcalc-equations { grid-template-columns: 1fr; }
   .gas-pump-row { grid-template-columns: auto 1fr auto; }
   .gas-pump-row input[type="number"] { grid-column: 1 / -1; text-align: left; }
-  canvas.gas-canvas { height: 260px !important; }
   .msg { max-width: 95%; }
 }
 /* atdalītājs: tieva līnija dot vietā */
