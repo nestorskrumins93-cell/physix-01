@@ -306,6 +306,17 @@ html[data-theme="light"] .footer-ja-logo {
 }
 .seg-tab:hover { color: var(--text); }
 .seg-tab.on { background: var(--grad); color: #fff; }
+.konta-forma { max-width: 440px; margin: 0 auto; }
+.konta-forma .seg-tabs { display: flex; }
+.konta-forma .seg-tab { flex: 1; }
+.konta-forma input { width: 100%; }
+.konta-forma > .btn { width: 100%; justify-content: center; margin-top: 4px; }
+.konta-forma [role=status]:not(:empty) { margin-top: 12px; }
+.konta-forma .sikais { font-size: .82rem; margin: 14px 0 0; }
+.saite {
+  display: block; margin: 12px auto 0; padding: 6px; border: none; background: none;
+  color: var(--accent); font: inherit; font-size: .9rem; text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
 .class-section + .class-section {
   margin-top: 30px;
   padding-top: 24px;

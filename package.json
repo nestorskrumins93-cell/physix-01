@@ -10,16 +10,19 @@
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
-    "test": "tsx src/modules/MainstravaSim.check.ts && tsx src/modules/atbildes.check.ts && tsx src/data/formulas.check.ts && tsx src/modules/uzdevumi.check.ts && tsx src/modules/trenins.check.ts"
+    "test": "tsx src/modules/MainstravaSim.check.ts && tsx src/modules/atbildes.check.ts && tsx src/data/formulas.check.ts && tsx src/modules/uzdevumi.check.ts && tsx src/modules/trenins.check.ts && tsx supabase/konti.check.ts"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.1",
-    "@supabase/supabase-js": "^2.120.1",
     "@vitejs/plugin-react": "^6.1.1",
+    "bcryptjs": "^3.0.3",
+    "better-auth": "^1.7.32",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "katex": "^0.19.1",
+    "kysely": "^0.29.10",
     "marked": "^18.4.1",
+    "pg": "^8.23.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "vite": "^8.3.0"
@@ -27,6 +30,7 @@
   "devDependencies": {
     "@types/express": "^4.17.21",
     "@types/node": "^22.14.0",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "tsx": "^4.21.0",

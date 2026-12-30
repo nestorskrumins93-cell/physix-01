@@ -1,8 +1,9 @@
 import 'dotenv/config';
+import { toNodeHandler } from 'better-auth/node';
 import express from 'express';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { handleGrantPremium, handleListUsers, handleRevokePremium } from './api/_lib/adminPremium.ts';
+import api from './api/index.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
@@ -10,24 +11,7 @@ const IS_PROD = process.env.NODE_ENV === 'production';
 
 async function startServer(): Promise<void> {
   const app = express();
-  app.use(express.json({ limit: '32kb' }));
-
-  app.get('/api/admin/users', async (req, res) => {
-    const result = await handleListUsers(req.headers);
-    res.status(result.status).json(result.body);
-  });
-
-  app.post('/api/admin/grant-premium', async (req, res) => {
-    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
-    const result = await handleGrantPremium(req.headers, body);
-    res.status(result.status).json(result.body);
-  });
-
-  app.post('/api/admin/revoke-premium', async (req, res) => {
-    const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
-    const result = await handleRevokePremium(req.headers, body);
-    res.status(result.status).json(result.body);
-  });
+  app.all('/api/*', toNodeHandler(api.fetch));
 
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
