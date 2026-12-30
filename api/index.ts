@@ -13,6 +13,23 @@ const db = new Pool({
   max: 3,
 });
 
+const nedalit = (t: string) => t.replace(/e-past/g, 'e&#8209;past'); // vārdu nepārnes jaunā rindā pie defises
+// e-pasta programmas saprot tikai tabulas un stilus pašos elementos; attēlu ņem no physixlv.com
+const vestulesHtml = (temats: string, teksts: string, poga: string, saite: string) => `<!doctype html>
+<html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light"><title>${temats}</title></head>
+<body style="margin:0;background:#ebe7ff">
+<div style="display:none;max-height:0;overflow:hidden">${teksts}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ebe7ff;font-family:'Chakra Petch',Verdana,Arial,sans-serif;color:#120b33"><tr><td align="center" style="padding:32px 12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px">
+<tr><td style="background:#05020f;border-radius:18px 18px 0 0;color:#fff;font-size:28px;font-weight:bold"><a href="https://physixlv.com" style="color:#fff;text-decoration:none"><img src="https://physixlv.com/assets/epasts.jpg" alt="Physix" width="560" style="display:block;width:100%;height:auto;border:0;border-radius:18px 18px 0 0"></a></td></tr>
+<tr><td style="padding:36px 32px 40px">
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.2">${temats}</h1>
+<p style="margin:0 0 28px;font-size:16px;line-height:1.6;color:#423b66">${teksts}</p>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td bgcolor="#1f48ff" style="border-radius:12px;background:#1f48ff linear-gradient(135deg,#1f48ff,#8f1eae)"><a href="${saite.replace(/&/g, '&amp;')}" style="display:inline-block;padding:16px 30px;font-size:16px;font-weight:bold;color:#fff;text-decoration:none">${poga}</a></td></tr></table>
+</td></tr></table>
+<p style="max-width:496px;margin:22px auto 0;font-size:13px;line-height:1.6;color:#5a527d">Ja to neprasīji tu, šo e&#8209;pastu vari neņemt vērā.<br><a href="https://physixlv.com" style="color:#3b2fb0">Physix</a>, fizika 8.–12. klasei</p>
+</td></tr></table></body></html>`;
+
 async function vestule(kam: string, temats: string, teksts: string, poga: string, saite: string): Promise<void> {
   if (!RESEND_API_KEY) {
     if (VERCEL) throw new Error('Nav RESEND_API_KEY');
@@ -27,11 +44,7 @@ async function vestule(kam: string, temats: string, teksts: string, poga: string
       to: kam,
       subject: temats,
       text: `${teksts}\n\n${saite}\n\nJa to neprasīji tu, šo e-pastu vari neņemt vērā.\nPhysix, physixlv.com`,
-      html:
-        '<div style="background:#f3f5fb;padding:32px 16px;font-family:Arial,sans-serif;color:#141a2e"><div style="max-width:440px;margin:auto;background:#fff;border-radius:16px;padding:32px;text-align:center">' +
-        `<p style="margin:0;font-size:20px;font-weight:bold;color:#1f48ff">Physix</p><h1 style="font-size:22px;margin:20px 0 10px">${temats}</h1><p style="line-height:1.5;margin:0 0 24px">${teksts}</p>` +
-        `<a href="${saite.replace(/&/g, '&amp;')}" style="display:inline-block;background:#1f48ff;color:#fff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:10px">${poga}</a>` +
-        '<p style="font-size:13px;color:#5b6480;margin:24px 0 0">Ja to neprasīji tu, šo e-pastu vari neņemt vērā.</p></div></div>',
+      html: vestulesHtml(nedalit(temats), nedalit(teksts), nedalit(poga), saite),
     }),
   });
   if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
