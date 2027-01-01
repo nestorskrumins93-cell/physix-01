@@ -46,9 +46,16 @@ Copy `.env.example` if overriding optional client/server settings:
 `api/index.ts` is the whole server: login ([Better Auth](https://better-auth.com)), emails (Resend), saved progress, Pro and admin. The browser part is `src/modules/account.ts`.
 
 - **Database**: Supabase is used only as Postgres. All tables are in the schema `konti` (`supabase/konti.sql`), which the browser cannot reach. `supabase/konti-parcelsana.sql` copies the old Supabase Auth accounts there.
-- **Environment variables** (Vercel, or `.env` locally): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, optional `ADMIN_EMAIL`; see `.env.example`.
+- **Environment variables** (Vercel, `/etc/physix.env` on the Oracle server, or `.env` locally): `DATABASE_URL`, `BETTER_AUTH_SECRET`, `RESEND_API_KEY`, optional `ADMIN_EMAIL`; see `.env.example`.
 - **Emails** are sent from `konts@physixlv.com`, so `physixlv.com` must be verified in Resend.
 - **Admin**: sign in with the admin email and open `/admin`.
+
+## Oracle server
+
+`serveris/uzstadit.sh` prepares an empty Ubuntu server once: Node, Caddy (HTTPS and headers), firewall, services. After that `serveris/atjaunot.sh` checks `main` every 2 minutes and publishes new commits; a failed build leaves the old version running.
+
+- Logs: `journalctl -u physix` (site), `journalctl -u physix-atjaunot` (updates).
+- After changing files in `serveris/`, run `uzstadit.sh` again.
 
 ## Extending Content
 

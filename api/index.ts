@@ -4,7 +4,8 @@ import { PostgresDialect } from 'kysely';
 import { Pool } from 'pg';
 import ca from './_lib/supabase-ca.ts';
 
-const { DATABASE_URL = '', RESEND_API_KEY, VERCEL, VERCEL_ENV, VERCEL_URL, VERCEL_BRANCH_URL } = process.env;
+const { DATABASE_URL = '', NODE_ENV, RESEND_API_KEY, VERCEL, VERCEL_ENV, VERCEL_URL, VERCEL_BRANCH_URL } = process.env;
+const PUBLISKA = (VERCEL ? VERCEL_ENV : NODE_ENV) === 'production'; // Vercel testa versijās NODE_ENV arī ir production
 const ADMIN = (process.env.ADMIN_EMAIL || 'nestorsgames1337@gmail.com').toLowerCase().split(/[\s,]+/);
 
 const db = new Pool({
@@ -32,7 +33,7 @@ const vestulesHtml = (temats: string, teksts: string, poga: string, saite: strin
 
 async function vestule(kam: string, temats: string, teksts: string, poga: string, saite: string): Promise<void> {
   if (!RESEND_API_KEY) {
-    if (VERCEL) throw new Error('Nav RESEND_API_KEY');
+    if (VERCEL || PUBLISKA) throw new Error('Nav RESEND_API_KEY');
     console.log(`E-pasts ${kam}: ${temats}\n${saite}`);
     return;
   }
@@ -52,7 +53,7 @@ async function vestule(kam: string, temats: string, teksts: string, poga: string
 
 const auth = betterAuth({
   // tikai precīzas adreses: uz tām ved e-pastu saites, tāpēc „*.vercel.app” ļautu nozagt paroles maiņas saiti
-  baseURL: VERCEL_ENV === 'production' ? 'https://physixlv.com' : VERCEL ? { allowedHosts: [VERCEL_BRANCH_URL!, VERCEL_URL!], protocol: 'https' } : 'http://localhost:3000',
+  baseURL: PUBLISKA ? 'https://physixlv.com' : VERCEL ? { allowedHosts: [VERCEL_BRANCH_URL!, VERCEL_URL!], protocol: 'https' } : 'http://localhost:3000',
   database: { dialect: new PostgresDialect({ pool: db }), type: 'postgres', schemaName: 'konti' },
   advanced: { database: { generateId: 'uuid' } },
   user: { modelName: 'lietotaji' },
